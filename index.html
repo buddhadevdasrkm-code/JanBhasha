@@ -320,7 +320,7 @@
 
     <!-- MOBILE TOP HEADER -->
     <header class="lg:hidden sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b-2 border-slate-200 dark:border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('learn')">
+      <div class="flex items-center gap-2" onclick="switchTab('learn')">
         <div id="mobile-logo-owl" class="w-8 h-8"></div>
         <span class="font-sanskrit font-extrabold text-lg text-duoGreen">संस्कृतपथः</span>
       </div>
@@ -748,6 +748,28 @@
           <button onclick="fillGuruPrompt('দৈনন্দিন কথোপকথনের জন্য ৫টি সহজ সংস্কৃত বাক্য, বাংলা উচ্চারণ ও অর্থ দাও।')" class="px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-duoGreen transition-colors">💬 ৫টি কথোপকথন বাক্য</button>
         </div>
 
+        <!-- Cloudflare Worker Proxy Connection Settings (Safe for GitHub Pages) -->
+        <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold">
+              <span>🔐</span>
+              <span>Cloudflare Worker AI প্রক্সি</span>
+              <span id="worker-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-500">ডিফল্ট মোড</span>
+            </div>
+            <button onclick="toggleWorkerSettings()" class="text-xs font-extrabold text-duoBlue hover:underline">⚙️ সেটআপ / টেস্ট করুন</button>
+          </div>
+          <div id="worker-settings-panel" class="hidden pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+            <p class="text-xs text-slate-500 dark:text-slate-400">আপনার ডিপ্লয় করা <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">worker.js</code> লিংক এখানে বসিয়ে সংরক্ষণ করুন (GitHub Pages-এ স্থায়ী করতে কোডের <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">DEFAULT_WORKER_URL</code>-এও বসাতে পারেন):</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="worker-url-input" type="url" placeholder="https://sanskritpath-ai-proxy.yourname.workers.dev" class="flex-1 px-3.5 py-2 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-duoBlue focus:outline-none text-xs sm:text-sm font-mono font-semibold" />
+              <div class="flex gap-2">
+                <button onclick="saveWorkerUrl()" class="btn-3d btn-blue px-4 py-2 rounded-2xl text-xs font-extrabold">সংরক্ষণ</button>
+                <button onclick="testWorkerConnection()" class="btn-3d btn-neutral px-3.5 py-2 rounded-2xl text-xs font-extrabold">🧪 টেস্ট</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Input Box -->
         <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-4 space-y-3">
           <textarea id="guru-input" rows="3" placeholder="এখানে আপনার প্রশ্ন, বাংলা বাক্য বা সংস্কৃত বাক্য লিখুন..." class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-duoGreen focus:outline-none text-sm font-semibold resize-none"></textarea>
@@ -1150,7 +1172,7 @@
           const auth = getAuth(app);
           this.db = getFirestore(app);
 
-          // Authenticate FIRST before any Firestore query
+          // RULE 3: Authenticate FIRST before any Firestore query
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             await signInWithCustomToken(auth, __initial_auth_token);
           } else {
@@ -1344,8 +1366,47 @@
     };
 
     /*************************************************************************
-     * 3. VOICE & PRONUNCIATION ENGINE (Web Speech API + Gemini TTS HD Audio)
+     * 3. AI PROXY CONNECTOR (Cloudflare Worker + Direct Fallback) & VOICE
      *************************************************************************/
+    const AI_PROXY = {
+      // GitHub Pages-এ লাইভ করার সময় আপনার Cloudflare Worker URL এখানে বসান:
+      // উদাহরণ: "https://sanskritpath-ai-proxy.yourname.workers.dev"
+      workerUrl: "",
+
+      getActiveUrl() {
+        return (this.workerUrl || "").trim().replace(/\/+$/, "");
+      },
+
+      async generate(model, payload) {
+        const proxyUrl = this.getActiveUrl();
+        if (proxyUrl) {
+          const resp = await fetch(proxyUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model, payload })
+          });
+          if (!resp.ok) {
+            const errText = await resp.text();
+            throw new Error(`Worker HTTP ${resp.status}: ${errText}`);
+          }
+          return await resp.json();
+        }
+
+        // Direct fallback (works automatically inside Preview/Canvas environment)
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+        const resp = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) {
+          throw new Error(`Gemini HTTP ${resp.status}`);
+        }
+        return await resp.json();
+      }
+    };
+
     const VoiceEngine = {
       mode: 'browser', // 'browser' | 'ai'
       audioCache: new Map(),
@@ -1403,46 +1464,36 @@
           window.speechSynthesis.cancel();
         }
 
-        // If AI HD Voice mode is active, try Gemini TTS first
+        // If AI HD Voice mode is active, try Gemini TTS via Cloudflare Worker or Canvas
         if (this.mode === 'ai') {
           const cacheKey = `${text}_${slow ? 'slow' : 'norm'}`;
           try {
             let url = this.audioCache.get(cacheKey);
             if (!url) {
-              const apiKey = ""; // Auto-injected in Canvas; add your key for standalone GitHub hosting
-              const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
               const prompt = slow
                 ? `Pronounce this Sanskrit text very slowly, clearly, and distinctly with classical pronunciation: ${text}`
                 : `Pronounce this Sanskrit text clearly and naturally with classical Indian pronunciation: ${text}`;
 
-              const resp = await fetch(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  contents: [{ parts: [{ text: prompt }] }],
-                  generationConfig: {
-                    responseModalities: ['AUDIO'],
-                    speechConfig: {
-                      voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
-                    }
-                  },
-                  model: 'gemini-2.5-flash-preview-tts'
-                })
+              const data = await AI_PROXY.generate('gemini-2.5-flash-preview-tts', {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  responseModalities: ['AUDIO'],
+                  speechConfig: {
+                    voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
+                  }
+                }
               });
 
-              if (resp.ok) {
-                const data = await resp.json();
-                const part = data?.candidates?.[0]?.content?.parts?.[0];
-                const audioData = part?.inlineData?.data;
-                const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
-                if (audioData) {
-                  const rateMatch = mimeType.match(/rate=(\d+)/);
-                  const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-                  const pcmBuf = this.base64ToArrayBuffer(audioData);
-                  const wavBlob = this.pcmToWav(new Int16Array(pcmBuf), sampleRate);
-                  url = URL.createObjectURL(wavBlob);
-                  this.audioCache.set(cacheKey, url);
-                }
+              const part = data?.candidates?.[0]?.content?.parts?.[0];
+              const audioData = part?.inlineData?.data;
+              const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+              if (audioData) {
+                const rateMatch = mimeType.match(/rate=(\d+)/);
+                const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                const pcmBuf = this.base64ToArrayBuffer(audioData);
+                const wavBlob = this.pcmToWav(new Int16Array(pcmBuf), sampleRate);
+                url = URL.createObjectURL(wavBlob);
+                this.audioCache.set(cacheKey, url);
               }
             }
 
@@ -1975,7 +2026,7 @@
       },
       {
         stem: 'लता', label: 'लता (আ-কারান্ত স্ত্রী)', meaning: 'লতা (Creeper)',
-        tip: 'बालिका, विद्या, भाषा, कथा — প্রায় সব আ-কারান্ত স্ত্রীলিঙ্গ শব্দ লতা-র মতো চলে।',
+        tip: 'बालिका, विद्या, भाषा, कथा, माता(ভিন্ন) বাদে প্রায় সব আ-কারান্ত স্ত্রীলিঙ্গ শব্দ লতা-র মতো চলে।',
         rows: [
           ['लता', 'लते', 'लताः'],
           ['लताम्', 'लते', 'लताः'],
@@ -2189,7 +2240,7 @@
       9: [
         { sa: 'सदा सत्यं वद', tokens: ['सदा', 'सत्यं', 'वद'], bnPron: 'সদা সত্যং বদ', bn: 'সর্বদা সত্য বলো।', note: 'লোট্ লকার মধ্যম পুরুষ একবচন: वद।' },
         { sa: 'भवान् अत्र उपविशतु', tokens: ['भवान्', 'अत्र', 'उपविशतु'], bnPron: 'ভবান্ অত্র উপবিশতু', bn: 'আপনি এখানে বসুন।', note: 'भवान्-এর সাথে প্রথম পুরুষ লোট্ (-तु) বসে।' },
-        { sa: 'शीघ्रं विद्यालयं गच्छ', tokens: ['शीघ्रं', 'विद्यालयं', 'गच्छ'], bnPron: 'শীঘ্রং বিদ্যালয়ং গচ্ছ', bn: 'তাড়াতাড়ি বিদ্যালয়ে যাও।', note: 'আদেশ (লোট্ লকার): गच्छ।' },
+        { sa: 'शीघ्रं विद्यालयं गच्छ', tokens: ['शीघ्रं', 'विद्यालयं', 'गच्छ'], bnPron: 'শীঘ্রং বিদ্যালয়ং গচ্ছ', bn: 'তাড়াতাড়ি বিদ্যালয়ে যাও।', note: 'आदेश (লোট্ লকার): गच्छ।' },
         { sa: 'कृपया जलं ददातु', tokens: ['कृपया', 'जलं', 'ददातु'], bnPron: 'কৃপয়া জলং দদাতু', bn: 'অনুগ্রহ করে জল দিন।', note: 'कृपया = অনুগ্রহ করে।' },
         { sa: 'वयं मिलित्वा पठाम', tokens: ['वयं', 'मिलित्वा', 'पठाम'], bnPron: 'বয়ং মিলিত্বা পঠাম', bn: 'চলো আমরা মিলে পড়ি।', note: 'লোট্ উত্তম পুরুষ বহুবচন: पठाम।' }
       ],
@@ -2446,8 +2497,8 @@
      *************************************************************************/
     let activeLesson = null;
 
-    function startLesson(dayNumber, unitId, bypassLock = false) {
-      if (!bypassLock && !appState.unlockAll && !isDayUnlocked(dayNumber)) {
+    function startLesson(dayNumber, unitId) {
+      if (!appState.unlockAll && !isDayUnlocked(dayNumber)) {
         SoundFX.playWrong();
         showToast(`দিন ${dayNumber} খুলতে আগের পাঠটি সম্পূর্ণ করুন অথবা "সব ৩৬৫ পাঠ খুলুন" চালু করুন!`, 'warning');
         return;
@@ -2514,7 +2565,7 @@
       if (ex.type === 'sentence_build') {
         stage.innerHTML = `
           <div class="space-y-6 animate-pop">
-            <p class="text-xs font-extrabold uppercase tracking-wider text-duoBlue">🧩 বাক্য গঠন করুন ${L.dayNumber ? `(दिनम् ${L.dayNumber})` : '(পুনরাভ্যাস)'}</p>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-duoBlue">🧩 বাক্য গঠন করুন (दिनम् ${L.dayNumber})</p>
             <div class="flex items-center gap-4">
               <div class="w-16 h-16 shrink-0">${mascotSvg}</div>
               <div class="flex-1 bg-slate-100 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-2xl p-4 relative">
@@ -2597,7 +2648,7 @@
 
       else if (ex.type === 'match_pairs') {
         const leftList = ex.pairs.map((p, i) => ({ ...p, id: i }));
-        const rightList = shuffleSeeded(leftList, (L.dayNumber || 7) * 41);
+        const rightList = shuffleSeeded(leftList, L.dayNumber * 41);
         stage.innerHTML = `
           <div class="space-y-5 animate-pop">
             <p class="text-xs font-extrabold uppercase tracking-wider text-duoGreen">🔗 সঠিক জোড়া মেলান (সংস্কৃত ↔ বাংলা)</p>
@@ -2663,7 +2714,7 @@
                 <span class="text-xl">🎙️</span>
                 <span>মাইক্রোফোন চেপে বলুন</span>
               </button>
-              <p id="lesson-speech-status" class="text-xs font-bold text-slate-400">কথা বলার সুযোগ না থাকলে নিচের "আমি নিজে পড়ে অনুশীলন করেছি" চাপতে পারেন।</p>
+              <p id="lesson-speech-status" class="text-xs font-bold text-slate-400">কথা বলার সুযোগ না থাকলে নিচের "আমি মনে মনে বলেছি" চাপতে পারেন।</p>
               <div>
                 <button onclick="markSpokenPracticeDone()" class="text-xs font-extrabold text-duoBlue underline">আমি নিজে পড়ে অনুশীলন করেছি ✓</button>
               </div>
@@ -2790,6 +2841,7 @@
     }
 
     function recordLessonSpeech() {
+      const ex = activeLesson.exercises[activeLesson.index];
       const statusEl = document.getElementById('lesson-speech-status');
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -2934,4 +2986,1662 @@
     function finishLesson() {
       const L = activeLesson;
       const elapsedMin = Math.max(1, Math.round((Date.now() - L.startTime) / 60000));
-      const accuracy = Math.round((L.correctCount / L.exercises.length) * 1
+      const accuracy = Math.round((L.correctCount / L.exercises.length) * 100);
+      const earnedXp = 20 + L.correctCount * 4 + (accuracy >= 85 ? 10 : 0);
+
+      appState.xp += earnedXp;
+      appState.dailyXp += earnedXp;
+      appState.dailyMinutes = Math.min(60, appState.dailyMinutes + Math.max(3, elapsedMin));
+      appState.dailyLessonsDone += 1;
+
+      if (L.isRevision && Array.isArray(L.clearedIds) && L.clearedIds.length > 0) {
+        const clearedSet = new Set(L.clearedIds);
+        appState.mistakes = appState.mistakes.filter(m => !clearedSet.has(m.id));
+      } else if (L.dayNumber) {
+        appState.completedDays.add(L.dayNumber);
+      }
+
+      SoundFX.playVictory();
+      launchConfetti();
+      updateStatsUI();
+      persistProgress();
+
+      document.getElementById('lesson-progress-bar').style.width = '100%';
+      const stage = document.getElementById('lesson-stage');
+      stage.innerHTML = `
+        <div class="text-center py-6 space-y-5 animate-pop">
+          <div class="w-32 h-32 mx-auto animate-float">${MASCOTS.owl('excited')}</div>
+          <div>
+            <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-duoOrange text-xs font-extrabold uppercase mb-2">
+              ${L.isRevision ? '🔁 পুনরাভ্যাস সম্পূর্ণ!' : `🏆 দিন ${L.dayNumber} সম্পূর্ণ!`}
+            </span>
+            <h2 class="font-sanskrit text-3xl sm:text-4xl font-extrabold text-duoGreen">साधु! उत्तमं प्रदर्शनम्!</h2>
+            <p class="text-slate-500 dark:text-slate-400 font-bold mt-1">আপনি দারুণভাবে সংস্কৃত অনুশীলন সম্পন্ন করেছেন।</p>
+          </div>
+          <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-2">
+            <div class="p-4 rounded-3xl bg-sky-50 dark:bg-sky-950/40 border-2 border-sky-200 dark:border-sky-800">
+              <p class="text-2xl font-extrabold text-duoBlue">+${earnedXp}</p>
+              <p class="text-xs font-bold text-slate-400 mt-0.5">অর্জিত XP</p>
+            </div>
+            <div class="p-4 rounded-3xl bg-green-50 dark:bg-green-950/40 border-2 border-green-200 dark:border-green-800">
+              <p class="text-2xl font-extrabold text-duoGreen">${accuracy}%</p>
+              <p class="text-xs font-bold text-slate-400 mt-0.5">সঠিকতা</p>
+            </div>
+            <div class="p-4 rounded-3xl bg-orange-50 dark:bg-orange-950/40 border-2 border-orange-200 dark:border-orange-800">
+              <p class="text-2xl font-extrabold text-duoOrange">🔥 ${appState.streak}</p>
+              <p class="text-xs font-bold text-slate-400 mt-0.5">স্ট্রিক</p>
+            </div>
+          </div>
+        </div>`;
+
+      const footer = document.getElementById('lesson-footer');
+      footer.className = 'border-t-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900';
+      document.getElementById('lesson-feedback-area').innerHTML = `
+        <span class="text-sm font-extrabold text-duoGreen">✨ প্রতিদিন ১৫ মিনিট অভ্যাসে সংস্কৃতে দক্ষ হোন!</span>`;
+      const primaryBtn = document.getElementById('btn-lesson-primary');
+      primaryBtn.className = 'btn-3d btn-green px-8 py-3.5 rounded-2xl font-extrabold text-base w-full sm:w-56';
+      primaryBtn.disabled = false;
+      primaryBtn.textContent = 'পাঠক্রমে ফিরে যান ➔';
+      primaryBtn.onclick = closeLessonAndContinue;
+    }
+
+    function closeLessonAndContinue() {
+      SoundFX.playClick();
+      document.getElementById('lesson-modal').classList.add('hidden');
+      const primaryBtn = document.getElementById('btn-lesson-primary');
+      primaryBtn.onclick = handleLessonPrimaryAction;
+      activeLesson = null;
+      renderPath();
+      renderRevisionCenter();
+      updateStatsUI();
+    }
+
+    function confirmExitLesson() {
+      SoundFX.playClick();
+      document.getElementById('exit-confirm-modal').classList.remove('hidden');
+    }
+
+    function exitLessonNow() {
+      closeModal('exit-confirm-modal');
+      closeLessonAndContinue();
+    }
+
+    /*************************************************************************
+     * 9. 365-DAY WINDING PATH, LIVE 15-MIN TIMER & SUB-TAB CONTROLLER
+     *************************************************************************/
+    function renderUnitStrip() {
+      const strip = document.getElementById('unit-selector-strip');
+      if (!strip) return;
+      strip.innerHTML = UNITS.map(u => {
+        const active = u.id === appState.selectedUnitId;
+        return `
+          <button onclick="selectUnit(${u.id})" class="snap-start shrink-0 px-3.5 py-2 rounded-2xl text-xs font-extrabold border-2 transition-all ${
+            active
+              ? 'bg-duoGreen text-white border-duoGreenDark shadow-sm'
+              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-duoGreen'
+          }">
+            ${u.badge} · অধ্যায় ${u.id}
+          </button>`;
+      }).join('');
+    }
+
+    function selectUnit(unitId) {
+      SoundFX.playClick();
+      appState.selectedUnitId = unitId;
+      renderUnitStrip();
+      renderPath();
+    }
+
+    function renderPath() {
+      const unit = UNITS.find(u => u.id === appState.selectedUnitId) || UNITS[0];
+      const banner = document.getElementById('unit-banner');
+      const container = document.getElementById('lesson-path-container');
+      if (!banner || !container) return;
+
+      const completedInUnit = Array.from({ length: unit.days }, (_, i) => unit.startDay + i)
+        .filter(d => appState.completedDays.has(d)).length;
+
+      banner.className = `rounded-3xl p-5 sm:p-6 text-white mb-6 shadow-lg relative overflow-hidden bg-gradient-to-r ${unit.color}`;
+      banner.innerHTML = `
+        <div class="flex items-center justify-between gap-4 relative z-10">
+          <div>
+            <span class="inline-block px-3 py-0.5 rounded-full bg-white/20 text-xs font-extrabold mb-1.5">
+              ${unit.badge} • দিন ${unit.startDay}–${unit.endDay} (${completedInUnit}/${unit.days} সম্পন্ন)
+            </span>
+            <h2 class="font-sanskrit text-xl sm:text-2xl font-extrabold leading-snug">${unit.title}</h2>
+            <p class="text-white/90 text-xs sm:text-sm mt-1">${unit.sub}</p>
+          </div>
+          <div class="w-16 h-16 shrink-0 animate-float hidden sm:block">${MASCOTS.owl('happy')}</div>
+        </div>`;
+
+      const offsets = [0, -48, -74, -44, 0, 48, 74, 44];
+      let html = '';
+
+      for (let i = 0; i < unit.days; i++) {
+        const dayNum = unit.startDay + i;
+        const flavor = LESSON_FLAVORS[i % LESSON_FLAVORS.length];
+        const done = appState.completedDays.has(dayNum);
+        const unlocked = appState.unlockAll || isDayUnlocked(dayNum);
+        const isCurrent = !done && unlocked && (dayNum === 1 || appState.completedDays.has(dayNum - 1) || (!appState.unlockAll && isDayUnlocked(dayNum)));
+        const shiftX = offsets[i % offsets.length];
+
+        const nodeClass = done ? 'completed' : unlocked ? 'active-node' : 'locked';
+        const iconDisplay = done ? '★' : unlocked ? flavor.icon : '🔒';
+
+        // Periodic cartoon mascot companion along the winding trail
+        if (i === 5) {
+          html += `
+            <div class="flex items-center gap-3 my-1 px-4 py-2 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900">
+              <div class="w-12 h-12 shrink-0">${MASCOTS.swan()}</div>
+              <p class="text-xs font-bold text-slate-600 dark:text-slate-300"><strong>হংস পণ্ডিত:</strong> প্রতিটি শব্দ মুখে উচ্চারণ করে পড়লে মনে থাকে দ্বিগুণ!</p>
+            </div>`;
+        } else if (i === 14) {
+          html += `
+            <div class="flex items-center gap-3 my-1 px-4 py-2 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900">
+              <div class="w-12 h-12 shrink-0">${MASCOTS.monkey()}</div>
+              <p class="text-xs font-bold text-slate-600 dark:text-slate-300"><strong>কপি বন্ধু:</strong> দারুণ এগোচ্ছেন! অর্ধেক অধ্যায় প্রায় ছুঁয়ে ফেলেছেন!</p>
+            </div>`;
+        }
+
+        html += `
+          <div class="flex flex-col items-center relative" style="transform: translateX(${shiftX}px)">
+            ${isCurrent ? `<span class="mb-2 px-3 py-1 rounded-xl bg-white dark:bg-slate-800 border-2 border-duoGreen text-duoGreen text-xs font-extrabold shadow-sm animate-bounce">শুরু করুন!</span>` : ''}
+            <button onclick="startLesson(${dayNum}, ${unit.id})" class="lesson-node ${nodeClass}" title="দিন ${dayNum}: ${flavor.tag}">
+              ${isCurrent ? '<span class="active-ring"></span>' : ''}
+              <span class="text-2xl font-extrabold">${iconDisplay}</span>
+            </button>
+            <div class="mt-2 text-center">
+              <p class="text-xs font-extrabold text-slate-700 dark:text-slate-200">দিন ${dayNum}</p>
+              <p class="text-[11px] font-semibold text-slate-400">${flavor.tag}</p>
+            </div>
+          </div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function toggleUnlockAll() {
+      SoundFX.playClick();
+      appState.unlockAll = !appState.unlockAll;
+      const btn = document.getElementById('btn-unlock-all');
+      if (btn) {
+        btn.textContent = appState.unlockAll ? '🔓 সব ৩৬৫ পাঠ খোলা আছে ✓' : '🔓 সব ৩৬৫ পাঠ খুলুন';
+        btn.classList.toggle('!bg-green-100', appState.unlockAll);
+        btn.classList.toggle('dark:!bg-green-950/50', appState.unlockAll);
+        btn.classList.toggle('!text-duoGreenDark', appState.unlockAll);
+      }
+      renderPath();
+      showToast(appState.unlockAll ? 'সব ৩৬৫টি পাঠ আনলক করা হয়েছে!' : 'ধারাবাহিক পাঠক্রম মোড চালু করা হয়েছে।', 'info');
+    }
+
+    function toggleScriptHelper() {
+      SoundFX.playClick();
+      appState.showBengaliPron = !appState.showBengaliPron;
+      const btn = document.getElementById('btn-script-helper');
+      if (btn) btn.textContent = `🔤 বাংলা উচ্চারণ: ${appState.showBengaliPron ? 'চালু' : 'বন্ধ'}`;
+    }
+
+    function switchLearnSubTab(sub) {
+      SoundFX.playClick();
+      appState.learnSubTab = sub;
+      ['path', 'workshop', 'revision'].forEach(key => {
+        document.getElementById(`learn-subview-${key}`)?.classList.toggle('hidden', key !== sub);
+        const btn = document.getElementById(`learn-subbtn-${key}`);
+        if (btn) {
+          btn.className = `btn-3d py-2.5 px-2 sm:px-3 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 relative ${
+            key === sub ? 'btn-blue' : 'btn-neutral'
+          }`;
+        }
+      });
+      if (sub === 'workshop') renderWorkshopOutput();
+      if (sub === 'revision') renderRevisionCenter();
+    }
+
+    // Live 15-Minute Daily Practice Timer
+    let practiceTimerInterval = null;
+
+    function formatTimerMMSS(totalSec) {
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      const disp = document.getElementById('live-timer-display');
+      const dot = document.getElementById('timer-pulse-dot');
+      const btn = document.getElementById('btn-timer-toggle');
+      if (disp) disp.innerHTML = `${formatTimerMMSS(appState.timerSeconds)} <span class="text-xs font-bold text-slate-400">/ 15:00</span>`;
+      if (dot) {
+        dot.className = appState.timerRunning
+          ? 'w-3 h-3 rounded-full bg-duoGreen animate-pulse'
+          : 'w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-600';
+      }
+      if (btn) {
+        btn.textContent = appState.timerRunning ? '⏸️ বিরতি' : '▶️ শুরু করুন';
+        btn.className = `btn-3d ${appState.timerRunning ? 'btn-orange' : 'btn-green'} px-3.5 py-2 rounded-xl text-xs font-extrabold`;
+      }
+    }
+
+    function togglePracticeTimer() {
+      SoundFX.playClick();
+      appState.timerRunning = !appState.timerRunning;
+      if (appState.timerRunning) {
+        practiceTimerInterval = setInterval(() => {
+          appState.timerSeconds += 1;
+          if (appState.timerSeconds % 60 === 0) {
+            appState.dailyMinutes = Math.min(60, appState.dailyMinutes + 1);
+            updateStatsUI();
+          }
+          if (appState.timerSeconds >= 900 && !appState.timerBonusAwarded) {
+            appState.timerBonusAwarded = true;
+            appState.xp += 30;
+            appState.dailyXp += 30;
+            SoundFX.playVictory();
+            launchConfetti();
+            updateStatsUI();
+            persistProgress();
+            showToast('🎉 দারুণ! দৈনিক ১৫ মিনিট অভ্যাস পূর্ণ হয়েছে (+30 বোনাস XP)!', 'success');
+          }
+          updateTimerUI();
+        }, 1000);
+      } else {
+        clearInterval(practiceTimerInterval);
+        practiceTimerInterval = null;
+      }
+      updateTimerUI();
+    }
+
+    function resetPracticeTimer() {
+      SoundFX.playClick();
+      clearInterval(practiceTimerInterval);
+      practiceTimerInterval = null;
+      appState.timerRunning = false;
+      appState.timerSeconds = 0;
+      updateTimerUI();
+    }
+
+    /*************************************************************************
+     * 10. INTERACTIVE SENTENCE BUILDER WORKSHOP (वाक्य-निर्माण-शाला)
+     *************************************************************************/
+    const WS_SUBJECTS = [
+      { sa: 'अहम्', bnPron: 'অহম্', bn: 'আমি', pIdx: 2, vIdx: 0 },
+      { sa: 'वयम्', bnPron: 'বয়ম্', bn: 'আমরা', pIdx: 2, vIdx: 2 },
+      { sa: 'त्वम्', bnPron: 'ত্বম্', bn: 'তুমি', pIdx: 1, vIdx: 0 },
+      { sa: 'यूयम्', bnPron: 'যূয়ম্', bn: 'তোমরা', pIdx: 1, vIdx: 2 },
+      { sa: 'सः', bnPron: 'সঃ', bn: 'সে (পুরুষ)', pIdx: 0, vIdx: 0 },
+      { sa: 'सा', bnPron: 'সা', bn: 'সে (স্ত্রী)', pIdx: 0, vIdx: 0 },
+      { sa: 'ते', bnPron: 'তে', bn: 'তারা', pIdx: 0, vIdx: 2 },
+      { sa: 'बालकः', bnPron: 'বালকঃ', bn: 'বালকটি', pIdx: 0, vIdx: 0 },
+      { sa: 'बालिका', bnPron: 'বালিকা', bn: 'বালিকাটি', pIdx: 0, vIdx: 0 },
+      { sa: 'माता', bnPron: 'মাতা', bn: 'মা', pIdx: 0, vIdx: 0 },
+      { sa: 'पिता', bnPron: 'পিতা', bn: 'বাবা', pIdx: 0, vIdx: 0 },
+      { sa: 'गुरुः', bnPron: 'গুরুঃ', bn: 'গুরু', pIdx: 0, vIdx: 0 }
+    ];
+
+    const WS_MODIFIERS = [
+      { sa: '', bnPron: '', bn: '(কোনো অব্যয় নেই)' },
+      { sa: 'अद्य', bnPron: 'অদ্য', bn: 'আজ' },
+      { sa: 'प्रातः', bnPron: 'প্রাতঃ', bn: 'সকালে' },
+      { sa: 'सदा', bnPron: 'সদা', bn: 'সর্বদা' },
+      { sa: 'अधुना', bnPron: 'অধুনা', bn: 'এখন' },
+      { sa: 'ह्यः', bnPron: 'হ্যঃ', bn: 'গতকাল' },
+      { sa: 'श्वः', bnPron: 'শ্বঃ', bn: 'আগামীকাল' },
+      { sa: 'अत्र', bnPron: 'অত্র', bn: 'এখানে' },
+      { sa: 'उद्याने', bnPron: 'উদ্যানে', bn: 'বাগানে' },
+      { sa: 'गृहे', bnPron: 'গৃহে', bn: 'বাড়িতে' },
+      { sa: 'शीघ्रम्', bnPron: 'শীঘ্রম্', bn: 'তাড়াতাড়ি' }
+    ];
+
+    const WS_OBJECTS = [
+      { sa: '', bnPron: '', bn: '(কর্ম ছাড়া)' },
+      { sa: 'संस्कृतम्', bnPron: 'সংস্কৃতম্', bn: 'সংস্কৃত' },
+      { sa: 'पुस्तकम्', bnPron: 'পুস্তকম্', bn: 'বই' },
+      { sa: 'श्लोकम्', bnPron: 'শ্লোকম্', bn: 'শ্লোক' },
+      { sa: 'विद्यालयम्', bnPron: 'বিদ্যালয়ম্', bn: 'বিদ্যালয়ে' },
+      { sa: 'गृहम्', bnPron: 'গৃহম্', bn: 'বাড়িতে' },
+      { sa: 'फलम्', bnPron: 'ফলম্', bn: 'ফল' },
+      { sa: 'जलम्', bnPron: 'জলম্', bn: 'জল' },
+      { sa: 'दुग्धम्', bnPron: 'দুগ্ধম্', bn: 'দুধ' },
+      { sa: 'सत्यम्', bnPron: 'সত্যম্', bn: 'সত্য' },
+      { sa: 'कथाम्', bnPron: 'কথাম্', bn: 'গল্প' },
+      { sa: 'चन्द्रम्', bnPron: 'চন্দ্রম্', bn: 'চাঁদ' },
+      { sa: 'गुरुम्', bnPron: 'গুরুম্', bn: 'গুরুকে' }
+    ];
+
+    const WS_VERBS = [
+      { dhatuIdx: 0, bnLat: 'পড়ি/পড়ে', bnLang: 'পড়েছিলাম/পড়েছিল', bnLrit: 'পড়ব/পড়বে', bnLot: 'পড়ো/পড়ুক' },
+      { dhatuIdx: 1, bnLat: 'যাই/যায়', bnLang: 'গিয়েছিলাম/গিয়েছিল', bnLrit: 'যাব/যাবে', bnLot: 'যাও/যাক' },
+      { dhatuIdx: 2, bnLat: 'খাই/খায়', bnLang: 'খেয়েছিলাম/খেয়েছিল', bnLrit: 'খাব/খাবে', bnLot: 'খাও/খাক' },
+      { dhatuIdx: 3, bnLat: 'পান করি/করে', bnLang: 'পান করেছিলাম/করেছিল', bnLrit: 'পান করব/করবে', bnLot: 'পান করো/করুক' },
+      { dhatuIdx: 4, bnLat: 'বলি/বলে', bnLang: 'বলেছিলাম/বলেছিল', bnLrit: 'বলব/বলবে', bnLot: 'বলো/বলুক' },
+      { dhatuIdx: 5, bnLat: 'লিখি/লিখে', bnLang: 'লিখেছিলাম/লিখেছিল', bnLrit: 'লিখব/লিখবে', bnLot: 'লেখো/লিখুক' },
+      { dhatuIdx: 6, bnLat: 'দেখি/দেখে', bnLang: 'দেখেছিলাম/দেখেছিল', bnLrit: 'দেখব/দেখবে', bnLot: 'দেখো/দেখুক' },
+      { dhatuIdx: 9, bnLat: 'শুনি/শোনে', bnLang: 'শুনেছিলাম/শুনেছিল', bnLrit: 'শুনব/শুনবে', bnLot: 'শোনো/শুনুক' },
+      { dhatuIdx: 10, bnLat: 'প্রণাম করি/করে', bnLang: 'প্রণাম করেছিলাম/করেছিল', bnLrit: 'প্রণাম করব/করবে', bnLot: 'প্রণাম করো/করুক' },
+      { dhatuIdx: 19, bnLat: 'স্মরণ করি/করে', bnLang: 'স্মরণ করেছিলাম/করেছিল', bnLrit: 'স্মরণ করব/করবে', bnLot: 'স্মরণ করো/করুক' }
+    ];
+
+    function initWorkshop() {
+      const subSel = document.getElementById('ws-select-subject');
+      const modSel = document.getElementById('ws-select-mod');
+      const objSel = document.getElementById('ws-select-object');
+      const vrbSel = document.getElementById('ws-select-verb');
+      if (!subSel || !modSel || !objSel || !vrbSel) return;
+
+      subSel.innerHTML = WS_SUBJECTS.map((s, i) => `<option value="${i}">${s.sa} — ${s.bn}</option>`).join('');
+      modSel.innerHTML = WS_MODIFIERS.map((m, i) => `<option value="${i}">${m.sa ? m.sa + ' — ' : ''}${m.bn}</option>`).join('');
+      objSel.innerHTML = WS_OBJECTS.map((o, i) => `<option value="${i}">${o.sa ? o.sa + ' — ' : ''}${o.bn}</option>`).join('');
+      vrbSel.innerHTML = WS_VERBS.map((v, i) => {
+        const d = DHATU_BANK[v.dhatuIdx];
+        return `<option value="${i}">${d.root} — ${d.meaning}</option>`;
+      }).join('');
+
+      subSel.value = appState.workshop.subjectIdx;
+      modSel.value = appState.workshop.modIdx;
+      objSel.value = appState.workshop.objectIdx;
+      vrbSel.value = appState.workshop.verbIdx;
+      setWorkshopLakara(appState.workshop.lakara, true);
+      renderSavedSentences();
+    }
+
+    // Paninian Mo'nusvara Sandhi rule (म् -> ं before consonants)
+    function applyAnusvaraSandhi(words) {
+      let applied = false;
+      const devanagariConsonant = /^[\u0915-\u0939]/;
+      const out = words.map((w, idx) => {
+        const next = words[idx + 1];
+        if (next && w.endsWith('म्') && devanagariConsonant.test(next)) {
+          applied = true;
+          return w.slice(0, -2) + 'ं';
+        }
+        return w;
+      });
+      return { words: out, applied };
+    }
+
+    function updateWorkshopFromUI() {
+      appState.workshop.subjectIdx = parseInt(document.getElementById('ws-select-subject').value, 10) || 0;
+      appState.workshop.modIdx = parseInt(document.getElementById('ws-select-mod').value, 10) || 0;
+      appState.workshop.objectIdx = parseInt(document.getElementById('ws-select-object').value, 10) || 0;
+      appState.workshop.verbIdx = parseInt(document.getElementById('ws-select-verb').value, 10) || 0;
+      SoundFX.playPop();
+      renderWorkshopOutput();
+    }
+
+    function setWorkshopLakara(lak, silent = false) {
+      if (!silent) SoundFX.playClick();
+      appState.workshop.lakara = lak;
+      document.querySelectorAll('.ws-lak-btn').forEach(btn => {
+        const active = btn.dataset.wslak === lak;
+        btn.className = `ws-lak-btn btn-3d py-2.5 px-3 rounded-2xl text-xs font-extrabold ${active ? 'btn-orange' : 'btn-neutral'}`;
+      });
+      renderWorkshopOutput();
+    }
+
+    function getCurrentWorkshopSentence() {
+      const ws = appState.workshop;
+      const sub = WS_SUBJECTS[ws.subjectIdx];
+      const mod = WS_MODIFIERS[ws.modIdx];
+      const obj = WS_OBJECTS[ws.objectIdx];
+      const vMeta = WS_VERBS[ws.verbIdx];
+      const dhatu = DHATU_BANK[vMeta.dhatuIdx];
+      const verbForm = dhatu.forms[ws.lakara][sub.pIdx][sub.vIdx];
+
+      const rawWords = [sub.sa, mod.sa, obj.sa, verbForm].filter(Boolean);
+      const { words, applied } = applyAnusvaraSandhi(rawWords);
+      const sa = words.join(' ') + '।';
+
+      const bnPron = [sub.bnPron, mod.bnPron, obj.bnPron, verbForm].filter(Boolean).join(' ') + '।';
+      const verbBnMap = { lat: vMeta.bnLat, lang: vMeta.bnLang, lrit: vMeta.bnLrit, lot: vMeta.bnLot };
+      const bn = [sub.bn, mod.sa ? mod.bn : '', obj.sa ? obj.bn : '', verbBnMap[ws.lakara]].filter(Boolean).join(' ') + '।';
+
+      return { sa, bnPron, bn, applied, sub, mod, obj, dhatu, verbForm, lakara: ws.lakara };
+    }
+
+    function renderWorkshopOutput() {
+      const res = getCurrentWorkshopSentence();
+      const saOut = document.getElementById('workshop-sanskrit-out');
+      const pronOut = document.getElementById('workshop-bnpron-out');
+      const meanOut = document.getElementById('workshop-meaning-out');
+      const badge = document.getElementById('workshop-sandhi-badge');
+      const chips = document.getElementById('workshop-anatomy-chips');
+      if (!saOut) return;
+
+      saOut.textContent = res.sa;
+      pronOut.textContent = res.bnPron;
+      meanOut.textContent = `অর্থ: ${res.bn}`;
+      badge.classList.toggle('hidden', !res.applied);
+
+      const lakName = { lat: 'লট্ (বর্তমান)', lang: 'লঙ্ (অতীত)', lrit: 'লৃট্ (ভবিষ্যৎ)', lot: 'লোট্ (আদেশ)' }[res.lakara];
+      chips.innerHTML = `
+        <span class="px-2.5 py-1 rounded-xl bg-sky-100 dark:bg-sky-950/60 text-duoBlue text-[11px] font-extrabold">কর্তা: ${res.sub.sa}</span>
+        ${res.mod.sa ? `<span class="px-2.5 py-1 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-duoPurple text-[11px] font-extrabold">অব্যয়: ${res.mod.sa}</span>` : ''}
+        ${res.obj.sa ? `<span class="px-2.5 py-1 rounded-xl bg-green-100 dark:bg-green-950/60 text-duoGreen text-[11px] font-extrabold">কর্ম: ${res.obj.sa}</span>` : ''}
+        <span class="px-2.5 py-1 rounded-xl bg-orange-100 dark:bg-orange-950/60 text-duoOrange text-[11px] font-extrabold">ক্রিয়া: ${res.verbForm} (${res.dhatu.root} · ${lakName})</span>`;
+    }
+
+    function speakWorkshopSentence(slow) {
+      VoiceEngine.speak(getCurrentWorkshopSentence().sa, slow);
+    }
+
+    function randomizeWorkshopSentence() {
+      SoundFX.playPop();
+      appState.workshop.subjectIdx = Math.floor(Math.random() * WS_SUBJECTS.length);
+      appState.workshop.modIdx = Math.floor(Math.random() * WS_MODIFIERS.length);
+      appState.workshop.objectIdx = Math.floor(Math.random() * WS_OBJECTS.length);
+      appState.workshop.verbIdx = Math.floor(Math.random() * WS_VERBS.length);
+      const laks = ['lat', 'lang', 'lrit', 'lot'];
+      appState.workshop.lakara = laks[Math.floor(Math.random() * laks.length)];
+      initWorkshop();
+    }
+
+    function saveWorkshopSentence() {
+      const res = getCurrentWorkshopSentence();
+      if (appState.savedSentences.some(s => s.sa === res.sa)) {
+        showToast('এই বাক্যটি আগেই বাক্যখাতায় সংরক্ষিত আছে।', 'info');
+        return;
+      }
+      SoundFX.playCorrect();
+      appState.savedSentences.unshift({ sa: res.sa, bnPron: res.bnPron, bn: res.bn });
+      renderSavedSentences();
+      persistProgress();
+      showToast('⭐ বাক্যখাতায় সংরক্ষিত হয়েছে!', 'success');
+    }
+
+    function renderSavedSentences() {
+      const countEl = document.getElementById('saved-sentences-count');
+      const listEl = document.getElementById('saved-sentences-list');
+      if (!listEl) return;
+      if (countEl) countEl.textContent = appState.savedSentences.length;
+
+      if (appState.savedSentences.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 font-semibold text-center py-3">এখনও কোনো বাক্য সংরক্ষণ করা হয়নি। উপরে "⭐ সংরক্ষণ" বাটনে ক্লিক করুন।</p>`;
+        return;
+      }
+      listEl.innerHTML = appState.savedSentences.map((item, idx) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <div class="min-w-0">
+            <p class="font-sanskrit font-extrabold text-base truncate">${item.sa}</p>
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">${item.bn}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="VoiceEngine.speak('${item.sa.replace(/'/g, "\\'")}', false)" class="px-2.5 py-1.5 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-duoBlue text-xs font-extrabold">🔊</button>
+            <button onclick="deleteSavedSentence(${idx})" class="px-2.5 py-1.5 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-duoRed text-xs font-extrabold">✕</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function deleteSavedSentence(idx) {
+      SoundFX.playClick();
+      appState.savedSentences.splice(idx, 1);
+      renderSavedSentences();
+      persistProgress();
+    }
+
+    function clearSavedSentences() {
+      SoundFX.playClick();
+      appState.savedSentences = [];
+      renderSavedSentences();
+      persistProgress();
+    }
+
+    function copyWorkshopSentence() {
+      const res = getCurrentWorkshopSentence();
+      copyToClipboard(`${res.sa} (${res.bn})`);
+    }
+
+    function verifyWorkshopWithGuru() {
+      const res = getCurrentWorkshopSentence();
+      switchTab('guru');
+      fillGuruPrompt(`"${res.sa}" — এই সংস্কৃত বাক্যটির শুদ্ধতা, প্রতিটি পদের বিভক্তি/ধাতু ও উচ্চারণ সহজ বাংলায় বুঝিয়ে দাও।`);
+      askAcharyaAI();
+    }
+
+    /*************************************************************************
+     * 11. SMART MISTAKE REVISION CENTER (पुनराभ्यासः)
+     *************************************************************************/
+    function recordMistake(ex, correctDisplay) {
+      if (!ex || !correctDisplay) return;
+      const id = `${ex.type}_${correctDisplay}`;
+      const existing = appState.mistakes.find(m => m.id === id);
+      if (existing) {
+        existing.count += 1;
+        existing.addedAt = Date.now();
+      } else {
+        appState.mistakes.unshift({
+          id,
+          ex: JSON.parse(JSON.stringify(ex)),
+          correctDisplay,
+          count: 1,
+          addedAt: Date.now()
+        });
+      }
+      updateStatsUI();
+      renderRevisionCenter();
+      persistProgress();
+    }
+
+    function renderRevisionCenter() {
+      const container = document.getElementById('mistakes-list-container');
+      const quizBtn = document.getElementById('btn-start-revision-quiz');
+      if (!container) return;
+
+      if (appState.mistakes.length === 0) {
+        if (quizBtn) quizBtn.disabled = true;
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center space-y-3">
+            <div class="text-5xl">🎉</div>
+            <h3 class="text-lg font-extrabold text-duoGreen">অসাধারণ! কোনো ভুল জমা নেই!</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">পাঠক্রম বা সন্ধি-গেমে কোনো উত্তর ভুল হলেই তা এখানে জমা থাকবে। পরীক্ষা করে দেখতে নিচের বাটনটি চাপুন:</p>
+            <button onclick="loadSampleMistakes()" class="btn-3d btn-purple px-5 py-2.5 rounded-2xl text-xs font-extrabold">🧪 ৫টি ব্যাকরণ-চ্যালেঞ্জ লোড করুন</button>
+          </div>`;
+        return;
+      }
+
+      if (quizBtn) quizBtn.disabled = false;
+      container.innerHTML = appState.mistakes.map(m => `
+        <div class="bg-white dark:bg-slate-900 border-2 border-rose-200 dark:border-rose-900/50 rounded-3xl p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <span class="inline-block px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-duoRed text-[10px] font-extrabold mb-1">ভুল হয়েছে ${m.count} বার</span>
+            <p class="font-sanskrit font-extrabold text-base sm:text-lg">${m.correctDisplay}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${m.ex.note || m.ex.promptBn || m.ex.questionBn || ''}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="VoiceEngine.speak('${m.correctDisplay.split('(')[0].replace(/'/g, "\\'")}', false)" class="px-3 py-2 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-duoBlue text-xs font-extrabold">🔊</button>
+            <button onclick="removeMistake('${m.id.replace(/'/g, "\\'")}')" class="px-3 py-2 rounded-xl bg-green-100 dark:bg-green-900/50 text-duoGreen text-xs font-extrabold" title="আয়ত্ত হয়েছে">✓</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function removeMistake(id) {
+      SoundFX.playCorrect();
+      appState.mistakes = appState.mistakes.filter(m => m.id !== id);
+      updateStatsUI();
+      renderRevisionCenter();
+      persistProgress();
+    }
+
+    function loadSampleMistakes() {
+      SoundFX.playClick();
+      const samples = generateLessonExercises(12, 5).filter(e => e.type !== 'match_pairs' && e.type !== 'speak_aloud');
+      samples.forEach(ex => {
+        const ans = ex.fullSanskrit || ex.correctText || ex.correctAnswer || ex.correctSa;
+        recordMistake(ex, ans);
+      });
+      showToast('৫টি ব্যাকরণ-চ্যালেঞ্জ রিভিশন তালিকায় যোগ করা হয়েছে!', 'info');
+    }
+
+    function startMistakeRevisionQuiz() {
+      if (appState.mistakes.length === 0) {
+        showToast('রিভিশন করার জন্য কোনো ভুল জমা নেই।', 'info');
+        return;
+      }
+      SoundFX.playClick();
+      const exercises = appState.mistakes.slice(0, 8).map(m => ({
+        ...JSON.parse(JSON.stringify(m.ex)),
+        _mistakeId: m.id
+      }));
+
+      activeLesson = {
+        dayNumber: null,
+        unitId: 1,
+        isRevision: true,
+        clearedIds: [],
+        exercises,
+        index: 0,
+        correctCount: 0,
+        startTime: Date.now(),
+        checked: false,
+        selectedTiles: [],
+        selectedChoice: null,
+        matchedCount: 0,
+        matchSelectedLeft: null,
+        matchSelectedRight: null,
+        matchedIds: new Set(),
+        spokenDone: false
+      };
+
+      document.getElementById('lesson-modal').classList.remove('hidden');
+      renderCurrentExercise();
+    }
+
+    /*************************************************************************
+     * 12. PRONUNCIATION LAB (उच्चारण-शाला)
+     *************************************************************************/
+    const PRONOUNCE_DRILLS = [
+      { sa: 'अहं संस्कृतं पठामि।', bnPron: 'অহং সংস্কৃতং পঠামি।', iast: 'ahaṁ saṁskṛtaṁ paṭhāmi.', bn: 'আমি সংস্কৃত পড়ি।' },
+      { sa: 'सत्यमेव जयते नानृतम्।', bnPron: 'সত্যমেব জয়তে নানৃতম্।', iast: 'satyameva jayate nānṛtam.', bn: 'সত্যেরই জয় হয়, মিথ্যার নয়।' },
+      { sa: 'विद्या ददाति विनयम्।', bnPron: 'বিদ্যা দদাতি বিনয়ম্।', iast: 'vidyā dadāti vinayam.', bn: 'বিদ্যা বিনয় দান করে।' },
+      { sa: 'वसुधैव कुटुम्बकम्।', bnPron: 'বসুধৈব কুটুম্বকম্।', iast: 'vasudhaiva kuṭumbakam.', bn: 'সমগ্র পৃথিবীই একটি পরিবার।' },
+      { sa: 'सर्वे भवन्तु सुखिनः।', bnPron: 'সর্বে ভবন্তু সুখিনঃ।', iast: 'sarve bhavantu sukhinaḥ.', bn: 'সকলে সুখী হোক।' },
+      { sa: 'अतिथि देवो भव।', bnPron: 'অতিথি দেবো ভব।', iast: 'atithi devo bhava.', bn: 'অতিথিকে দেবতাজ্ঞান করো।' }
+    ];
+
+    const ARTICULATION_PLACES = [
+      { name: 'কণ্ঠ্য (গলা থেকে)', sub: 'अकुहविसर्जनीयानां कण्ठः', chars: ['अ', 'आ', 'क', 'ख', 'ग', 'घ', 'ङ', 'ह'] },
+      { name: 'তালব্য (তালু থেকে)', sub: 'इचुयशानां तालु', chars: ['इ', 'ई', 'च', 'छ', 'ज', 'झ', 'य', 'श'] },
+      { name: 'মূর্ধন্য (জিভ উল্টে)', sub: 'ऋटुरषाणां मूर्धा', chars: ['ऋ', 'ट', 'ठ', 'ड', 'ढ', 'ण', 'र', 'ष'] },
+      { name: 'দন্ত্য (দাঁত ছুঁয়ে)', sub: 'लृतुलसानां दन्ताः', chars: ['त', 'थ', 'द', 'ध', 'न', 'ल', 'स'] },
+      { name: 'ওষ্ঠ্য (দুই ঠোঁট)', sub: 'उपूपध्मानीयानाम् ओष्ठौ', chars: ['उ', 'ऊ', 'प', 'फ', 'ब', 'भ', 'म'] },
+      { name: 'দন্তৌষ্ঠ্য ও কণ্ঠতালব্য', sub: 'वकारस्य दन्तोष्ठम्', chars: ['ए', 'ऐ', 'ओ', 'औ', 'व'] }
+    ];
+
+    const SPECIAL_SOUNDS = [
+      { title: 'বিসর্গ (ः)', ex: 'रामः / गुरुः', tip: 'শব্দের শেষে বিসর্গ পূর্ববর্তী স্বরের হালকা প্রতিধ্বনিসহ "হ"-এর মতো উচ্চারিত হয় (রামহ্, গুরুহ্)।' },
+      { title: 'অনুস্বার (ं)', ex: 'संस्कृतम् / अहं', tip: 'ব্যঞ্জনবর্ণের আগে अनुस्वार নাকে সুর দিয়ে "ং/ম্/ন্" ধ্বনি সৃষ্টি করে।' },
+      { title: 'সংস্কৃত व (ব-কার)', ex: 'विद्या / वनम्', tip: 'বাংলা ব-এর মতো দুই ঠোঁট পুরো বন্ধ না করে উপরের দাঁত ও নিচের ঠোঁটের হালকা ছোঁয়ায় (v/w) বলুন।' },
+      { title: 'যুক্তাক্ষর (क्ष, त्र, ज्ञ)', ex: 'वृक्षः / मित्रम् / ज्ञानम्', tip: 'क्ष = ক্+ষ, त्र = ত্+র, ज्ञ = জ্+ঞ — স্পষ্টভাবে ভেঙে উচ্চারণ অনুশীলন করুন।' }
+    ];
+
+    function renderPronunciationLab() {
+      setVoiceMode(VoiceEngine.mode, true);
+      updatePronounceDrillUI();
+
+      const artGrid = document.getElementById('articulation-grid');
+      if (artGrid) {
+        artGrid.innerHTML = ARTICULATION_PLACES.map(p => `
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div>
+              <p class="font-extrabold text-sm">${p.name}</p>
+              <p class="font-sanskrit text-xs text-duoBlue font-bold">${p.sub}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${p.chars.map(ch => `
+                <button onclick="SoundFX.playPop(); VoiceEngine.speak('${ch}', true)" class="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 hover:border-duoBlue font-sanskrit font-extrabold text-lg transition-all active:scale-95">
+                  ${ch}
+                </button>`).join('')}
+            </div>
+          </div>`).join('');
+      }
+
+      const spGrid = document.getElementById('special-sounds-grid');
+      if (spGrid) {
+        spGrid.innerHTML = SPECIAL_SOUNDS.map(s => `
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-extrabold text-sm text-duoPurple">${s.title}</p>
+              <button onclick="VoiceEngine.speak('${s.ex.split('/')[0].trim()}', true)" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-sanskrit text-xs font-extrabold">🔊 ${s.ex}</button>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${s.tip}</p>
+          </div>`).join('');
+      }
+    }
+
+    function setVoiceMode(mode, silent = false) {
+      if (!silent) SoundFX.playClick();
+      VoiceEngine.mode = mode;
+      const bBtn = document.getElementById('voice-mode-browser');
+      const aBtn = document.getElementById('voice-mode-ai');
+      if (bBtn && aBtn) {
+        bBtn.className = `px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition-all ${mode === 'browser' ? 'bg-white text-duoBlue border-white' : 'border-transparent text-white/90'}`;
+        aBtn.className = `px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition-all ${mode === 'ai' ? 'bg-white text-indigo-600 border-white' : 'border-transparent text-white/90'}`;
+      }
+    }
+
+    function updatePronounceDrillUI() {
+      const d = PRONOUNCE_DRILLS[appState.pronounceDrillIdx % PRONOUNCE_DRILLS.length];
+      document.getElementById('drill-sanskrit').textContent = d.sa;
+      document.getElementById('drill-bengali-phonetic').textContent = d.bnPron;
+      document.getElementById('drill-iast').textContent = d.iast;
+      document.getElementById('drill-meaning').textContent = `অর্থ: ${d.bn}`;
+      document.getElementById('speech-feedback-box')?.classList.add('hidden');
+    }
+
+    function speakCurrentDrill(slow) {
+      const d = PRONOUNCE_DRILLS[appState.pronounceDrillIdx % PRONOUNCE_DRILLS.length];
+      VoiceEngine.speak(d.sa, slow);
+    }
+
+    function nextPronounceDrill() {
+      SoundFX.playClick();
+      appState.pronounceDrillIdx = (appState.pronounceDrillIdx + 1) % PRONOUNCE_DRILLS.length;
+      updatePronounceDrillUI();
+    }
+
+    function startSpeechCheck() {
+      const box = document.getElementById('speech-feedback-box');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      box.classList.remove('hidden');
+
+      if (!SpeechRec) {
+        box.className = 'mt-4 rounded-2xl p-3 text-sm font-bold bg-amber-50 dark:bg-amber-950/50 text-duoOrange';
+        box.textContent = 'আপনার ব্রাউজারে স্পিচ রিকগনিশন সাপোর্ট নেই। "🔊 শুনুন" বাটনে ক্লিক করে শুনে অভ্যাস করুন।';
+        return;
+      }
+
+      const rec = new SpeechRec();
+      rec.lang = 'hi-IN';
+      rec.interimResults = false;
+      box.className = 'mt-4 rounded-2xl p-3 text-sm font-bold bg-sky-50 dark:bg-sky-950/50 text-duoBlue';
+      box.textContent = '🔴 শুনছি... এখন স্পষ্টভাবে সংস্কৃত বাক্যটি উচ্চারণ করুন!';
+
+      rec.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        SoundFX.playCorrect();
+        appState.xp += 5;
+        appState.dailyXp += 5;
+        updateStatsUI();
+        box.className = 'mt-4 rounded-2xl p-3 text-sm font-bold bg-green-50 dark:bg-green-950/50 text-duoGreen';
+        box.innerHTML = `✅ দারুণ! আপনি বলেছেন: <span class="font-sanskrit text-base">"${spoken}"</span> (+5 XP)`;
+      };
+      rec.onerror = () => {
+        box.className = 'mt-4 rounded-2xl p-3 text-sm font-bold bg-rose-50 dark:bg-rose-950/50 text-duoRed';
+        box.textContent = 'মাইক্রোফোন অ্যাক্সেস পাওয়া যায়নি। ব্রাউজার পারমিশন যাচাই করে আবার চেষ্টা করুন।';
+      };
+      rec.start();
+    }
+
+    /*************************************************************************
+     * 13. SHABDAKOSHA (VOCABULARY) & SHABDARUPA (DECLENSIONS)
+     *************************************************************************/
+    function switchVocabSubTab(sub) {
+      SoundFX.playClick();
+      appState.vocabSubTab = sub;
+      document.getElementById('vocab-subview-words')?.classList.toggle('hidden', sub !== 'words');
+      document.getElementById('vocab-subview-shabdarupa')?.classList.toggle('hidden', sub !== 'shabdarupa');
+      document.getElementById('vocab-subbtn-words').className = `btn-3d py-3 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 ${sub === 'words' ? 'btn-purple' : 'btn-neutral'}`;
+      document.getElementById('vocab-subbtn-shabdarupa').className = `btn-3d py-3 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 ${sub === 'shabdarupa' ? 'btn-purple' : 'btn-neutral'}`;
+      if (sub === 'shabdarupa') {
+        renderShabdarupaPills();
+        renderShabdarupaTable();
+      }
+    }
+
+    function renderVocabCategories() {
+      const pills = document.getElementById('vocab-category-pills');
+      const totalEl = document.getElementById('vocab-total-count');
+      if (totalEl) totalEl.textContent = VOCAB_BANK.length;
+      if (!pills) return;
+
+      const cats = ['সব', ...new Set(VOCAB_BANK.map(v => v.cat))];
+      pills.innerHTML = cats.map(c => `
+        <button onclick="selectVocabCat('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition-all ${
+          appState.selectedVocabCat === c
+            ? 'bg-duoPurple text-white border-duoPurpleDark'
+            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+        }">${c}</button>`).join('');
+    }
+
+    function selectVocabCat(cat) {
+      SoundFX.playClick();
+      appState.selectedVocabCat = cat;
+      renderVocabCategories();
+      renderVocabList();
+    }
+
+    function renderVocabList() {
+      const grid = document.getElementById('vocab-grid');
+      if (!grid) return;
+      const q = (document.getElementById('vocab-search')?.value || '').trim().toLowerCase();
+
+      const filtered = VOCAB_BANK.filter(v => {
+        const catOk = appState.selectedVocabCat === 'সব' || v.cat === appState.selectedVocabCat;
+        const qOk = !q || v.sa.toLowerCase().includes(q) || v.bn.toLowerCase().includes(q) || v.en.toLowerCase().includes(q) || v.bnPron.toLowerCase().includes(q) || v.iast.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 font-bold text-sm">কোনো শব্দ খুঁজে পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(v => `
+        <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-duoPurple rounded-3xl p-4 flex items-center justify-between gap-3 transition-colors">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-sanskrit text-xl font-extrabold">${v.sa}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-purple-100 dark:bg-purple-950/60 text-duoPurple text-[10px] font-extrabold">${v.gender}</span>
+            </div>
+            <p class="text-xs font-extrabold text-duoBlue mt-0.5">${v.bnPron} <span class="text-slate-400 font-mono">(${v.iast})</span></p>
+            <p class="text-sm font-extrabold text-slate-700 dark:text-slate-200 mt-1">${v.bn} <span class="text-xs font-semibold text-slate-400">· ${v.en}</span></p>
+          </div>
+          <div class="flex flex-col gap-1.5 shrink-0">
+            <button onclick="VoiceEngine.speak('${v.sa.replace(/'/g, "\\'")}', false)" class="btn-3d btn-blue w-10 h-10 rounded-2xl flex items-center justify-center text-base" title="শুনুন">🔊</button>
+            <button onclick="VoiceEngine.speak('${v.sa.replace(/'/g, "\\'")}', true)" class="w-10 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold hover:bg-slate-200 dark:hover:bg-slate-700" title="ধীরে শুনুন">🐢</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function startQuickVocabQuiz() {
+      const randDay = Math.floor(Math.random() * 365) + 1;
+      startLesson(randDay, 4, true);
+    }
+
+    function renderShabdarupaPills() {
+      const wrap = document.getElementById('shabdarupa-pills');
+      if (!wrap) return;
+      wrap.innerHTML = SHABDARUPA_BANK.map((item, idx) => `
+        <button onclick="selectShabdarupa(${idx})" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold border-2 transition-all font-sanskrit ${
+          idx === appState.selectedShabdarupaIdx
+            ? 'bg-duoPurple text-white border-duoPurpleDark'
+            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+        }">${item.label}</button>`).join('');
+    }
+
+    function selectShabdarupa(idx) {
+      SoundFX.playClick();
+      appState.selectedShabdarupaIdx = idx;
+      renderShabdarupaPills();
+      renderShabdarupaTable();
+    }
+
+    function renderShabdarupaTable() {
+      const card = document.getElementById('shabdarupa-table-card');
+      if (!card) return;
+      const item = SHABDARUPA_BANK[appState.selectedShabdarupaIdx] || SHABDARUPA_BANK[0];
+
+      card.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-sanskrit text-2xl font-extrabold text-duoPurple">${item.stem} — ${item.meaning}</h3>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">💡 ${item.tip}</p>
+            </div>
+            <span class="text-xs font-bold text-slate-400">যেকোনো রূপে ট্যাপ করে শুনুন 🔊</span>
+          </div>
+          <table class="w-full text-left border-collapse min-w-[480px]">
+            <thead>
+              <tr class="border-b-2 border-slate-200 dark:border-slate-700 text-xs uppercase text-slate-400">
+                <th class="py-2.5 pr-3">বিভক্তি (কারক)</th>
+                <th class="py-2.5 px-2">একবচন (১)</th>
+                <th class="py-2.5 px-2">দ্বিবচন (২)</th>
+                <th class="py-2.5 px-2">বহুবচন (৩+)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${item.rows.map((row, rIdx) => {
+                const meta = VIBHAKTI_META[rIdx];
+                return `
+                  <tr class="hover:bg-purple-50/50 dark:hover:bg-purple-950/20">
+                    <td class="py-2.5 pr-3">
+                      <p class="text-xs font-extrabold">${meta.name}</p>
+                      <p class="text-[11px] text-slate-400">${meta.karaka}</p>
+                    </td>
+                    ${row.map(form => `
+                      <td class="py-2.5 px-2">
+                        <button onclick="SoundFX.playPop(); VoiceEngine.speak('${form.split('(')[0].trim()}', true)" class="px-2.5 py-1.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 font-sanskrit font-bold text-base transition-colors">
+                          ${form}
+                        </button>
+                      </td>`).join('')}
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    /*************************************************************************
+     * 14. KRIYAKOSHA (24 DHATUS) & INTERACTIVE SANDHI-VICHCHEDA GAME
+     *************************************************************************/
+    function switchVerbsSubTab(sub) {
+      SoundFX.playClick();
+      appState.verbsSubTab = sub;
+      document.getElementById('verbs-subview-dhatu')?.classList.toggle('hidden', sub !== 'dhatu');
+      document.getElementById('verbs-subview-sandhi')?.classList.toggle('hidden', sub !== 'sandhi');
+      document.getElementById('verbs-subbtn-dhatu').className = `btn-3d py-3 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 ${sub === 'dhatu' ? 'btn-orange' : 'btn-neutral'}`;
+      document.getElementById('verbs-subbtn-sandhi').className = `btn-3d py-3 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 ${sub === 'sandhi' ? 'btn-orange' : 'btn-neutral'}`;
+      if (sub === 'sandhi') {
+        renderSandhiGame();
+        renderSandhiRules();
+      }
+    }
+
+    function renderDhatuPills() {
+      const wrap = document.getElementById('dhatu-pills');
+      if (!wrap) return;
+      const q = (document.getElementById('dhatu-search')?.value || '').trim().toLowerCase();
+
+      wrap.innerHTML = DHATU_BANK.map((d, idx) => {
+        if (q && !d.root.toLowerCase().includes(q) && !d.bnRoot.toLowerCase().includes(q) && !d.meaning.toLowerCase().includes(q)) {
+          return '';
+        }
+        const active = idx === appState.selectedDhatuIdx;
+        return `
+          <button onclick="selectDhatu(${idx})" class="px-3 py-1.5 rounded-2xl text-xs font-extrabold border-2 transition-all ${
+            active
+              ? 'bg-duoOrange text-white border-duoOrangeDark'
+              : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+          }">
+            <span class="font-sanskrit text-sm">${d.root}</span> · ${d.meaning.split('(')[0].trim()}
+          </button>`;
+      }).join('');
+    }
+
+    function selectDhatu(idx) {
+      SoundFX.playClick();
+      appState.selectedDhatuIdx = idx;
+      renderDhatuPills();
+      renderConjugationTable();
+    }
+
+    function selectLakara(lak) {
+      SoundFX.playClick();
+      appState.selectedLakara = lak;
+      document.querySelectorAll('.lakara-btn').forEach(btn => {
+        const active = btn.dataset.lakara === lak;
+        btn.className = `lakara-btn btn-3d py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold ${active ? 'btn-orange' : 'btn-neutral'}`;
+      });
+      renderConjugationTable();
+    }
+
+    function renderConjugationTable() {
+      const card = document.getElementById('conjugation-card');
+      if (!card) return;
+      const d = DHATU_BANK[appState.selectedDhatuIdx] || DHATU_BANK[0];
+      const rows = d.forms[appState.selectedLakara];
+      const purusha = [
+        { label: 'প্রথম পুরুষ', hint: 'सः / तौ / ते (সে/তারা)' },
+        { label: 'মধ্যম পুরুষ', hint: 'त्वम् / युवाम् / यूयम् (তুমি/তোমরা)' },
+        { label: 'উত্তম পুরুষ', hint: 'अहम् / आवाम् / वयम् (আমি/আমরা)' }
+      ];
+
+      card.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-sanskrit text-2xl font-extrabold text-duoOrange">${d.root} (${d.bnRoot}) — ${d.meaning}</h3>
+              <p class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 mt-0.5">উদাহরণ: <span class="font-sanskrit text-slate-800 dark:text-slate-100">${d.example.sa}</span> (${d.example.bn})</p>
+            </div>
+            <button onclick="VoiceEngine.speak('${d.example.sa.replace(/'/g, "\\'")}', false)" class="btn-3d btn-blue px-4 py-2 rounded-2xl text-xs font-extrabold">🔊 উদাহরণ শুনুন</button>
+          </div>
+          <table class="w-full text-left border-collapse min-w-[460px]">
+            <thead>
+              <tr class="border-b-2 border-slate-200 dark:border-slate-700 text-xs uppercase text-slate-400">
+                <th class="py-2.5 pr-3">পুরুষ</th>
+                <th class="py-2.5 px-2">একবচন</th>
+                <th class="py-2.5 px-2">দ্বিবচন</th>
+                <th class="py-2.5 px-2">বহুবচন</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${rows.map((r, rIdx) => `
+                <tr class="hover:bg-amber-50/50 dark:hover:bg-amber-950/20">
+                  <td class="py-3 pr-3">
+                    <p class="text-xs font-extrabold">${purusha[rIdx].label}</p>
+                    <p class="font-sanskrit text-[11px] text-slate-400">${purusha[rIdx].hint}</p>
+                  </td>
+                  ${r.map(f => `
+                    <td class="py-3 px-2">
+                      <button onclick="SoundFX.playPop(); VoiceEngine.speak('${f}', true)" class="px-3 py-1.5 rounded-xl hover:bg-amber-100 dark:hover:bg-amber-900/40 font-sanskrit font-bold text-lg transition-colors">
+                        ${f}
+                      </button>
+                    </td>`).join('')}
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    // Sandhi-Vichcheda Game Engine
+    let currentSandhiOptions = [];
+
+    function setSandhiMode(mode) {
+      SoundFX.playClick();
+      appState.sandhiMode = mode;
+      appState.sandhiAnswered = false;
+      renderSandhiGame();
+    }
+
+    function renderSandhiGame() {
+      const stage = document.getElementById('sandhi-game-stage');
+      if (!stage) return;
+
+      const jBtn = document.getElementById('sandhi-mode-join');
+      const sBtn = document.getElementById('sandhi-mode-split');
+      if (jBtn && sBtn) {
+        jBtn.className = `px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition-all ${appState.sandhiMode === 'join' ? 'bg-duoOrange text-white border-duoOrangeDark' : 'border-slate-200 dark:border-slate-700'}`;
+        sBtn.className = `px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition-all ${appState.sandhiMode === 'split' ? 'bg-duoOrange text-white border-duoOrangeDark' : 'border-slate-200 dark:border-slate-700'}`;
+      }
+
+      document.getElementById('sandhi-streak-val').textContent = appState.sandhiStreak;
+      document.getElementById('sandhi-score-val').textContent = appState.sandhiScore;
+
+      const item = SANDHI_BANK[appState.sandhiIndex % SANDHI_BANK.length];
+      const distractors = shuffleSeeded(
+        SANDHI_BANK.filter(x => x.joined !== item.joined),
+        appState.sandhiIndex * 37 + (appState.sandhiMode === 'join' ? 5 : 19)
+      ).slice(0, 3);
+
+      const isJoin = appState.sandhiMode === 'join';
+      currentSandhiOptions = shuffleSeeded([item, ...distractors], appState.sandhiIndex * 53 + 7).map(o => ({
+        label: isJoin ? o.joined : `${o.p1} + ${o.p2}`,
+        isCorrect: o.joined === item.joined
+      }));
+      appState.sandhiAnswered = false;
+
+      stage.innerHTML = `
+        <div class="text-center space-y-4 animate-pop">
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-duoOrange text-xs font-extrabold">${item.type} · অর্থ: ${item.bn}</span>
+          <p class="font-sanskrit text-3xl sm:text-4xl font-extrabold">
+            ${isJoin ? `${item.p1} + ${item.p2} = ?` : `${item.joined} = ? + ?`}
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            ${currentSandhiOptions.map((opt, idx) => `
+              <button onclick="checkSandhiChoice(${idx})" id="sandhi-opt-${idx}" class="btn-3d btn-neutral p-4 rounded-2xl font-sanskrit text-xl font-extrabold">
+                ${opt.label}
+              </button>`).join('')}
+          </div>
+          <div id="sandhi-feedback" class="hidden rounded-2xl p-4 text-sm font-bold space-y-2"></div>
+        </div>`;
+    }
+
+    function checkSandhiChoice(idx) {
+      if (appState.sandhiAnswered) return;
+      appState.sandhiAnswered = true;
+      const item = SANDHI_BANK[appState.sandhiIndex % SANDHI_BANK.length];
+      const chosen = currentSandhiOptions[idx];
+      const fb = document.getElementById('sandhi-feedback');
+
+      VoiceEngine.speak(item.joined, false);
+
+      currentSandhiOptions.forEach((opt, i) => {
+        const el = document.getElementById(`sandhi-opt-${i}`);
+        if (!el) return;
+        if (opt.isCorrect) el.classList.add('!border-duoGreen', '!bg-green-100', 'dark:!bg-green-950/60');
+        else if (i === idx) el.classList.add('!border-duoRed', '!bg-red-100', 'dark:!bg-red-950/60', 'animate-shake');
+      });
+
+      if (chosen.isCorrect) {
+        SoundFX.playCorrect();
+        appState.sandhiStreak += 1;
+        appState.sandhiScore += 10;
+        appState.xp += 10;
+        appState.dailyXp += 10;
+        updateStatsUI();
+        persistProgress();
+        fb.className = 'rounded-2xl p-4 text-sm font-bold bg-green-50 dark:bg-green-950/60 text-duoGreenDark dark:text-duoGreen space-y-2';
+        fb.innerHTML = `
+          <p>✅ চমৎকার! (+10 XP) — ${item.p1} + ${item.p2} = <strong>${item.joined}</strong></p>
+          <p class="text-xs font-semibold">সূত্র: ${item.rule}</p>
+          <button onclick="nextSandhiPuzzle()" class="btn-3d btn-green px-6 py-2 rounded-2xl text-xs font-extrabold mt-1">পরবর্তী ধাঁধা ➔</button>`;
+      } else {
+        SoundFX.playWrong();
+        appState.sandhiStreak = 0;
+        recordMistake({
+          type: 'vocab_mcq',
+          questionBn: `${item.p1} + ${item.p2} — এর সঠিক সন্ধিবদ্ধ পদ কোনটি?`,
+          correctSa: item.joined,
+          options: currentSandhiOptions.map(o => ({ sa: o.label, bnPron: item.type })),
+          note: `${item.p1} + ${item.p2} = ${item.joined} (${item.rule})`
+        }, item.joined);
+        fb.className = 'rounded-2xl p-4 text-sm font-bold bg-red-50 dark:bg-red-950/60 text-duoRed space-y-2';
+        fb.innerHTML = `
+          <p>❌ সঠিক উত্তর: <strong class="font-sanskrit">${item.p1} + ${item.p2} = ${item.joined}</strong></p>
+          <p class="text-xs font-semibold">সূত্র: ${item.rule} (ভুল-রিভিশন কেন্দ্রে যোগ করা হয়েছে)</p>
+          <button onclick="nextSandhiPuzzle()" class="btn-3d btn-orange px-6 py-2 rounded-2xl text-xs font-extrabold mt-1">পরবর্তী ধাঁধা ➔</button>`;
+      }
+
+      document.getElementById('sandhi-streak-val').textContent = appState.sandhiStreak;
+      document.getElementById('sandhi-score-val').textContent = appState.sandhiScore;
+      fb.classList.remove('hidden');
+    }
+
+    function nextSandhiPuzzle() {
+      SoundFX.playClick();
+      appState.sandhiIndex = (appState.sandhiIndex + 1) % SANDHI_BANK.length;
+      renderSandhiGame();
+    }
+
+    function renderSandhiRules() {
+      const body = document.getElementById('sandhi-rules-body');
+      if (!body) return;
+      body.innerHTML = SANDHI_CHEAT_RULES.map(r => `
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1">
+          <p class="font-extrabold text-duoOrange">${r.title}</p>
+          <p class="font-sanskrit font-bold text-xs">${r.formula}</p>
+          <p class="font-sanskrit text-xs text-slate-500 dark:text-slate-400">উদাহরণ: ${r.ex}</p>
+        </div>`).join('');
+    }
+
+    function toggleSandhiRules() {
+      SoundFX.playClick();
+      const body = document.getElementById('sandhi-rules-body');
+      const arrow = document.getElementById('sandhi-rules-arrow');
+      const hidden = body.classList.toggle('hidden');
+      arrow.textContent = hidden ? '▼ দেখুন' : '▲ লুকান';
+    }
+
+    /*************************************************************************
+     * 15. ACHARYA AI GURU & CLOUDFLARE WORKER CONNECTION CONTROLS
+     *************************************************************************/
+    function toggleWorkerSettings() {
+      SoundFX.playClick();
+      document.getElementById('worker-settings-panel')?.classList.toggle('hidden');
+    }
+
+    function updateWorkerStatusPill(stateText, colorClass) {
+      const pill = document.getElementById('worker-status-pill');
+      if (!pill) return;
+      pill.textContent = stateText;
+      pill.className = `px-2 py-0.5 rounded-full text-[11px] font-extrabold ${colorClass}`;
+    }
+
+    function saveWorkerUrl() {
+      SoundFX.playClick();
+      const val = (document.getElementById('worker-url-input')?.value || '').trim();
+      AI_PROXY.workerUrl = val;
+      if (val) {
+        updateWorkerStatusPill('Worker যুক্ত ✓', 'bg-green-100 dark:bg-green-950/60 text-duoGreen');
+        showToast('Cloudflare Worker URL যুক্ত হয়েছে! এখন "🧪 টেস্ট" চাপুন।', 'success');
+      } else {
+        updateWorkerStatusPill('ডিফল্ট মোড', 'bg-slate-100 dark:bg-slate-800 text-slate-500');
+        showToast('Worker URL মুছে ফেলা হয়েছে।', 'info');
+      }
+    }
+
+    async function testWorkerConnection() {
+      SoundFX.playClick();
+      const url = AI_PROXY.getActiveUrl();
+      if (!url) {
+        showToast('আগে আপনার Cloudflare Worker URL লিখে সংরক্ষণ করুন।', 'warning');
+        return;
+      }
+      updateWorkerStatusPill('যাচাই হচ্ছে...', 'bg-sky-100 dark:bg-sky-950/60 text-duoBlue');
+      try {
+        const resp = await fetch(url, { method: 'GET' });
+        const data = await resp.json();
+        if (resp.ok && data.status === 'ok') {
+          if (data.keyConfigured) {
+            updateWorkerStatusPill('সংযুক্ত ও প্রস্তুত ✓', 'bg-green-100 dark:bg-green-950/60 text-duoGreen');
+            showToast('🎉 Worker একদম ঠিকঠাক কাজ করছে এবং GEMINI_API_KEY সেট আছে!', 'success');
+          } else {
+            updateWorkerStatusPill('API Key অনুপস্থিত ⚠️', 'bg-amber-100 dark:bg-amber-950/60 text-duoOrange');
+            showToast('Worker চালু আছে, কিন্তু Cloudflare Secrets-এ GEMINI_API_KEY যুক্ত করা হয়নি!', 'warning');
+          }
+        } else {
+          throw new Error('অপ্রত্যাশিত রেসপন্স');
+        }
+      } catch (err) {
+        updateWorkerStatusPill('সংযোগ ব্যর্থ ✕', 'bg-red-100 dark:bg-red-950/60 text-duoRed');
+        showToast('Worker-এর সাথে সংযোগ করা যায়নি। URL ও ডিপ্লয়মেন্ট যাচাই করুন।', 'error');
+      }
+    }
+
+    function fillGuruPrompt(text) {
+      SoundFX.playClick();
+      const inp = document.getElementById('guru-input');
+      if (inp) {
+        inp.value = text;
+        inp.focus();
+      }
+    }
+
+    async function askAcharyaAI() {
+      const inp = document.getElementById('guru-input');
+      const query = (inp?.value || '').trim();
+      if (!query) {
+        showToast('আগে আপনার প্রশ্ন বা সংস্কৃত বাক্য লিখুন!', 'warning');
+        return;
+      }
+
+      SoundFX.playClick();
+      const btn = document.getElementById('btn-ask-guru');
+      const box = document.getElementById('guru-response-container');
+      const body = document.getElementById('guru-response-body');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ আচার্য ভাবছেন...';
+      box.classList.remove('hidden');
+      body.textContent = 'আচার্য আপনার প্রশ্নটি বিশ্লেষণ করছেন...';
+
+      try {
+        const data = await AI_PROXY.generate('gemini-2.5-flash', {
+          systemInstruction: {
+            parts: [{
+              text: 'You are Acharya, a warm, encouraging Sanskrit scholar teaching Bengali-speaking learners. Always explain clearly in Bengali with accurate Devanagari Sanskrit, Bengali phonetic pronunciation, and grammatical breakdowns (বিভক্তি, ধাতু, লকার, সন্ধি) when relevant. Keep answers structured, concise, and beginner-friendly.'
+            }]
+          },
+          contents: [{ parts: [{ text: query }] }]
+        });
+
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Empty response');
+        body.textContent = text;
+        SoundFX.playCorrect();
+      } catch (err) {
+        body.textContent = '⚠️ আচার্য AI-এর সাথে সংযোগ করা যায়নি।\n\nগিটহাব পেজে (GitHub Pages) এটি চালাতে উপরে "⚙️ সেটআপ / টেস্ট করুন" বাটনে ক্লিক করে আপনার ডিপ্লয় করা Cloudflare Worker URL বসিয়ে দিন (বিস্তারিত নির্দেশিকা worker.js ফাইলে দেওয়া আছে)।';
+        showToast('AI সংযোগ পাওয়া যায়নি। Worker URL যাচাই করুন।', 'warning');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ আচার্যকে জিজ্ঞাসা করুন';
+      }
+    }
+
+    function copyGuruResponse() {
+      const text = document.getElementById('guru-response-body')?.textContent || '';
+      if (text) copyToClipboard(text);
+    }
+
+    /*************************************************************************
+     * 16. PUBLIC USER AUTHENTICATION (PHONE OTP + EMAIL) & DONATION MODAL
+     *************************************************************************/
+    let authMethod = 'phone';
+    let otpSent = false;
+
+    function openAuthModal() {
+      SoundFX.playClick();
+      updateAuthUI();
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function switchAuthMethod(method) {
+      SoundFX.playClick();
+      authMethod = method;
+      otpSent = false;
+      document.getElementById('otp-box')?.classList.add('hidden');
+      document.getElementById('btn-phone-auth').textContent = 'OTP পাঠান';
+      document.getElementById('auth-phone-fields').classList.toggle('hidden', method !== 'phone');
+      document.getElementById('auth-email-fields').classList.toggle('hidden', method !== 'email');
+      document.getElementById('auth-tab-phone').className = `py-2 rounded-xl text-sm font-extrabold transition-all ${method === 'phone' ? 'bg-white dark:bg-slate-700 shadow-sm text-duoBlue' : 'text-slate-500'}`;
+      document.getElementById('auth-tab-email').className = `py-2 rounded-xl text-sm font-extrabold transition-all ${method === 'email' ? 'bg-white dark:bg-slate-700 shadow-sm text-duoBlue' : 'text-slate-500'}`;
+    }
+
+    function handlePhoneAuth() {
+      const name = (document.getElementById('auth-name-input').value || '').trim() || 'সংস্কৃত শিক্ষার্থী';
+      const code = document.getElementById('auth-country-code').value;
+      const phone = (document.getElementById('auth-phone-input').value || '').trim();
+      if (phone.length < 8) {
+        SoundFX.playWrong();
+        showToast('সঠিক মোবাইল নম্বর লিখুন।', 'warning');
+        return;
+      }
+
+      if (!otpSent) {
+        otpSent = true;
+        SoundFX.playCorrect();
+        document.getElementById('otp-box').classList.remove('hidden');
+        document.getElementById('btn-phone-auth').textContent = 'OTP যাচাই করে লগইন করুন';
+        showToast(`📱 ${code} ${phone} নম্বরে ডেমো OTP (123456) পাঠানো হয়েছে!`, 'info');
+        return;
+      }
+
+      const otp = (document.getElementById('auth-otp-input').value || '').trim();
+      if (otp !== '123456') {
+        SoundFX.playWrong();
+        showToast('সঠিক ডেমো OTP (123456) দিন।', 'error');
+        return;
+      }
+
+      appState.user = { name, contact: `${code} ${phone}`, method: 'phone' };
+      SoundFX.playVictory();
+      updateAuthUI();
+      persistProgress();
+      closeModal('auth-modal');
+      showToast(`স্বাগতম, ${name}! সফলভাবে লগইন হয়েছে।`, 'success');
+    }
+
+    function handleEmailAuth() {
+      const name = (document.getElementById('auth-name-input').value || '').trim() || 'সংস্কৃত শিক্ষার্থী';
+      const email = (document.getElementById('auth-email-input').value || '').trim();
+      const pass = (document.getElementById('auth-pass-input').value || '').trim();
+      if (!email.includes('@') || pass.length < 6) {
+        SoundFX.playWrong();
+        showToast('সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।', 'warning');
+        return;
+      }
+      appState.user = { name, contact: email, method: 'email' };
+      SoundFX.playVictory();
+      updateAuthUI();
+      persistProgress();
+      closeModal('auth-modal');
+      showToast(`স্বাগতম, ${name}! ইমেইল লগইন সম্পন্ন হয়েছে।`, 'success');
+    }
+
+    function logoutUser() {
+      SoundFX.playClick();
+      appState.user = null;
+      updateAuthUI();
+      persistProgress();
+      closeModal('auth-modal');
+      showToast('আপনি লগ-আউট করেছেন।', 'info');
+    }
+
+    function updateAuthUI() {
+      const u = appState.user;
+      const initial = u ? u.name.charAt(0).toUpperCase() : 'অ';
+      document.getElementById('sidebar-user-avatar').textContent = initial;
+      document.getElementById('mobile-user-avatar').textContent = initial;
+      document.getElementById('sidebar-user-name').textContent = u ? `${u.name}${appState.donorBadge ? ' 🏅' : ''}` : 'অতিথি শিক্ষার্থী';
+      document.getElementById('sidebar-user-sub').textContent = u ? u.contact : 'লগইন / সাইন-আপ করুন';
+
+      const profView = document.getElementById('auth-profile-view');
+      const loginView = document.getElementById('auth-login-view');
+      if (u) {
+        profView.classList.remove('hidden');
+        loginView.classList.add('hidden');
+        document.getElementById('profile-avatar-lg').textContent = initial;
+        document.getElementById('profile-name-display').textContent = `${u.name}${appState.donorBadge ? ' 🏅' : ''}`;
+        document.getElementById('profile-contact-display').textContent = u.contact;
+        document.getElementById('profile-completed-count').textContent = appState.completedDays.size;
+      } else {
+        profView.classList.add('hidden');
+        loginView.classList.remove('hidden');
+      }
+      renderLeaderboard();
+    }
+
+    // Donation Modal Logic
+    let selectedDonateAmt = 108;
+
+    function openDonationModal() {
+      SoundFX.playClick();
+      document.getElementById('donation-form-view').classList.remove('hidden');
+      document.getElementById('donation-success-view').classList.add('hidden');
+      selectDonateAmount(selectedDonateAmt);
+      document.getElementById('donation-modal').classList.remove('hidden');
+    }
+
+    function selectDonateAmount(amt) {
+      SoundFX.playPop();
+      selectedDonateAmt = amt;
+      document.getElementById('donate-custom-amt').value = amt;
+      document.getElementById('btn-donate-submit-label').textContent = `₹${amt} সহায়তা নিশ্চিত করুন`;
+      document.querySelectorAll('.donate-amt-btn').forEach(b => {
+        const active = parseInt(b.dataset.amt, 10) === amt;
+        b.className = `donate-amt-btn py-2.5 rounded-2xl border-2 font-extrabold text-sm transition-all ${
+          active ? 'border-duoOrange bg-orange-50 dark:bg-orange-950/50 text-duoOrange' : 'border-slate-200 dark:border-slate-700'
+        }`;
+      });
+    }
+
+    function syncCustomDonate() {
+      const v = Math.max(10, parseInt(document.getElementById('donate-custom-amt').value, 10) || 108);
+      selectedDonateAmt = v;
+      document.getElementById('btn-donate-submit-label').textContent = `₹${v} সহায়তা নিশ্চিত করুন`;
+    }
+
+    function copyUpiId() {
+      const upi = document.getElementById('upi-id-text')?.textContent || 'sanskritpath@upi';
+      copyToClipboard(upi);
+    }
+
+    function completeDonation() {
+      SoundFX.playVictory();
+      launchConfetti();
+      appState.donorBadge = true;
+      document.getElementById('donated-amount-show').textContent = `₹${selectedDonateAmt}`;
+      document.getElementById('donation-form-view').classList.add('hidden');
+      document.getElementById('donation-success-view').classList.remove('hidden');
+      updateAuthUI();
+      persistProgress();
+    }
+
+    /*************************************************************************
+     * 17. CORE UI, NAVIGATION, STATS, CONFETTI & HELPERS
+     *************************************************************************/
+    function switchTab(tabName) {
+      SoundFX.playClick();
+      appState.activeTab = tabName;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`)?.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-bold text-base transition-all border-2 ${
+          active
+            ? 'bg-sky-50 dark:bg-sky-950/60 border-duoBlue text-duoBlue'
+            : 'border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'
+        }`;
+      });
+
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-duoBlue', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.add('hidden');
+    }
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      const btn = document.getElementById('btn-sound-desktop');
+      if (btn) btn.textContent = SoundFX.enabled ? '🔊 সাউন্ড' : '🔇 মিউট';
+      if (SoundFX.enabled) SoundFX.playClick();
+    }
+
+    function toggleTheme() {
+      SoundFX.playClick();
+      appState.darkMode = !appState.darkMode;
+      document.documentElement.classList.toggle('dark', appState.darkMode);
+      const btn = document.getElementById('btn-theme-desktop');
+      if (btn) btn.textContent = appState.darkMode ? '☀️' : '🌙';
+    }
+
+    const I18N_MAP = {
+      bn: {
+        nav_learn: 'পাঠক্রম (৩৬৫ দিন)', nav_pronounce: 'উচ্চারণ ল্যাব', nav_vocab: 'শব্দকোষ',
+        nav_verbs: 'ক্রিয়াকোষ (ধাতু)', nav_guru: 'আচার্য AI গুরু', donate_btn: 'সহায়তা / ডোনেশন দিন',
+        daily_goal_label: 'দৈনিক ১৫ মিনিট লক্ষ্য'
+      },
+      en: {
+        nav_learn: '365-Day Path', nav_pronounce: 'Pronunciation Lab', nav_vocab: 'Vocabulary',
+        nav_verbs: 'Verb Bank', nav_guru: 'Acharya AI Guru', donate_btn: 'Support / Donate',
+        daily_goal_label: 'Daily 15-Min Goal'
+      }
+    };
+
+    function toggleLanguage() {
+      SoundFX.playClick();
+      appState.uiLang = appState.uiLang === 'bn' ? 'en' : 'bn';
+      const dict = I18N_MAP[appState.uiLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      const btn = document.getElementById('btn-lang-desktop');
+      if (btn) btn.textContent = appState.uiLang === 'bn' ? 'EN' : 'বাংলা';
+    }
+
+    function updateStatsUI() {
+      document.querySelectorAll('.stat-streak').forEach(el => el.textContent = appState.streak);
+      document.querySelectorAll('.stat-xp').forEach(el => el.textContent = appState.xp);
+      document.querySelectorAll('.stat-hearts').forEach(el => el.textContent = appState.hearts);
+
+      const minPct = Math.min(100, Math.max(4, Math.round((appState.dailyMinutes / 15) * 100)));
+      const timeBar = document.getElementById('daily-time-bar');
+      if (timeBar) timeBar.style.width = `${minPct}%`;
+      const timeTxt = document.getElementById('daily-time-text');
+      if (timeTxt) timeTxt.textContent = `${appState.dailyMinutes} / ১৫ মি.`;
+      const progBadge = document.getElementById('overall-progress-badge');
+      if (progBadge) progBadge.textContent = `সম্পন্ন: ${appState.completedDays.size} / ৩৬৫`;
+
+      // Daily Quests
+      const xpPct = Math.min(100, Math.round((appState.dailyXp / 30) * 100));
+      const audPct = Math.min(100, Math.round((appState.dailyAudioPlayed / 3) * 100));
+      const lesPct = Math.min(100, Math.round((appState.dailyLessonsDone / 1) * 100));
+      if (document.getElementById('quest-xp-label')) {
+        document.getElementById('quest-xp-label').textContent = `${Math.min(30, appState.dailyXp)} / 30`;
+        document.getElementById('quest-xp-bar').style.width = `${xpPct}%`;
+        document.getElementById('quest-audio-label').textContent = `${Math.min(3, appState.dailyAudioPlayed)} / 3`;
+        document.getElementById('quest-audio-bar').style.width = `${audPct}%`;
+        document.getElementById('quest-lesson-label').textContent = `${Math.min(1, appState.dailyLessonsDone)} / 1`;
+        document.getElementById('quest-lesson-bar').style.width = `${lesPct}%`;
+      }
+
+      // Mistake Badges
+      const mCount = appState.mistakes.length;
+      const revBadge = document.getElementById('revision-badge-count');
+      const sideBadge = document.getElementById('sidebar-mistake-count');
+      if (revBadge) revBadge.textContent = mCount;
+      if (sideBadge) sideBadge.textContent = mCount;
+
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboard-list');
+      if (!list) return;
+      const meName = appState.user ? appState.user.name : 'আপনি';
+      const board = [
+        { name: 'আদিত্য শর্মা', xp: 420 },
+        { name: 'গার্গী সেন', xp: 315 },
+        { name: 'রাঘব দাস', xp: 180 },
+        { name: meName, xp: appState.xp, isMe: true }
+      ].sort((a, b) => b.xp - a.xp);
+
+      list.innerHTML = board.map((p, idx) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-2xl ${p.isMe ? 'bg-sky-50 dark:bg-sky-950/50 border border-duoBlue font-extrabold' : 'bg-slate-50 dark:bg-slate-800/50 font-semibold'}">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-5 text-center text-xs font-extrabold text-slate-400">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}</span>
+            <span class="truncate">${p.name}</span>
+          </div>
+          <span class="text-xs font-extrabold text-duoBlue shrink-0">${p.xp} XP</span>
+        </div>`).join('');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        success: 'bg-duoGreen text-white',
+        error: 'bg-duoRed text-white',
+        warning: 'bg-duoOrange text-white',
+        info: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg font-bold text-xs sm:text-sm animate-pop ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function copyToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        SoundFX.playPop();
+        showToast('📋 ক্লিপবোর্ডে কপি করা হয়েছে!', 'success');
+      } catch {
+        showToast('কপি করা যায়নি।', 'warning');
+      }
+    }
+
+    // Responsive Confetti Celebration Canvas
+    function resizeConfettiCanvas() {
+      const c = document.getElementById('confetti-canvas');
+      if (!c) return;
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      resizeConfettiCanvas();
+      const ctx = canvas.getContext('2d');
+      const colors = ['#58CC02', '#1CB0F6', '#FFC800', '#FF9600', '#CE82FF', '#FF4B4B'];
+      const particles = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        r: 4 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * 5,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI,
+        vRot: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 110) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['auth-modal', 'donation-modal', 'exit-confirm-modal'].forEach(closeModal);
+      } else if (e.key === 'Enter' && activeLesson && !document.getElementById('lesson-modal').classList.contains('hidden')) {
+        const primary = document.getElementById('btn-lesson-primary');
+        if (primary && !primary.disabled) {
+          e.preventDefault();
+          primary.click();
+        }
+      }
+    });
+
+    window.addEventListener('resize', resizeConfettiCanvas);
+
+    /*************************************************************************
+     * 18. INITIALIZE ENTIRE APPLICATION ON WINDOW LOAD
+     *************************************************************************/
+    window.onload = function() {
+      resizeConfettiCanvas();
+
+      // Inject Mascots
+      const mascotTargets = [
+        ['sidebar-logo-owl', MASCOTS.owl('happy')],
+        ['mobile-logo-owl', MASCOTS.owl('happy')],
+        ['pronounce-mascot', MASCOTS.swan()],
+        ['vocab-mascot', MASCOTS.monkey()],
+        ['verb-mascot', MASCOTS.cat()],
+        ['guru-mascot', MASCOTS.owl('excited')],
+        ['workshop-mascot', MASCOTS.owl('happy')],
+        ['revision-mascot', MASCOTS.cat()],
+        ['auth-mascot', MASCOTS.owl('happy')],
+        ['donate-thanks-mascot', MASCOTS.owl('excited')]
+      ];
+      mascotTargets.forEach(([id, svg]) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = svg;
+      });
+
+      // Initialize Worker URL input if hardcoded
+      if (AI_PROXY.workerUrl) {
+        const wInp = document.getElementById('worker-url-input');
+        if (wInp) wInp.value = https://workers-playground-blue-brook-e550.buddhadev-das-rkmvu.workers.dev/;
+        updateWorkerStatusPill('Worker যুক্ত ✓', 'bg-green-100 dark:bg-green-950/60 text-duoGreen');
+      }
+
+      // Render All Modules
+      renderUnitStrip();
+      renderPath();
+      initWorkshop();
+      renderRevisionCenter();
+      renderPronunciationLab();
+      renderVocabCategories();
+      renderVocabList();
+      renderShabdarupaPills();
+      renderShabdarupaTable();
+      renderDhatuPills();
+      selectLakara('lat');
+      renderSandhiGame();
+      renderSandhiRules();
+      switchLearnSubTab('path');
+      switchVocabSubTab('words');
+      switchVerbsSubTab('dhatu');
+      switchTab('learn');
+      updateTimerUI();
+      updateAuthUI();
+      updateStatsUI();
+    };
+  </script>
+</body>
+</html>
