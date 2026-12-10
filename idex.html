@@ -1,0 +1,2937 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>संस्कृतपथः (SanskritPath) — মজার ছলে সংস্কৃত শিখুন</title>
+
+  <!-- Google Fonts: Nunito (Duolingo-like rounded UI), Hind Siliguri (Bengali), Noto Sans Devanagari (Sanskrit) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js for crisp Duolingo-style synthesized sound effects (No external audio files needed) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Nunito"', 'sans-serif'],
+            display: ['"Nunito"', '"Hind Siliguri"', 'sans-serif'],
+            devanagari: ['"Noto Sans Devanagari"', 'sans-serif'],
+          },
+          colors: {
+            duoGreen: '#58CC02',
+            duoGreenDark: '#46A302',
+            duoBlue: '#1CB0F6',
+            duoBlueDark: '#1899D6',
+            duoYellow: '#FFC800',
+            duoYellowDark: '#E5A400',
+            duoOrange: '#FF9600',
+            duoOrangeDark: '#CC7800',
+            duoPurple: '#CE82FF',
+            duoPurpleDark: '#A560E8',
+            duoRed: '#FF4B4B',
+            duoRedDark: '#EA2B2B',
+            saffron: '#FF6B00',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            pop: {
+              '0%': { transform: 'scale(0.85)', opacity: '0.5' },
+              '60%': { transform: 'scale(1.06)', opacity: '1' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            wiggle: {
+              '0%, 100%': { transform: 'rotate(-3deg)' },
+              '50%': { transform: 'rotate(3deg)' },
+            },
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '25%': { transform: 'translateX(-6px)' },
+              '75%': { transform: 'translateX(6px)' },
+            }
+          },
+          animation: {
+            float: 'float 3s ease-in-out infinite',
+            pop: 'pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)',
+            wiggle: 'wiggle 1.6s ease-in-out infinite',
+            shake: 'shake 0.35s ease-in-out',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Duolingo 3D Tactile Button & Game UI Styles -->
+  <style>
+    body {
+      font-family: 'Hind Siliguri', 'Nunito', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .font-sanskrit {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+
+    /* Duolingo-style 3D Chunky Tactile Buttons */
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      user-select: none;
+      cursor: pointer;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    .btn-green {
+      background-color: #58CC02;
+      box-shadow: 0 5px 0 #46A302;
+      color: #ffffff;
+    }
+    .btn-green:hover:not(:disabled) { filter: brightness(1.05); }
+    .btn-green:active:not(:disabled) { box-shadow: 0 1px 0 #46A302; }
+
+    .btn-blue {
+      background-color: #1CB0F6;
+      box-shadow: 0 5px 0 #1899D6;
+      color: #ffffff;
+    }
+    .btn-blue:hover:not(:disabled) { filter: brightness(1.05); }
+    .btn-blue:active:not(:disabled) { box-shadow: 0 1px 0 #1899D6; }
+
+    .btn-orange {
+      background-color: #FF9600;
+      box-shadow: 0 5px 0 #CC7800;
+      color: #ffffff;
+    }
+    .btn-orange:hover:not(:disabled) { filter: brightness(1.05); }
+    .btn-orange:active:not(:disabled) { box-shadow: 0 1px 0 #CC7800; }
+
+    .btn-purple {
+      background-color: #CE82FF;
+      box-shadow: 0 5px 0 #A560E8;
+      color: #ffffff;
+    }
+    .btn-purple:hover:not(:disabled) { filter: brightness(1.05); }
+    .btn-purple:active:not(:disabled) { box-shadow: 0 1px 0 #A560E8; }
+
+    .btn-red {
+      background-color: #FF4B4B;
+      box-shadow: 0 5px 0 #EA2B2B;
+      color: #ffffff;
+    }
+    .btn-red:hover:not(:disabled) { filter: brightness(1.05); }
+    .btn-red:active:not(:disabled) { box-shadow: 0 1px 0 #EA2B2B; }
+
+    .btn-neutral {
+      background-color: #ffffff;
+      border: 2px solid #E5E7EB;
+      box-shadow: 0 4px 0 #D1D5DB;
+      color: #374151;
+    }
+    .dark .btn-neutral {
+      background-color: #1E293B;
+      border-color: #334155;
+      box-shadow: 0 4px 0 #0F172A;
+      color: #F1F5F9;
+    }
+    .btn-neutral:hover:not(:disabled) {
+      background-color: #F9FAFB;
+    }
+    .dark .btn-neutral:hover:not(:disabled) {
+      background-color: #26354D;
+    }
+    .btn-neutral:active:not(:disabled) {
+      box-shadow: 0 1px 0 #D1D5DB;
+      transform: translateY(3px);
+    }
+
+    /* Word Tile Styling */
+    .word-tile {
+      border: 2px solid #E2E8F0;
+      box-shadow: 0 3px 0 #CBD5E1;
+      transition: all 0.12s ease;
+    }
+    .dark .word-tile {
+      border-color: #334155;
+      box-shadow: 0 3px 0 #0F172A;
+    }
+    .word-tile:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #CBD5E1;
+    }
+
+    /* Circular Lesson Node on Winding Path */
+    .lesson-node {
+      width: 72px;
+      height: 66px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      cursor: pointer;
+    }
+    .lesson-node:active:not(.locked) {
+      transform: translateY(5px);
+    }
+    .lesson-node.completed {
+      background: #FFC800;
+      box-shadow: 0 7px 0 #D99B00;
+      color: #78350F;
+    }
+    .lesson-node.active-node {
+      background: #58CC02;
+      box-shadow: 0 7px 0 #46A302;
+      color: #ffffff;
+    }
+    .lesson-node.locked {
+      background: #E5E7EB;
+      box-shadow: 0 7px 0 #CBD5E1;
+      color: #9CA3AF;
+      cursor: not-allowed;
+    }
+    .dark .lesson-node.locked {
+      background: #334155;
+      box-shadow: 0 7px 0 #1E293B;
+      color: #64748B;
+    }
+
+    /* Pulse ring around active lesson */
+    .active-ring {
+      position: absolute;
+      inset: -10px;
+      border-radius: 9999px;
+      border: 4px solid #58CC02;
+      opacity: 0.45;
+      animation: pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.65; }
+      70% { transform: scale(1.16); opacity: 0; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Confetti Layer -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notification Container (No alert() ever used) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- MAIN APPLICATION SHELL                                    -->
+  <!-- ========================================================= -->
+  <div class="flex min-h-screen flex-col lg:flex-row max-w-[1440px] mx-auto">
+
+    <!-- DESKTOP LEFT NAVIGATION SIDEBAR (Duolingo Style) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 border-r-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sticky top-0 h-screen justify-between z-30">
+      <div>
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 px-3 py-2 mb-6 cursor-pointer" onclick="switchTab('learn')">
+          <div id="sidebar-logo-owl" class="w-11 h-11 shrink-0"></div>
+          <div>
+            <h1 class="font-sanskrit font-extrabold text-2xl text-duoGreen leading-none tracking-tight">संस्कृतपथः</h1>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-0.5">365-Day Mastery</p>
+          </div>
+        </div>
+
+        <!-- Primary Navigation Links -->
+        <nav class="space-y-2" id="desktop-nav">
+          <button onclick="switchTab('learn')" data-tab="learn" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-bold text-base transition-all border-2 border-transparent">
+            <span class="text-2xl">🗺️</span>
+            <span data-i18n="nav_learn">পাঠক্রম (৩৬৫ দিন)</span>
+          </button>
+          <button onclick="switchTab('pronounce')" data-tab="pronounce" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-bold text-base transition-all border-2 border-transparent">
+            <span class="text-2xl">🗣️</span>
+            <span data-i18n="nav_pronounce">উচ্চারণ ল্যাব</span>
+          </button>
+          <button onclick="switchTab('vocab')" data-tab="vocab" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-bold text-base transition-all border-2 border-transparent">
+            <span class="text-2xl">📚</span>
+            <span data-i18n="nav_vocab">শব্দকোষ</span>
+          </button>
+          <button onclick="switchTab('verbs')" data-tab="verbs" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-bold text-base transition-all border-2 border-transparent">
+            <span class="text-2xl">⚡</span>
+            <span data-i18n="nav_verbs">ক্রিয়াকোষ (ধাতু)</span>
+          </button>
+          <button onclick="switchTab('guru')" data-tab="guru" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-bold text-base transition-all border-2 border-transparent">
+            <span class="text-2xl">✨</span>
+            <span data-i18n="nav_guru">আচার্য AI গুরু</span>
+          </button>
+        </nav>
+
+        <!-- Donation CTA Button in Sidebar -->
+        <div class="mt-6 pt-5 border-t-2 border-slate-100 dark:border-slate-800">
+          <button onclick="openDonationModal()" class="btn-3d btn-orange w-full py-3 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2">
+            <span class="text-lg">🙏</span>
+            <span data-i18n="donate_btn">সহায়তা / ডোনেশন দিন</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Controls: Account + Theme + Audio -->
+      <div class="space-y-3 pt-4 border-t-2 border-slate-100 dark:border-slate-800">
+        <!-- Account Card -->
+        <button onclick="openAuthModal()" id="sidebar-auth-btn" class="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-left">
+          <div id="sidebar-user-avatar" class="w-10 h-10 rounded-full bg-duoBlue text-white font-extrabold flex items-center justify-center text-base shrink-0">অ</div>
+          <div class="overflow-hidden flex-1">
+            <p id="sidebar-user-name" class="font-bold text-sm truncate">অতিথি শিক্ষার্থী</p>
+            <p id="sidebar-user-sub" class="text-xs text-duoBlue font-bold truncate">লগইন / সাইন-আপ করুন</p>
+          </div>
+        </button>
+
+        <!-- Quick Settings Row -->
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="toggleSound()" id="btn-sound-desktop" class="flex-1 py-2 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700" title="Sound Effects">🔊 সাউন্ড</button>
+          <button onclick="toggleTheme()" id="btn-theme-desktop" class="py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700" title="Dark/Light Mode">🌙</button>
+          <button onclick="toggleLanguage()" id="btn-lang-desktop" class="py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700" title="UI Language">EN</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MOBILE TOP HEADER -->
+    <header class="lg:hidden sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b-2 border-slate-200 dark:border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('learn')">
+        <div id="mobile-logo-owl" class="w-8 h-8"></div>
+        <span class="font-sanskrit font-extrabold text-lg text-duoGreen">संस्कृतपथः</span>
+      </div>
+
+      <!-- Compact Stats -->
+      <div class="flex items-center gap-2.5 text-sm font-extrabold">
+        <span class="flex items-center gap-1 text-duoOrange" title="Streak">🔥 <span class="stat-streak">1</span></span>
+        <span class="flex items-center gap-1 text-duoBlue" title="XP">💎 <span class="stat-xp">0</span></span>
+        <span class="flex items-center gap-1 text-duoRed" title="Hearts">❤️ <span class="stat-hearts">5</span></span>
+      </div>
+
+      <!-- Mobile Quick Actions -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="openDonationModal()" class="p-2 rounded-xl bg-orange-100 dark:bg-orange-900/40 text-duoOrange font-bold text-sm" title="Donate">🙏</button>
+        <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" title="Theme">🌙</button>
+        <button onclick="openAuthModal()" class="w-8 h-8 rounded-full bg-duoBlue text-white font-extrabold text-xs flex items-center justify-center" id="mobile-user-avatar" title="Login">অ</button>
+      </div>
+    </header>
+
+    <!-- CENTER MAIN CONTENT AREA -->
+    <main class="flex-1 min-w-0 pb-24 lg:pb-10 px-3 sm:px-6 py-5">
+
+      <!-- ===================================== -->
+      <!-- TAB 1: 365-DAY LEARNING PATH (পাঠক্রম) -->
+      <!-- ===================================== -->
+      <section id="tab-learn" class="tab-section max-w-2xl mx-auto space-y-5">
+        <!-- Daily 15-Minute Goal & Live Practice Timer Card -->
+        <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">⏱️</span>
+              <span class="font-extrabold text-sm sm:text-base" data-i18n="daily_goal_label">দৈনিক ১৫ মিনিট লক্ষ্য</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="daily-time-text" class="text-xs font-extrabold text-duoBlue bg-sky-50 dark:bg-sky-950/60 px-2.5 py-1 rounded-xl">0 / ১৫ মি.</span>
+              <span id="overall-progress-badge" class="text-xs font-extrabold text-duoGreen bg-green-50 dark:bg-green-950/60 px-2.5 py-1 rounded-xl">সম্পন্ন: 0 / ৩৬৫</span>
+            </div>
+          </div>
+
+          <div class="h-3.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="daily-time-bar" class="h-full bg-gradient-to-r from-duoGreen to-emerald-400 rounded-full transition-all duration-500" style="width: 6%"></div>
+          </div>
+
+          <!-- Live 15-Min Practice Timer Strip -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center gap-2.5">
+              <span id="timer-pulse-dot" class="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-600 transition-colors"></span>
+              <div>
+                <p class="text-[11px] font-bold text-slate-400 leading-none">লাইভ অভ্যাস টাইমার</p>
+                <p id="live-timer-display" class="font-display font-black text-lg text-slate-800 dark:text-slate-100 leading-tight">00:00 <span class="text-xs font-bold text-slate-400">/ 15:00</span></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="togglePracticeTimer()" id="btn-timer-toggle" class="btn-3d btn-green px-3.5 py-2 rounded-xl text-xs font-extrabold">▶️ শুরু করুন</button>
+              <button onclick="resetPracticeTimer()" class="btn-3d btn-neutral px-3 py-2 rounded-xl text-xs font-extrabold" title="টাইমার রিসেট করুন">↺</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-0.5">
+            <button onclick="toggleUnlockAll()" id="btn-unlock-all" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent text-xs font-extrabold hover:border-duoGreen transition-all">
+              🔓 সব ৩৬৫ পাঠ খুলুন
+            </button>
+            <button onclick="toggleScriptHelper()" id="btn-script-helper" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent text-xs font-extrabold hover:border-duoBlue transition-all">
+              🔤 বাংলা উচ্চারণ: চালু
+            </button>
+          </div>
+        </div>
+
+        <!-- Learn Mode Switcher: 365-Day Path | Sentence Workshop | Smart Mistake Revision -->
+        <div class="grid grid-cols-3 gap-2 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 p-2 rounded-3xl">
+          <button onclick="switchLearnSubTab('path')" id="learn-subbtn-path" class="btn-3d py-2.5 px-2 sm:px-3 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+            <span>🗺️</span><span>৩৬৫ পথ</span>
+          </button>
+          <button onclick="switchLearnSubTab('workshop')" id="learn-subbtn-workshop" class="btn-3d py-2.5 px-2 sm:px-3 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+            <span>🧩</span><span>বাক্য ল্যাব</span>
+          </button>
+          <button onclick="switchLearnSubTab('revision')" id="learn-subbtn-revision" class="btn-3d py-2.5 px-2 sm:px-3 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 relative">
+            <span>🔁</span><span>রিভিশন</span>
+            <span id="revision-badge-count" class="px-1.5 py-0.5 rounded-full bg-duoRed text-white text-[10px] font-black leading-none">0</span>
+          </button>
+        </div>
+
+        <!-- SUBVIEW A: 365-Day Path -->
+        <div id="learn-subview-path" class="space-y-5">
+          <!-- Horizontal 12-Unit Selector Strip -->
+          <div id="unit-selector-strip" class="flex items-center gap-2 overflow-x-auto pb-2 snap-x">
+            <!-- Populated by renderUnitStrip() -->
+          </div>
+
+          <!-- Current Unit Header Banner -->
+          <div id="unit-banner" class="rounded-3xl p-5 sm:p-6 text-white mb-6 shadow-lg relative overflow-hidden bg-gradient-to-r from-duoGreen to-emerald-600">
+            <!-- Populated by renderPath() -->
+          </div>
+
+          <!-- Winding S-Curve Lesson Path -->
+          <div id="lesson-path-container" class="flex flex-col items-center gap-6 py-4">
+            <!-- Populated by renderPath() -->
+          </div>
+        </div>
+
+        <!-- SUBVIEW B: Interactive Sentence Builder Workshop (বাক্য-গঠন ওয়ার্কশপ) -->
+        <div id="learn-subview-workshop" class="hidden space-y-5">
+          <div class="bg-gradient-to-r from-duoBlue to-cyan-600 rounded-3xl p-5 text-white shadow-lg flex items-center gap-4">
+            <div id="workshop-mascot" class="w-16 h-16 shrink-0 animate-float"></div>
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold mb-1">১,০০,০০০+ শুদ্ধ বাক্য</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold">বাক্য-গঠন ওয়ার্কশপ (वाक्य-निर्माण-शाला)</h2>
+              <p class="text-sky-100 text-xs sm:text-sm mt-0.5">কর্তা, অব্যয়, কর্ম, ধাতু ও কাল মিলিয়ে নিজেই শুদ্ধ সংস্কৃত বাক্য তৈরি করুন!</p>
+            </div>
+          </div>
+
+          <!-- Live Constructed Sentence Stage -->
+          <div class="bg-white dark:bg-slate-900 border-2 border-sky-200 dark:border-sky-900 rounded-3xl p-5 sm:p-6 text-center space-y-3 shadow-sm">
+            <div class="flex items-center justify-between text-xs font-extrabold text-slate-400">
+              <span>✨ আপনার নির্মিত সংস্কৃত বাক্য</span>
+              <span id="workshop-sandhi-badge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-duoOrange text-[10px]">পাণিনীয় অনুস্বার নিয়ম প্রয়োগ</span>
+            </div>
+            <p id="workshop-sanskrit-out" class="font-sanskrit text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white pt-1 leading-snug"></p>
+            <p id="workshop-bnpron-out" class="text-sm sm:text-base font-extrabold text-duoBlue"></p>
+            <p id="workshop-meaning-out" class="text-base sm:text-lg font-extrabold text-duoGreen"></p>
+
+            <!-- Grammatical Anatomy Chips -->
+            <div id="workshop-anatomy-chips" class="flex flex-wrap items-center justify-center gap-1.5 pt-2"></div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-3">
+              <button onclick="speakWorkshopSentence(false)" class="btn-3d btn-blue px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm">🔊 শুনুন</button>
+              <button onclick="speakWorkshopSentence(true)" class="btn-3d btn-neutral px-3.5 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm">🐢 ধীরে</button>
+              <button onclick="randomizeWorkshopSentence()" class="btn-3d btn-purple px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm">🎲 র‍্যান্ডম বাক্য</button>
+              <button onclick="saveWorkshopSentence()" class="btn-3d btn-green px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm">⭐ সংরক্ষণ</button>
+              <button onclick="copyWorkshopSentence()" class="btn-3d btn-neutral px-3.5 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm">📋 কপি</button>
+              <button onclick="verifyWorkshopWithGuru()" class="btn-3d btn-orange px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm">✨ AI ব্যাখ্যা</button>
+            </div>
+          </div>
+
+          <!-- Interactive Component Selectors -->
+          <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Subject -->
+              <div>
+                <label class="block text-xs font-extrabold uppercase text-duoBlue mb-1.5">১. কর্তা (প্রথমা বিভক্তি)</label>
+                <select id="ws-select-subject" onchange="updateWorkshopFromUI()" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-duoBlue focus:outline-none text-sm font-bold font-sanskrit"></select>
+              </div>
+              <!-- Modifier -->
+              <div>
+                <label class="block text-xs font-extrabold uppercase text-duoPurple mb-1.5">২. সময় / স্থান (অব্যয়)</label>
+                <select id="ws-select-mod" onchange="updateWorkshopFromUI()" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-duoPurple focus:outline-none text-sm font-bold font-sanskrit"></select>
+              </div>
+              <!-- Object -->
+              <div>
+                <label class="block text-xs font-extrabold uppercase text-duoGreen mb-1.5">৩. কর্ম (দ্বিতীয়া বিভক্তি)</label>
+                <select id="ws-select-object" onchange="updateWorkshopFromUI()" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-duoGreen focus:outline-none text-sm font-bold font-sanskrit"></select>
+              </div>
+              <!-- Verb -->
+              <div>
+                <label class="block text-xs font-extrabold uppercase text-duoOrange mb-1.5">৪. ক্রিয়া (ধাতু)</label>
+                <select id="ws-select-verb" onchange="updateWorkshopFromUI()" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-duoOrange focus:outline-none text-sm font-bold font-sanskrit"></select>
+              </div>
+            </div>
+
+            <!-- Tense / Lakara Pills -->
+            <div class="pt-2 border-t-2 border-slate-100 dark:border-slate-800">
+              <label class="block text-xs font-extrabold uppercase text-slate-400 mb-2">৫. কাল / লকার নির্বাচন করুন</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="ws-lakara-buttons">
+                <button onclick="setWorkshopLakara('lat')" data-wslak="lat" class="ws-lak-btn btn-3d py-2.5 px-3 rounded-2xl text-xs font-extrabold">লট্ (বর্তমান)</button>
+                <button onclick="setWorkshopLakara('lang')" data-wslak="lang" class="ws-lak-btn btn-3d py-2.5 px-3 rounded-2xl text-xs font-extrabold">লঙ্ (অতীত)</button>
+                <button onclick="setWorkshopLakara('lrit')" data-wslak="lrit" class="ws-lak-btn btn-3d py-2.5 px-3 rounded-2xl text-xs font-extrabold">লৃট্ (ভবিষ্যৎ)</button>
+                <button onclick="setWorkshopLakara('lot')" data-wslak="lot" class="ws-lak-btn btn-3d py-2.5 px-3 rounded-2xl text-xs font-extrabold">লোট্ (আদেশ)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Saved Custom Sentences Notebook -->
+          <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-sm sm:text-base">📒 আমার সংরক্ষিত বাক্যখাতা (<span id="saved-sentences-count">0</span>)</h3>
+              <button onclick="clearSavedSentences()" class="text-xs font-bold text-slate-400 hover:text-duoRed">সব মুছুন</button>
+            </div>
+            <div id="saved-sentences-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- SUBVIEW C: Smart Mistake Revision Center (ভুল-রিভিশন সিস্টেম) -->
+        <div id="learn-subview-revision" class="hidden space-y-5">
+          <div class="bg-gradient-to-r from-rose-500 to-duoOrange rounded-3xl p-5 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div id="revision-mascot" class="w-16 h-16 shrink-0 animate-float"></div>
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold">ভুল-রিভিশন কেন্দ্র (पुनराभ्यासः)</h2>
+                <p class="text-rose-100 text-xs sm:text-sm mt-0.5">পাঠক্রম বা সন্ধি-গেমে যে উত্তরগুলো ভুল হয়েছিল, সেগুলো এখানে জমা থাকে—আবার অভ্যাস করে পাকা হয়ে নিন!</p>
+              </div>
+            </div>
+            <button onclick="startMistakeRevisionQuiz()" id="btn-start-revision-quiz" class="btn-3d bg-white text-rose-600 shadow-[0_4px_0_#fecdd3] px-5 py-3 rounded-2xl font-extrabold text-xs sm:text-sm shrink-0">
+              ⚡ রিভিশন কুইজ খেলুন
+            </button>
+          </div>
+
+          <div id="mistakes-list-container" class="space-y-3">
+            <!-- Populated by renderRevisionCenter() -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 2: PRONUNCIATION LAB (উচ্চারণ ল্যাব) -->
+      <!-- ===================================== -->
+      <section id="tab-pronounce" class="tab-section hidden max-w-3xl mx-auto space-y-5">
+        <div class="bg-gradient-to-r from-duoBlue to-indigo-500 rounded-3xl p-6 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div id="pronounce-mascot" class="w-20 h-20 shrink-0 animate-float"></div>
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold">শুদ্ধ উচ্চারণ ল্যাব (उच्चारण-शाला)</h2>
+              <p class="text-sky-100 text-sm mt-1">পাণিনীয় উচ্চারণ-স্থান, বিসর্গ-অনুস্বার এবং মাইক্রোফোন স্পিকিং কোচের সাথে বিশুদ্ধ সংস্কৃত বলুন।</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 bg-white/15 p-1.5 rounded-2xl shrink-0">
+            <button onclick="setVoiceMode('browser')" id="voice-mode-browser" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition-all">⚡ দ্রুত ভয়েস</button>
+            <button onclick="setVoiceMode('ai')" id="voice-mode-ai" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition-all">✨ AI HD ভয়েস</button>
+          </div>
+        </div>
+
+        <!-- Interactive Speaking Practice Card -->
+        <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-center space-y-3">
+          <span class="inline-block px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-950/60 text-duoBlue text-xs font-extrabold uppercase">🎙️ স্পিকিং ও উচ্চারণ অনুশীলন</span>
+          <p id="drill-sanskrit" class="font-sanskrit text-2xl sm:text-4xl font-extrabold pt-1">अहं संस्कृतं पठामि।</p>
+          <p id="drill-bengali-phonetic" class="text-base sm:text-lg font-extrabold text-duoBlue">অহং সংস্কৃতং পঠামি।</p>
+          <p id="drill-iast" class="text-xs font-mono text-slate-400">ahaṁ saṁskṛtaṁ paṭhāmi.</p>
+          <p id="drill-meaning" class="text-sm font-bold text-slate-600 dark:text-slate-300">অর্থ: আমি সংস্কৃত পড়ি।</p>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-3">
+            <button onclick="speakCurrentDrill(false)" class="btn-3d btn-blue px-5 py-2.5 rounded-2xl font-extrabold text-sm">🔊 শুনুন</button>
+            <button onclick="speakCurrentDrill(true)" class="btn-3d btn-neutral px-4 py-2.5 rounded-2xl font-extrabold text-sm">🐢 ধীরে শুনুন</button>
+            <button onclick="startSpeechCheck()" class="btn-3d btn-green px-5 py-2.5 rounded-2xl font-extrabold text-sm">🎙️ মুখে বলুন</button>
+            <button onclick="nextPronounceDrill()" class="btn-3d btn-purple px-4 py-2.5 rounded-2xl font-extrabold text-sm">পরবর্তী বাক্য ➔</button>
+          </div>
+          <div id="speech-feedback-box" class="hidden mt-4 rounded-2xl p-3 text-sm font-bold"></div>
+        </div>
+
+        <!-- 6 Articulation Places (উচ্চারণ-স্থান) -->
+        <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-4">
+          <div>
+            <h3 class="text-lg font-extrabold">মুখগহ্বরের উচ্চারণ-স্থান (वर्णमाला)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">যেকোনো অক্ষরে ট্যাপ করে তার সঠিক ধ্বনি শুনুন।</p>
+          </div>
+          <div id="articulation-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Populated by renderPronunciationLab() -->
+          </div>
+        </div>
+
+        <!-- Special Sounds (বিসর্গ, অনুস্বার, যুক্তাক্ষর) -->
+        <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-4">
+          <h3 class="text-lg font-extrabold">বিশেষ ধ্বনি ও উচ্চারণ কৌশল</h3>
+          <div id="special-sounds-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Populated by renderPronunciationLab() -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 3: SHABDAKOSHA (শব্দকোষ ও শব্দরূপ) -->
+      <!-- ===================================== -->
+      <section id="tab-vocab" class="tab-section hidden max-w-3xl mx-auto space-y-5">
+        <div class="bg-gradient-to-r from-duoPurple to-fuchsia-500 rounded-3xl p-6 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div id="vocab-mascot" class="w-20 h-20 shrink-0 animate-float"></div>
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold">শব্দকোষ ও শব্দরূপ (शब्दकोशः)</h2>
+              <p class="text-purple-100 text-sm mt-1">১৭৫+ নিত্যপ্রয়োজনীয় শব্দভাণ্ডার এবং ৮টি মূল শব্দের পূর্ণাঙ্গ কারক-বিভক্তি সারণি।</p>
+            </div>
+          </div>
+          <button onclick="startQuickVocabQuiz()" class="btn-3d bg-white text-purple-700 shadow-[0_4px_0_#d8b4fe] px-5 py-3 rounded-2xl font-extrabold text-sm shrink-0">
+            ⚡ শব্দ কুইজ খেলুন
+          </button>
+        </div>
+
+        <!-- Sub-Tab Switcher: Vocabulary vs Shabdarupa -->
+        <div class="grid grid-cols-2 gap-2.5 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 p-2 rounded-3xl">
+          <button onclick="switchVocabSubTab('words')" id="vocab-subbtn-words" class="btn-3d py-3 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2">
+            <span>📖</span>
+            <span>শব্দভাণ্ডার (<span id="vocab-total-count">175+</span>)</span>
+          </button>
+          <button onclick="switchVocabSubTab('shabdarupa')" id="vocab-subbtn-shabdarupa" class="btn-3d py-3 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2">
+            <span>🏛️</span>
+            <span>শব্দরূপ কোষ (বিভক্তি)</span>
+          </button>
+        </div>
+
+        <!-- Subview A: Searchable Vocabulary Bank -->
+        <div id="vocab-subview-words" class="space-y-4">
+          <!-- Search & Category Filter -->
+          <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-4 space-y-3">
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+              <input id="vocab-search" type="text" oninput="renderVocabList()" placeholder="সংস্কৃত, বাংলা বা ইংরেজি শব্দ খুঁজুন (যেমন: জল, সিংহ, মা, রবিবার, water)..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-duoPurple focus:outline-none text-sm font-semibold" />
+            </div>
+            <div id="vocab-category-pills" class="flex flex-wrap gap-2">
+              <!-- Category chips injected by JS -->
+            </div>
+          </div>
+
+          <!-- Vocab Cards Grid -->
+          <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Subview B: Shabdarupa Kosha (Declension Tables) -->
+        <div id="vocab-subview-shabdarupa" class="hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-3">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400">মূল শব্দ (প্রাতিপদিক) নির্বাচন করুন</label>
+            <div id="shabdarupa-pills" class="flex flex-wrap gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div id="shabdarupa-table-card" class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-5 overflow-x-auto">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 4: KRIYAKOSHA & SANDHI ARCADE     -->
+      <!-- ===================================== -->
+      <section id="tab-verbs" class="tab-section hidden max-w-3xl mx-auto space-y-5">
+        <div class="bg-gradient-to-r from-amber-500 to-duoOrange rounded-3xl p-6 text-white shadow-lg flex flex-col sm:flex-row items-center gap-4">
+          <div id="verb-mascot" class="w-20 h-20 shrink-0 animate-float"></div>
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold">ক্রিয়াকোষ ও সন্ধি-গেম (क्रिया-सन्धिः)</h2>
+            <p class="text-amber-100 text-sm mt-1">২৪টি মূল ধাতুর ৪টি লকার শিখুন এবং মজার ইন্টার‍্যাক্টিভ সন্ধি-বিচ্ছেদ গেম খেলে XP অর্জন করুন!</p>
+          </div>
+        </div>
+
+        <!-- Sub-Tab Switcher: Dhatupatha vs Sandhi Game -->
+        <div class="grid grid-cols-2 gap-2.5 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 p-2 rounded-3xl">
+          <button onclick="switchVerbsSubTab('dhatu')" id="verbs-subbtn-dhatu" class="btn-3d py-3 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2">
+            <span>⚡</span>
+            <span>ধাতুপাঠ (২৪টি ধাতু)</span>
+          </button>
+          <button onclick="switchVerbsSubTab('sandhi')" id="verbs-subbtn-sandhi" class="btn-3d py-3 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2">
+            <span>🔗</span>
+            <span>সন্ধি-বিচ্ছেদ গেম</span>
+          </button>
+        </div>
+
+        <!-- Subview A: Dhatupatha (24 Verbs) -->
+        <div id="verbs-subview-dhatu" class="space-y-5">
+          <!-- Dhatu Selector & Lakara Tabs -->
+          <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400">ধাতু নির্বাচন করুন (ক্রিয়ামূল)</label>
+              <input id="dhatu-search" type="text" oninput="renderDhatuPills()" placeholder="ধাতু খুঁজুন (যেমন: পঠ্, হাসা, দেওয়া)..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold border-2 border-transparent focus:border-duoOrange focus:outline-none w-52" />
+            </div>
+            <div id="dhatu-pills" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto pr-1">
+              <!-- Populated by JS -->
+            </div>
+
+            <div class="pt-3 border-t-2 border-slate-100 dark:border-slate-800">
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">কাল / লকার নির্বাচন করুন</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="lakara-tabs">
+                <button onclick="selectLakara('lat')" data-lakara="lat" class="lakara-btn btn-3d py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold">লট্ (বর্তমান)</button>
+                <button onclick="selectLakara('lang')" data-lakara="lang" class="lakara-btn btn-3d py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold">লঙ্ (অতীত)</button>
+                <button onclick="selectLakara('lrit')" data-lakara="lrit" class="lakara-btn btn-3d py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold">লৃট্ (ভবিষ্যৎ)</button>
+                <button onclick="selectLakara('lot')" data-lakara="lot" class="lakara-btn btn-3d py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold">লোট্ (আদেশ/অনুরোধ)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conjugation Table Card -->
+          <div id="conjugation-card" class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-5 overflow-x-auto">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Subview B: Interactive Sandhi-Vichcheda Game -->
+        <div id="verbs-subview-sandhi" class="hidden space-y-5">
+          <!-- Mode & Score Bar -->
+          <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button onclick="setSandhiMode('join')" id="sandhi-mode-join" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition-all">➕ সন্ধি যুক্ত করুন</button>
+              <button onclick="setSandhiMode('split')" id="sandhi-mode-split" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition-all">✂️ সন্ধি বিচ্ছেদ করুন</button>
+            </div>
+            <div class="flex items-center gap-3 text-xs sm:text-sm font-extrabold">
+              <span class="px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-950/50 text-duoOrange">🔥 কম্বো: <span id="sandhi-streak-val">0</span></span>
+              <span class="px-3 py-1.5 rounded-xl bg-green-100 dark:bg-green-950/50 text-duoGreen">🏆 স্কোর: <span id="sandhi-score-val">0</span></span>
+            </div>
+          </div>
+
+          <!-- Active Puzzle Stage -->
+          <div id="sandhi-game-stage" class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Collapsible Sandhi Cheat Sheet -->
+          <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-5">
+            <button onclick="toggleSandhiRules()" class="w-full flex items-center justify-between font-extrabold text-sm sm:text-base">
+              <span>📘 সন্ধির সহজ সূত্র তালিকা (Cheat Sheet)</span>
+              <span id="sandhi-rules-arrow" class="text-duoBlue">▼ দেখুন</span>
+            </button>
+            <div id="sandhi-rules-body" class="hidden mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 5: ACHARYA AI GURU (আচার্য AI)      -->
+      <!-- ===================================== -->
+      <section id="tab-guru" class="tab-section hidden max-w-3xl mx-auto space-y-5">
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl p-6 text-white shadow-lg flex flex-col sm:flex-row items-center gap-4">
+          <div id="guru-mascot" class="w-20 h-20 shrink-0 animate-float"></div>
+          <div>
+            <span class="inline-block px-3 py-0.5 rounded-full bg-white/20 text-xs font-extrabold mb-1">Gemini AI Powered</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold">আচার্য AI — সংস্কৃত বাক্য ও ব্যাকরণ গুরু</h2>
+            <p class="text-emerald-100 text-sm mt-1">যেকোনো বাংলা/ইংরেজি বাক্যের সংস্কৃত অনুবাদ, আপনার লেখা সংস্কৃত বাক্যের ভুল সংশোধন, সন্ধি-বিচ্ছেদ বা বিভক্তি বিশ্লেষণ পান মুহূর্তেই!</p>
+          </div>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="fillGuruPrompt('আমি প্রতিদিন সকালে সংস্কৃত অভ্যাস করি — এর শুদ্ধ সংস্কৃত অনুবাদ, উচ্চারণ ও প্রতিটি পদের বিভক্তি-ধাতু বুঝিয়ে দাও।')" class="px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-duoGreen transition-colors">📝 বাংলা থেকে সংস্কৃত বাক্য</button>
+          <button onclick="fillGuruPrompt('बालकः विद्यालयं गच्छामि — এই সংস্কৃত বাক্যটি কি শুদ্ধ? ভুল থাকলে ঠিক করে কারণ বুঝিয়ে দাও।')" class="px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-duoGreen transition-colors">✅ আমার বাক্য যাচাই করুন</button>
+          <button onclick="fillGuruPrompt('विद्या + आलयः এবং नमः + ते — সন্ধি ও উচ্চারণের নিয়ম সহজ বাংলায় বোঝাও।')" class="px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-duoGreen transition-colors">🔗 সন্ধি ও ব্যাকরণ শিখুন</button>
+          <button onclick="fillGuruPrompt('দৈনন্দিন কথোপকথনের জন্য ৫টি সহজ সংস্কৃত বাক্য, বাংলা উচ্চারণ ও অর্থ দাও।')" class="px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-duoGreen transition-colors">💬 ৫টি কথোপকথন বাক্য</button>
+        </div>
+
+        <!-- Input Box -->
+        <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-4 space-y-3">
+          <textarea id="guru-input" rows="3" placeholder="এখানে আপনার প্রশ্ন, বাংলা বাক্য বা সংস্কৃত বাক্য লিখুন..." class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-duoGreen focus:outline-none text-sm font-semibold resize-none"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-400 font-semibold">আচার্য উত্তর দেবে সহজ বাংলা ও দেবনাগরীতে</span>
+            <button onclick="askAcharyaAI()" id="btn-ask-guru" class="btn-3d btn-green px-6 py-2.5 rounded-2xl font-extrabold text-sm flex items-center gap-2">
+              ✨ আচার্যকে জিজ্ঞাসা করুন
+            </button>
+          </div>
+        </div>
+
+        <!-- Response Area -->
+        <div id="guru-response-container" class="hidden bg-white dark:bg-slate-900 border-2 border-emerald-200 dark:border-emerald-900/60 rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🦉</span>
+              <span class="font-extrabold text-emerald-600 dark:text-emerald-400">আচার্যের উত্তর</span>
+            </div>
+            <button onclick="copyGuruResponse()" class="text-xs font-bold px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">📋 কপি করুন</button>
+          </div>
+          <div id="guru-response-body" class="text-sm sm:text-base leading-relaxed whitespace-pre-wrap font-medium text-slate-700 dark:text-slate-200"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- DESKTOP RIGHT SIDEBAR (Stats, Daily Quests, Leaderboard, Donate Card) -->
+    <aside class="hidden xl:flex xl:flex-col xl:w-80 border-l-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sticky top-0 h-screen overflow-y-auto space-y-5">
+      <!-- Top Stats Pill Row -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="flex flex-col items-center p-2.5 rounded-2xl bg-orange-50 dark:bg-orange-950/30 border-2 border-orange-100 dark:border-orange-900/40" title="Daily Streak">
+          <span class="text-xl">🔥</span>
+          <span class="font-extrabold text-duoOrange text-lg stat-streak">1</span>
+          <span class="text-[11px] font-bold text-slate-400">ধারাবাহিক</span>
+        </div>
+        <div class="flex flex-col items-center p-2.5 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border-2 border-sky-100 dark:border-sky-900/40" title="Total XP">
+          <span class="text-xl">💎</span>
+          <span class="font-extrabold text-duoBlue text-lg stat-xp">0</span>
+          <span class="text-[11px] font-bold text-slate-400">অর্জিত XP</span>
+        </div>
+        <div class="flex flex-col items-center p-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border-2 border-rose-100 dark:border-rose-900/40" title="Hearts / Lives">
+          <span class="text-xl">❤️</span>
+          <span class="font-extrabold text-duoRed text-lg stat-hearts">5</span>
+          <span class="text-[11px] font-bold text-slate-400">প্রাণ</span>
+        </div>
+      </div>
+
+      <!-- Daily Quests Card -->
+      <div class="border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-base">দৈনিক অভিযান</h3>
+          <span class="text-xs font-extrabold text-duoBlue">১৫ মি./দিন</span>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>⚡ আজ ৩০ XP অর্জন করুন</span>
+              <span id="quest-xp-label">0 / 30</span>
+            </div>
+            <div class="h-3 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="quest-xp-bar" class="h-full bg-duoYellow rounded-full transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>🗣️ ৩টি শব্দ উচ্চারণ শুনুন</span>
+              <span id="quest-audio-label">0 / 3</span>
+            </div>
+            <div class="h-3 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="quest-audio-bar" class="h-full bg-duoGreen rounded-full transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>🏆 ১টি সম্পূর্ণ পাঠ শেষ করুন</span>
+              <span id="quest-lesson-label">0 / 1</span>
+            </div>
+            <div class="h-3 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="quest-lesson-bar" class="h-full bg-duoPurple rounded-full transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Leaderboard -->
+      <div class="border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-base">🏅 সংস্কৃত লিগ</h3>
+          <span class="text-xs font-bold text-amber-500">সপ্তাহিক</span>
+        </div>
+        <div id="leaderboard-list" class="space-y-2 text-sm">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Quick Mistake Revision Shortcut Card -->
+      <div class="border-2 border-rose-200 dark:border-rose-900/50 bg-rose-50/70 dark:bg-rose-950/20 rounded-3xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-sm text-rose-700 dark:text-rose-300">🔁 স্মার্ট ভুল-রিভিশন</h3>
+          <span id="sidebar-mistake-count" class="px-2 py-0.5 rounded-full bg-duoRed text-white text-xs font-extrabold">0</span>
+        </div>
+        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">ভুল হওয়া প্রশ্নগুলো দ্রুত রিভিশন দিয়ে মস্তিষ্কে স্থায়ী করুন।</p>
+        <button onclick="switchTab('learn'); switchLearnSubTab('revision');" class="btn-3d btn-red w-full py-2 rounded-2xl text-xs font-extrabold">রিভিশন ল্যাব খুলুন</button>
+      </div>
+
+      <!-- Support / Donation Promo Card -->
+      <div class="rounded-3xl p-4 bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/20 border-2 border-orange-200 dark:border-orange-900/50 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🪔</span>
+          <h3 class="font-extrabold text-sm text-orange-800 dark:text-orange-300">সংস্কৃত প্রসারে সহায়তা করুন</h3>
+        </div>
+        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">এই ওপেন-সোর্স অ্যাপটি সকলের জন্য বিনামূল্যে রাখতে আপনার ক্ষুদ্র অনুদানও অনেক মূল্যবান।</p>
+        <button onclick="openDonationModal()" class="btn-3d btn-orange w-full py-2.5 rounded-2xl text-xs font-extrabold">
+          ❤️ ডোনেশন দিন (UPI / Sponsors)
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MOBILE BOTTOM TAB NAVIGATION -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t-2 border-slate-200 dark:border-slate-800 px-2 py-1.5 flex items-center justify-around">
+    <button onclick="switchTab('learn')" data-tab="learn" class="mob-nav-btn flex flex-col items-center p-1.5 rounded-xl text-xs font-bold">
+      <span class="text-xl">🗺️</span><span>পাঠক্রম</span>
+    </button>
+    <button onclick="switchTab('pronounce')" data-tab="pronounce" class="mob-nav-btn flex flex-col items-center p-1.5 rounded-xl text-xs font-bold">
+      <span class="text-xl">🗣️</span><span>উচ্চারণ</span>
+    </button>
+    <button onclick="switchTab('vocab')" data-tab="vocab" class="mob-nav-btn flex flex-col items-center p-1.5 rounded-xl text-xs font-bold">
+      <span class="text-xl">📚</span><span>শব্দকোষ</span>
+    </button>
+    <button onclick="switchTab('verbs')" data-tab="verbs" class="mob-nav-btn flex flex-col items-center p-1.5 rounded-xl text-xs font-bold">
+      <span class="text-xl">⚡</span><span>ক্রিয়াকোষ</span>
+    </button>
+    <button onclick="switchTab('guru')" data-tab="guru" class="mob-nav-btn flex flex-col items-center p-1.5 rounded-xl text-xs font-bold">
+      <span class="text-xl">✨</span><span>AI গুরু</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- FULLSCREEN DUOLINGO LESSON PLAYER MODAL                   -->
+  <!-- ========================================================= -->
+  <div id="lesson-modal" class="fixed inset-0 z-50 hidden bg-white dark:bg-slate-950 flex flex-col">
+    <!-- Top Bar: Exit + Progress Bar + Hearts -->
+    <div class="max-w-3xl w-full mx-auto px-4 py-4 flex items-center gap-4">
+      <button onclick="confirmExitLesson()" class="w-10 h-10 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white font-extrabold text-xl transition-colors" title="Exit Lesson">✕</button>
+
+      <div class="flex-1 h-4 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden relative">
+        <div id="lesson-progress-bar" class="h-full bg-duoGreen rounded-full transition-all duration-500 relative" style="width: 10%">
+          <div class="absolute top-1 left-2 right-2 h-1 bg-white/30 rounded-full"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 font-extrabold text-duoRed text-lg">
+        <span>❤️</span>
+        <span id="lesson-hearts-count">5</span>
+      </div>
+    </div>
+
+    <!-- Exercise Content Scroll Area -->
+    <div class="flex-1 overflow-y-auto px-4 pb-6">
+      <div id="lesson-stage" class="max-w-2xl mx-auto py-2 sm:py-6">
+        <!-- Dynamically rendered exercise -->
+      </div>
+    </div>
+
+    <!-- Bottom Action / Feedback Banner (Duolingo Slide-Up Style) -->
+    <div id="lesson-footer" class="border-t-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-colors duration-200">
+      <div class="max-w-3xl mx-auto px-4 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <!-- Feedback Text Area -->
+        <div id="lesson-feedback-area" class="w-full sm:w-auto flex items-center gap-3">
+          <button onclick="skipExercise()" id="btn-skip-ex" class="btn-3d btn-neutral px-5 py-3 rounded-2xl font-extrabold text-sm w-full sm:w-auto">
+            এড়িয়ে যান
+          </button>
+        </div>
+
+        <!-- Primary Check / Continue Button -->
+        <button onclick="handleLessonPrimaryAction()" id="btn-lesson-primary" class="btn-3d btn-green px-8 py-3.5 rounded-2xl font-extrabold text-base w-full sm:w-48 disabled:opacity-40 disabled:cursor-not-allowed">
+          যাচাই করুন
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- AUTHENTICATION MODAL (EMAIL & PHONE OTP LOGIN)            -->
+  <!-- ========================================================= -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop relative">
+      <button onclick="closeModal('auth-modal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white">✕</button>
+
+      <!-- Logged-in Profile View -->
+      <div id="auth-profile-view" class="hidden text-center space-y-4">
+        <div id="profile-avatar-lg" class="w-20 h-20 rounded-full bg-duoBlue text-white text-3xl font-extrabold flex items-center justify-center mx-auto shadow-lg">অ</div>
+        <div>
+          <h3 id="profile-name-display" class="text-xl font-extrabold">শিক্ষার্থী</h3>
+          <p id="profile-contact-display" class="text-sm text-slate-500 font-semibold"></p>
+          <span class="inline-block mt-1 px-3 py-0.5 rounded-full bg-green-100 dark:bg-green-900/40 text-duoGreen text-xs font-extrabold">✓ ভেরিফায়েড অ্যাকাউন্ট</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-2">
+          <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800">
+            <p class="text-lg font-extrabold text-duoOrange stat-streak">1</p>
+            <p class="text-xs font-bold text-slate-400">স্ট্রিক</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800">
+            <p class="text-lg font-extrabold text-duoBlue stat-xp">0</p>
+            <p class="text-xs font-bold text-slate-400">মোট XP</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800">
+            <p class="text-lg font-extrabold text-duoGreen" id="profile-completed-count">0</p>
+            <p class="text-xs font-bold text-slate-400">সম্পন্ন পাঠ</p>
+          </div>
+        </div>
+        <button onclick="logoutUser()" class="btn-3d btn-red w-full py-3 rounded-2xl font-extrabold text-sm">লগ-আউট করুন</button>
+      </div>
+
+      <!-- Login / Register Form View -->
+      <div id="auth-login-view" class="space-y-4">
+        <div class="text-center">
+          <div id="auth-mascot" class="w-16 h-16 mx-auto mb-2"></div>
+          <h3 class="text-2xl font-extrabold">অ্যাকাউন্টে লগইন করুন</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">আপনার ৩৬৫ দিনের অগ্রগতি ও XP সংরক্ষণ করতে ইমেইল বা ফোন নম্বর ব্যবহার করুন।</p>
+        </div>
+
+        <!-- Method Switcher -->
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl">
+          <button onclick="switchAuthMethod('phone')" id="auth-tab-phone" class="py-2 rounded-xl text-sm font-extrabold transition-all bg-white dark:bg-slate-700 shadow-sm text-duoBlue">📱 ফোন নম্বর</button>
+          <button onclick="switchAuthMethod('email')" id="auth-tab-email" class="py-2 rounded-xl text-sm font-extrabold transition-all text-slate-500">📧 ইমেইল</button>
+        </div>
+
+        <!-- Display Name -->
+        <div>
+          <label class="block text-xs font-extrabold text-slate-500 mb-1">আপনার নাম</label>
+          <input id="auth-name-input" type="text" placeholder="যেমন: অনির্বাণ / প্রিয়া" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-duoBlue focus:outline-none text-sm font-bold" />
+        </div>
+
+        <!-- Phone Login Fields -->
+        <div id="auth-phone-fields" class="space-y-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-500 mb-1">মোবাইল নম্বর</label>
+            <div class="flex gap-2">
+              <select id="auth-country-code" class="px-2.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-sm font-bold">
+                <option value="+91">🇮🇳 +91</option>
+                <option value="+880">🇧🇩 +880</option>
+                <option value="+1">🇺🇸 +1</option>
+                <option value="+44">🇬🇧 +44</option>
+              </select>
+              <input id="auth-phone-input" type="tel" placeholder="9876543210" class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-duoBlue focus:outline-none text-sm font-bold" />
+            </div>
+          </div>
+
+          <div id="otp-box" class="hidden space-y-2">
+            <label class="block text-xs font-extrabold text-duoGreen">৬-অঙ্কের OTP দিন (ডেমো কোড: <span id="demo-otp-hint" class="underline">123456</span>)</label>
+            <input id="auth-otp-input" type="text" maxlength="6" placeholder="123456" class="w-full px-4 py-2.5 rounded-2xl bg-green-50 dark:bg-green-950/30 border-2 border-duoGreen focus:outline-none text-center tracking-[0.4em] text-lg font-extrabold" />
+          </div>
+
+          <button onclick="handlePhoneAuth()" id="btn-phone-auth" class="btn-3d btn-blue w-full py-3 rounded-2xl font-extrabold text-sm">OTP পাঠান</button>
+        </div>
+
+        <!-- Email Login Fields -->
+        <div id="auth-email-fields" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-500 mb-1">ইমেইল অ্যাড্রেস</label>
+            <input id="auth-email-input" type="email" placeholder="example@email.com" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-duoBlue focus:outline-none text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-500 mb-1">পাসওয়ার্ড</label>
+            <input id="auth-pass-input" type="password" placeholder="কমপক্ষে ৬ অক্ষর" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-duoBlue focus:outline-none text-sm font-bold" />
+          </div>
+          <button onclick="handleEmailAuth()" class="btn-3d btn-green w-full py-3 rounded-2xl font-extrabold text-sm">ইমেইল দিয়ে প্রবেশ করুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- DONATION / SUPPORT MODAL                                  -->
+  <!-- ========================================================= -->
+  <div id="donation-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop relative max-h-[92vh] overflow-y-auto">
+      <button onclick="closeModal('donation-modal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white">✕</button>
+
+      <div id="donation-form-view" class="space-y-4">
+        <div class="text-center">
+          <div class="w-16 h-16 rounded-2xl bg-orange-100 dark:bg-orange-950/50 text-4xl flex items-center justify-center mx-auto mb-2 animate-wiggle">🙏</div>
+          <h3 class="text-2xl font-extrabold">সংস্কৃত শিক্ষায় সহায়তা করুন</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">আপনার অনুদান এই ওপেন-সোর্স অ্যাপের নতুন লেসন, AI অডিও ও সার্ভার খরচে ব্যবহৃত হবে।</p>
+        </div>
+
+        <!-- Preset Amounts -->
+        <div>
+          <label class="block text-xs font-extrabold text-slate-400 uppercase mb-2">পরিমাণ নির্বাচন করুন (INR ₹)</label>
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="selectDonateAmount(51)" data-amt="51" class="donate-amt-btn py-2.5 rounded-2xl border-2 font-extrabold text-sm transition-all">₹51</button>
+            <button onclick="selectDonateAmount(108)" data-amt="108" class="donate-amt-btn py-2.5 rounded-2xl border-2 font-extrabold text-sm transition-all">₹108</button>
+            <button onclick="selectDonateAmount(251)" data-amt="251" class="donate-amt-btn py-2.5 rounded-2xl border-2 font-extrabold text-sm transition-all">₹251</button>
+            <button onclick="selectDonateAmount(501)" data-amt="501" class="donate-amt-btn py-2.5 rounded-2xl border-2 font-extrabold text-sm transition-all">₹501</button>
+          </div>
+          <input id="donate-custom-amt" type="number" min="10" value="108" oninput="syncCustomDonate()" placeholder="অন্য পরিমাণ লিখুন" class="mt-2.5 w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-duoOrange focus:outline-none text-sm font-extrabold" />
+        </div>
+
+        <!-- UPI Payment Box with SVG QR -->
+        <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-4 border-2 border-dashed border-orange-300 dark:border-orange-800 flex items-center gap-4">
+          <!-- Stylized Vector QR Placeholder -->
+          <svg viewBox="0 0 80 80" class="w-20 h-20 shrink-0 rounded-xl bg-white p-1.5 border border-slate-200">
+            <rect x="4" y="4" width="22" height="22" rx="3" fill="#0F172A"/>
+            <rect x="9" y="9" width="12" height="12" rx="1" fill="#FFF"/>
+            <rect x="12" y="12" width="6" height="6" fill="#FF6B00"/>
+            <rect x="54" y="4" width="22" height="22" rx="3" fill="#0F172A"/>
+            <rect x="59" y="9" width="12" height="12" rx="1" fill="#FFF"/>
+            <rect x="62" y="12" width="6" height="6" fill="#0F172A"/>
+            <rect x="4" y="54" width="22" height="22" rx="3" fill="#0F172A"/>
+            <rect x="9" y="59" width="12" height="12" rx="1" fill="#FFF"/>
+            <rect x="12" y="62" width="6" height="6" fill="#0F172A"/>
+            <rect x="32" y="8" width="6" height="6" fill="#0F172A"/>
+            <rect x="42" y="14" width="6" height="6" fill="#0F172A"/>
+            <rect x="32" y="24" width="16" height="6" fill="#0F172A"/>
+            <rect x="8" y="34" width="12" height="6" fill="#0F172A"/>
+            <rect x="26" y="34" width="10" height="10" fill="#58CC02"/>
+            <rect x="42" y="34" width="14" height="6" fill="#0F172A"/>
+            <rect x="62" y="34" width="12" height="12" fill="#0F172A"/>
+            <rect x="34" y="52" width="8" height="14" fill="#0F172A"/>
+            <rect x="48" y="54" width="12" height="8" fill="#0F172A"/>
+            <rect x="66" y="54" width="8" height="20" fill="#0F172A"/>
+            <rect x="48" y="68" width="12" height="6" fill="#FF6B00"/>
+          </svg>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-extrabold text-slate-400 uppercase">UPI ID (GitHub-এ নিজের ID বসান)</p>
+            <p id="upi-id-text" class="font-mono font-extrabold text-sm text-slate-800 dark:text-slate-100 truncate">sanskritpath@upi</p>
+            <button onclick="copyUpiId()" class="mt-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-extrabold hover:bg-orange-50 transition-colors">📋 UPI ID কপি করুন</button>
+          </div>
+        </div>
+
+        <!-- Primary Donate Action -->
+        <button onclick="completeDonation()" class="btn-3d btn-orange w-full py-3.5 rounded-2xl font-extrabold text-base flex items-center justify-center gap-2">
+          <span>💛</span>
+          <span id="btn-donate-submit-label">₹108 সহায়তা নিশ্চিত করুন</span>
+        </button>
+
+        <!-- International / GitHub Sponsors Options -->
+        <div class="flex items-center justify-center gap-3 pt-1 text-xs font-bold text-slate-500">
+          <a href="https://github.com/sponsors" target="_blank" rel="noopener noreferrer" class="hover:text-duoBlue underline">💖 GitHub Sponsors</a>
+          <span>•</span>
+          <a href="https://www.buymeacoffee.com" target="_blank" rel="noopener noreferrer" class="hover:text-duoOrange underline">☕ Buy Me a Coffee</a>
+        </div>
+      </div>
+
+      <!-- Thank You State -->
+      <div id="donation-success-view" class="hidden text-center py-4 space-y-4">
+        <div id="donate-thanks-mascot" class="w-24 h-24 mx-auto animate-float"></div>
+        <h3 class="font-sanskrit text-2xl font-extrabold text-duoGreen">बहु धन्यवादः! (অসংখ্য ধন্যবাদ!)</h3>
+        <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">আপনার <span id="donated-amount-show" class="font-extrabold text-duoOrange">₹108</span> সহায়তার ইচ্ছা এবং সংস্কৃতপ্রেমের জন্য আন্তরিক কৃতজ্ঞতা। আপনাকে একটি বিশেষ <strong>"সংস্কৃত-মিত্র 🏅"</strong> ব্যাজ দেওয়া হয়েছে!</p>
+        <button onclick="closeModal('donation-modal')" class="btn-3d btn-green px-8 py-3 rounded-2xl font-extrabold text-sm">শেখা চালিয়ে যান</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- EXIT LESSON CONFIRMATION MODAL (No confirm() used)        -->
+  <!-- ========================================================= -->
+  <div id="exit-confirm-modal" class="fixed inset-0 z-[60] hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 animate-pop">
+      <div class="text-5xl">🦉</div>
+      <h3 class="text-xl font-extrabold">পাঠটি কি এখনই বন্ধ করবেন?</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400">এখন বেরিয়ে গেলে এই সেশনের অগ্রগতি সংরক্ষিত হবে না।</p>
+      <div class="flex flex-col gap-2.5 pt-2">
+        <button onclick="closeModal('exit-confirm-modal')" class="btn-3d btn-blue w-full py-3 rounded-2xl font-extrabold text-sm">শেখা চালিয়ে যাই</button>
+        <button onclick="exitLessonNow()" class="btn-3d btn-neutral w-full py-2.5 rounded-2xl font-extrabold text-sm text-duoRed">হ্যাঁ, বেরিয়ে যাই</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- OPTIONAL FIREBASE CLOUD SYNC (For Canvas / GitHub Cloud)  -->
+  <!-- ========================================================= -->
+  <script type="module">
+    /**
+     * Optional Cloud Sync Hook:
+     * - Automatically activates if Canvas provides __firebase_config.
+     * - For GitHub Pages deployment, you can paste your own Firebase config object here
+     *   to enable persistent cloud progress across devices.
+     */
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.CloudSync = {
+      enabled: false,
+      db: null,
+      uid: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'sanskritpath-v1',
+
+      async init() {
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          this.db = getFirestore(app);
+
+          // Authenticate FIRST before any Firestore query
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          if (!auth.currentUser) return;
+          this.uid = auth.currentUser.uid;
+          this.enabled = true;
+
+          // Load existing user profile from strict private path
+          const ref = doc(this.db, 'artifacts', this.appId, 'users', this.uid, 'progress', 'main');
+          const snap = await getDoc(ref);
+          if (snap.exists() && typeof window.hydrateStateFromCloud === 'function') {
+            window.hydrateStateFromCloud(snap.data());
+          }
+        } catch (err) {
+          console.debug('CloudSync running in local in-memory mode:', err.message);
+        }
+      },
+
+      async save(payload) {
+        if (!this.enabled || !this.db || !this.uid) return;
+        try {
+          const ref = doc(this.db, 'artifacts', this.appId, 'users', this.uid, 'progress', 'main');
+          await setDoc(ref, {
+            ...payload,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          console.debug('Cloud save skipped:', err.message);
+        }
+      }
+    };
+
+    window.CloudSync.init();
+  </script>
+
+  <!-- ========================================================= -->
+  <!-- MAIN APPLICATION JAVASCRIPT ENGINE                        -->
+  <!-- ========================================================= -->
+  <script>
+    /*************************************************************************
+     * 1. CUSTOM SVG CARTOON MASCOTS (Duolingo-inspired Expressive Characters)
+     *************************************************************************/
+    const MASCOTS = {
+      owl: (mood = 'happy') => {
+        const eyes = mood === 'excited'
+          ? `<path d="M26 37 Q31 31 36 37" stroke="#1E293B" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+             <path d="M44 37 Q49 31 54 37" stroke="#1E293B" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
+          : mood === 'oops'
+          ? `<circle cx="31" cy="37" r="4.2" fill="#1E293B"/><circle cx="49" cy="37" r="4.2" fill="#1E293B"/>
+             <line x1="25" y1="29" x2="36" y2="32" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+             <line x1="55" y1="29" x2="44" y2="32" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>`
+          : `<circle cx="31" cy="37" r="4.5" fill="#1E293B"/><circle cx="32.5" cy="35.5" r="1.5" fill="#FFF"/>
+             <circle cx="49" cy="37" r="4.5" fill="#1E293B"/><circle cx="50.5" cy="35.5" r="1.5" fill="#FFF"/>`;
+        return `
+        <svg viewBox="0 0 80 80" class="w-full h-full drop-shadow-md">
+          <!-- Body -->
+          <ellipse cx="40" cy="46" rx="28" ry="27" fill="#58CC02"/>
+          <!-- Ears / Tufts -->
+          <path d="M16 26 L22 12 L31 22 Z" fill="#46A302"/>
+          <path d="M64 26 L58 12 L49 22 Z" fill="#46A302"/>
+          <!-- Belly -->
+          <ellipse cx="40" cy="56" rx="17" ry="14" fill="#A5ED6E"/>
+          <!-- Saffron Scholar Scarf (Uttariya) -->
+          <path d="M18 52 Q40 64 62 52 Q59 61 40 66 Q21 61 18 52 Z" fill="#FF9600"/>
+          <!-- Eye Patches -->
+          <circle cx="31" cy="37" r="10.5" fill="#FFFFFF"/>
+          <circle cx="49" cy="37" r="10.5" fill="#FFFFFF"/>
+          ${eyes}
+          <!-- Golden Tilak on Forehead -->
+          <path d="M40 20 L42.5 27 L40 29 L37.5 27 Z" fill="#FFC800"/>
+          <!-- Beak -->
+          <path d="M36 43 L44 43 L40 50 Z" fill="#FF9600"/>
+          <!-- Wings -->
+          <ellipse cx="12" cy="48" rx="6" ry="12" fill="#46A302" transform="rotate(-12 12 48)"/>
+          <ellipse cx="68" cy="48" rx="6" ry="12" fill="#46A302" transform="rotate(12 68 48)"/>
+          <!-- Feet -->
+          <ellipse cx="32" cy="72" rx="6" ry="3.5" fill="#FF9600"/>
+          <ellipse cx="48" cy="72" rx="6" ry="3.5" fill="#FF9600"/>
+        </svg>`;
+      },
+
+      swan: () => `
+        <svg viewBox="0 0 80 80" class="w-full h-full drop-shadow-md">
+          <circle cx="40" cy="40" r="34" fill="#E0F2FE"/>
+          <path d="M22 54 Q40 68 62 52 Q66 42 54 42 L44 42 Q44 26 36 22 Q28 19 26 27 Q25 32 32 32 Q36 32 36 42 Q22 42 22 54 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+          <circle cx="31" cy="26" r="2.3" fill="#0F172A"/>
+          <path d="M25 27 L19 29 L25 31 Z" fill="#FF9600"/>
+          <path d="M38 48 Q48 44 56 50" stroke="#38BDF8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <text x="53" y="28" font-size="16" fill="#0284C7">♪</text>
+        </svg>`,
+
+      monkey: () => `
+        <svg viewBox="0 0 80 80" class="w-full h-full drop-shadow-md">
+          <circle cx="15" cy="38" r="10" fill="#92400E"/><circle cx="15" cy="38" r="5.5" fill="#FDE68A"/>
+          <circle cx="65" cy="38" r="10" fill="#92400E"/><circle cx="65" cy="38" r="5.5" fill="#FDE68A"/>
+          <circle cx="40" cy="42" r="26" fill="#92400E"/>
+          <ellipse cx="40" cy="48" rx="20" ry="15" fill="#FDE68A"/>
+          <circle cx="31" cy="36" r="7" fill="#FDE68A"/>
+          <circle cx="49" cy="36" r="7" fill="#FDE68A"/>
+          <circle cx="31" cy="36" r="3.5" fill="#1E293B"/>
+          <circle cx="49" cy="36" r="3.5" fill="#1E293B"/>
+          <path d="M33 50 Q40 57 47 50" stroke="#78350F" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M38 22 L40 27 L42 22" stroke="#FFC800" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>`,
+
+      cat: () => `
+        <svg viewBox="0 0 80 80" class="w-full h-full drop-shadow-md">
+          <polygon points="18,32 22,12 36,24" fill="#F59E0B"/>
+          <polygon points="62,32 58,12 44,24" fill="#F59E0B"/>
+          <circle cx="40" cy="44" r="25" fill="#FBBF24"/>
+          <!-- Scholar Glasses -->
+          <circle cx="30" cy="41" r="8.5" fill="#FFF" stroke="#1E293B" stroke-width="2.8"/>
+          <circle cx="50" cy="41" r="8.5" fill="#FFF" stroke="#1E293B" stroke-width="2.8"/>
+          <line x1="38.5" y1="41" x2="41.5" y2="41" stroke="#1E293B" stroke-width="2.8"/>
+          <circle cx="30" cy="41" r="3.2" fill="#1E293B"/>
+          <circle cx="50" cy="41" r="3.2" fill="#1E293B"/>
+          <polygon points="37,49 43,49 40,53" fill="#EC4899"/>
+          <path d="M35 55 Q40 59 45 55" stroke="#78350F" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+    };
+
+    /*************************************************************************
+     * 2. TONE.JS DUOLINGO-STYLE SOUND EFFECTS ENGINE
+     *************************************************************************/
+    const SoundFX = {
+      enabled: true,
+      ready: false,
+      synth: null,
+      poly: null,
+
+      async ensureInit() {
+        if (!this.enabled || typeof Tone === 'undefined') return false;
+        try {
+          if (Tone.context.state !== 'running') {
+            await Tone.start();
+          }
+          if (!this.ready) {
+            this.synth = new Tone.Synth({
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.14, sustain: 0.05, release: 0.2 }
+            }).toDestination();
+            this.poly = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.015, decay: 0.25, sustain: 0.1, release: 0.45 }
+            }).toDestination();
+            this.ready = true;
+          }
+          return true;
+        } catch {
+          return false;
+        }
+      },
+
+      async playClick() {
+        if (!(await this.ensureInit())) return;
+        this.synth.triggerAttackRelease('G5', '32n', Tone.now(), 0.25);
+      },
+
+      async playCorrect() {
+        if (!(await this.ensureInit())) return;
+        const now = Tone.now();
+        this.poly.triggerAttackRelease('C5', '16n', now, 0.4);
+        this.poly.triggerAttackRelease('E5', '16n', now + 0.09, 0.45);
+        this.poly.triggerAttackRelease(['G5', 'C6'], '8n', now + 0.18, 0.5);
+      },
+
+      async playWrong() {
+        if (!(await this.ensureInit())) return;
+        const now = Tone.now();
+        this.synth.triggerAttackRelease('D3', '16n', now, 0.4);
+        this.synth.triggerAttackRelease('Bb2', '8n', now + 0.13, 0.45);
+      },
+
+      async playVictory() {
+        if (!(await this.ensureInit())) return;
+        const now = Tone.now();
+        const notes = ['C5', 'E5', 'G5', 'C6', 'E6'];
+        notes.forEach((n, idx) => {
+          this.poly.triggerAttackRelease(n, '8n', now + idx * 0.09, 0.45);
+        });
+        this.poly.triggerAttackRelease(['C5', 'G5', 'C6'], '2n', now + 0.48, 0.5);
+      },
+
+      async playPop() {
+        if (!(await this.ensureInit())) return;
+        this.synth.triggerAttackRelease('D5', '32n', Tone.now(), 0.22);
+      }
+    };
+
+    /*************************************************************************
+     * 3. VOICE & PRONUNCIATION ENGINE (Web Speech API + Gemini TTS HD Audio)
+     *************************************************************************/
+    const VoiceEngine = {
+      mode: 'browser', // 'browser' | 'ai'
+      audioCache: new Map(),
+      currentAudio: null,
+
+      // Helper: Convert Base64 to ArrayBuffer
+      base64ToArrayBuffer(base64) {
+        const binaryString = atob(base64);
+        const bytes = new Uint8Array(binaryString.length);
+        for (let i = 0; i < binaryString.length; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes.buffer;
+      },
+
+      // Helper: Wrap raw signed PCM16 into playable WAV Blob
+      pcmToWav(pcm16, sampleRate = 24000) {
+        const numChannels = 1;
+        const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+        const view = new DataView(buffer);
+        const writeString = (offset, str) => {
+          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        };
+        writeString(0, 'RIFF');
+        view.setUint32(4, 36 + pcm16.length * 2, true);
+        writeString(8, 'WAVE');
+        writeString(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * numChannels * 2, true);
+        view.setUint16(32, numChannels * 2, true);
+        view.setUint16(34, 16, true);
+        writeString(36, 'data');
+        view.setUint32(40, pcm16.length * 2, true);
+        let offset = 44;
+        for (let i = 0; i < pcm16.length; i++, offset += 2) {
+          view.setInt16(offset, pcm16[i], true);
+        }
+        return new Blob([buffer], { type: 'audio/wav' });
+      },
+
+      async speak(text, slow = false) {
+        if (!text) return;
+        appState.dailyAudioPlayed = Math.min(99, appState.dailyAudioPlayed + 1);
+        updateStatsUI();
+
+        // Stop existing playback
+        if (this.currentAudio) {
+          this.currentAudio.pause();
+          this.currentAudio = null;
+        }
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+
+        // If AI HD Voice mode is active, try Gemini TTS first
+        if (this.mode === 'ai') {
+          const cacheKey = `${text}_${slow ? 'slow' : 'norm'}`;
+          try {
+            let url = this.audioCache.get(cacheKey);
+            if (!url) {
+              const apiKey = ""; // Auto-injected in Canvas; add your key for standalone GitHub hosting
+              const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+              const prompt = slow
+                ? `Pronounce this Sanskrit text very slowly, clearly, and distinctly with classical pronunciation: ${text}`
+                : `Pronounce this Sanskrit text clearly and naturally with classical Indian pronunciation: ${text}`;
+
+              const resp = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: prompt }] }],
+                  generationConfig: {
+                    responseModalities: ['AUDIO'],
+                    speechConfig: {
+                      voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
+                    }
+                  },
+                  model: 'gemini-2.5-flash-preview-tts'
+                })
+              });
+
+              if (resp.ok) {
+                const data = await resp.json();
+                const part = data?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+                if (audioData) {
+                  const rateMatch = mimeType.match(/rate=(\d+)/);
+                  const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                  const pcmBuf = this.base64ToArrayBuffer(audioData);
+                  const wavBlob = this.pcmToWav(new Int16Array(pcmBuf), sampleRate);
+                  url = URL.createObjectURL(wavBlob);
+                  this.audioCache.set(cacheKey, url);
+                }
+              }
+            }
+
+            if (url) {
+              this.currentAudio = new Audio(url);
+              this.currentAudio.play();
+              return;
+            }
+          } catch (e) {
+            // Silently fall back to Browser Web Speech API
+          }
+        }
+
+        // Browser Web Speech API Fallback (Works offline & on GitHub Pages)
+        if ('speechSynthesis' in window) {
+          const utter = new SpeechSynthesisUtterance(text);
+          const voices = window.speechSynthesis.getVoices();
+          const preferred =
+            voices.find(v => v.lang.toLowerCase().startsWith('sa')) ||
+            voices.find(v => v.lang.toLowerCase().startsWith('hi')) ||
+            voices.find(v => v.lang.toLowerCase().startsWith('bn')) ||
+            voices[0];
+          if (preferred) utter.voice = preferred;
+          utter.lang = preferred?.lang || 'hi-IN';
+          utter.rate = slow ? 0.62 : 0.92;
+          utter.pitch = 1.02;
+          window.speechSynthesis.speak(utter);
+        } else {
+          showToast('আপনার ব্রাউজারে স্পিচ সাপোর্ট নেই।', 'warning');
+        }
+      }
+    };
+
+    // Preload browser speech voices
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    /*************************************************************************
+     * 4. COMPREHENSIVE SANSKRIT LINGUISTIC DATABASE
+     *    (Shabdakosha + Kriyakosha + Pronunciation + Sentence Corpus)
+     *************************************************************************/
+    const VOCAB_BANK = [
+      // সর্বনাম (Pronouns)
+      { sa: 'अहम्', bnPron: 'অহম্', iast: 'aham', bn: 'আমি', en: 'I', cat: 'সর্বনাম', gender: 'সর্ব' },
+      { sa: 'त्वम्', bnPron: 'ত্বম্', iast: 'tvam', bn: 'তুমি', en: 'You (sg)', cat: 'সর্বনাম', gender: 'সর্ব' },
+      { sa: 'सः', bnPron: 'সঃ', iast: 'saḥ', bn: 'সে (পুরুষ)', en: 'He', cat: 'সর্বনাম', gender: 'পুং' },
+      { sa: 'सा', bnPron: 'সা', iast: 'sā', bn: 'সে (স্ত্রী)', en: 'She', cat: 'সর্বনাম', gender: 'স্ত্রী' },
+      { sa: 'तत्', bnPron: 'তৎ', iast: 'tat', bn: 'তা / ওটি', en: 'That / It', cat: 'সর্বনাম', gender: 'ক্লীব' },
+      { sa: 'वयम्', bnPron: 'বয়ম্', iast: 'vayam', bn: 'আমরা', en: 'We', cat: 'সর্বনাম', gender: 'সর্ব' },
+      { sa: 'यूयम्', bnPron: 'যূয়ম্', iast: 'yūyam', bn: 'তোমরা', en: 'You (pl)', cat: 'সর্বনাম', gender: 'সর্ব' },
+      { sa: 'ते', bnPron: 'তে', iast: 'te', bn: 'তারা (পুং)', en: 'They (m)', cat: 'সর্বনাম', gender: 'পুং' },
+      { sa: 'भवान्', bnPron: 'ভবান্', iast: 'bhavān', bn: 'আপনি (পুরুষ)', en: 'You (polite m)', cat: 'সর্বনাম', gender: 'পুং' },
+      { sa: 'भवती', bnPron: 'ভবতী', iast: 'bhavatī', bn: 'আপনি (স্ত্রী)', en: 'You (polite f)', cat: 'সর্বনাম', gender: 'স্ত্রী' },
+      { sa: 'मम', bnPron: 'মম', iast: 'mama', bn: 'আমার', en: 'My', cat: 'সর্বনাম', gender: 'সর্ব' },
+      { sa: 'तव', bnPron: 'তব', iast: 'tava', bn: 'তোমার', en: 'Your', cat: 'সর্বনাম', gender: 'সর্ব' },
+
+      // সম্ভাষণ ও কথোপকথন (Greetings)
+      { sa: 'नमस्ते', bnPron: 'নমস্তে', iast: 'namaste', bn: 'নমস্কার', en: 'Hello / Greetings', cat: 'সম্ভাষণ', gender: 'অব্যয়' },
+      { sa: 'सुप्रभातम्', bnPron: 'সুপ্রভাতম্', iast: 'suprabhātam', bn: 'শুভ সকাল', en: 'Good morning', cat: 'সম্ভাষণ', gender: 'ক্লীব' },
+      { sa: 'शुभरात्रिः', bnPron: 'শুভরাত্রিঃ', iast: 'śubharātriḥ', bn: 'শুভ রাত্রি', en: 'Good night', cat: 'সম্ভাষণ', gender: 'স্ত্রী' },
+      { sa: 'धन्यवादः', bnPron: 'ধন্যবাদঃ', iast: 'dhanyavādaḥ', bn: 'ধন্যবাদ', en: 'Thank you', cat: 'সম্ভাষণ', gender: 'পুং' },
+      { sa: 'स्वागतम्', bnPron: 'স্বাগতম্', iast: 'svāgatam', bn: 'স্বাগতম', en: 'Welcome', cat: 'সম্ভাষণ', gender: 'ক্লীব' },
+      { sa: 'क्षम्यताम्', bnPron: 'ক্ষম্যতাম্', iast: 'kṣamyatām', bn: 'ক্ষমা করবেন', en: 'Excuse me / Sorry', cat: 'সম্ভাষণ', gender: 'ক্রিয়া' },
+      { sa: 'पुनर्मिलामः', bnPron: 'পুনর্মিলামঃ', iast: 'punarmilāmaḥ', bn: 'আবার দেখা হবে', en: 'See you again', cat: 'সম্ভাষণ', gender: 'বাক্য' },
+      { sa: 'कुशलम्', bnPron: 'কুশলম্', iast: 'kuśalam', bn: 'ভালো / মঙ্গল', en: 'Well / Fine', cat: 'সম্ভাষণ', gender: 'ক্লীব' },
+
+      // পরিবার ও ব্যক্তি (Family & People)
+      { sa: 'माता', bnPron: 'মাতা', iast: 'mātā', bn: 'মা', en: 'Mother', cat: 'পরিবার', gender: 'স্ত্রী' },
+      { sa: 'पिता', bnPron: 'পিতা', iast: 'pitā', bn: 'বাবা', en: 'Father', cat: 'পরিবার', gender: 'পুং' },
+      { sa: 'भ्राता', bnPron: 'ভ্রাতা', iast: 'bhrātā', bn: 'ভাই', en: 'Brother', cat: 'পরিবার', gender: 'পুং' },
+      { sa: 'भगिनी', bnPron: 'ভগিনী', iast: 'bhaginī', bn: 'বোন', en: 'Sister', cat: 'পরিবার', gender: 'স্ত্রী' },
+      { sa: 'बालकः', bnPron: 'বালকঃ', iast: 'bālakaḥ', bn: 'বালক', en: 'Boy', cat: 'পরিবার', gender: 'পুং' },
+      { sa: 'बालिका', bnPron: 'বালিকা', iast: 'bālikā', bn: 'বালিকা', en: 'Girl', cat: 'পরিবার', gender: 'স্ত্রী' },
+      { sa: 'गुरुः', bnPron: 'গুরুঃ', iast: 'guruḥ', bn: 'শিক্ষক / গুরু', en: 'Teacher', cat: 'পরিবার', gender: 'পুং' },
+      { sa: 'मित्रम्', bnPron: 'মিত্রম্', iast: 'mitram', bn: 'বন্ধু', en: 'Friend', cat: 'পরিবার', gender: 'ক্লীব' },
+      { sa: 'अतिथिः', bnPron: 'অতিথিঃ', iast: 'atithiḥ', bn: 'অতিথি', en: 'Guest', cat: 'পরিবার', gender: 'পুং' },
+
+      // খাদ্য ও পানীয় (Food & Drink)
+      { sa: 'जलम्', bnPron: 'জলম্', iast: 'jalam', bn: 'জল', en: 'Water', cat: 'খাদ্য', gender: 'ক্লীব' },
+      { sa: 'अन्नम्', bnPron: 'অন্নম্', iast: 'annam', bn: 'ভাত / অন্ন', en: 'Rice / Food', cat: 'খাদ্য', gender: 'ক্লীব' },
+      { sa: 'फलम्', bnPron: 'ফলম্', iast: 'phalam', bn: 'ফল', en: 'Fruit', cat: 'খাদ্য', gender: 'ক্লীব' },
+      { sa: 'दुग्धम्', bnPron: 'দুগ্ধম্', iast: 'dugdham', bn: 'দুধ', en: 'Milk', cat: 'খাদ্য', gender: 'ক্লীব' },
+      { sa: 'आम्रम्', bnPron: 'আম্রম্', iast: 'āmram', bn: 'আম', en: 'Mango', cat: 'খাদ্য', gender: 'ক্লীব' },
+      { sa: 'मोदकः', bnPron: 'মোদকঃ', iast: 'modakaḥ', bn: 'মিষ্টি / লাড্ডু', en: 'Sweet', cat: 'খাদ্য', gender: 'পুং' },
+      { sa: 'मधु', bnPron: 'মধু', iast: 'madhu', bn: 'মধু', en: 'Honey', cat: 'খাদ্য', gender: 'ক্লীব' },
+      { sa: 'रोटिका', bnPron: 'রোটিকা', iast: 'roṭikā', bn: 'রুটি', en: 'Flatbread', cat: 'খাদ্য', gender: 'স্ত্রী' },
+
+      // প্রকৃতি ও স্থান (Nature & Places)
+      { sa: 'सूर्यः', bnPron: 'সূর্যঃ', iast: 'sūryaḥ', bn: 'সূর্য', en: 'Sun', cat: 'প্রকৃতি', gender: 'পুং' },
+      { sa: 'चन्द्रः', bnPron: 'চন্দ্রঃ', iast: 'candraḥ', bn: 'চাঁদ', en: 'Moon', cat: 'প্রকৃতি', gender: 'পুং' },
+      { sa: 'वृक्षः', bnPron: 'বৃক্ষঃ', iast: 'vṛkṣaḥ', bn: 'গাছ', en: 'Tree', cat: 'প্রকৃতি', gender: 'পুং' },
+      { sa: 'पुष्पम्', bnPron: 'পুষ্পম্', iast: 'puṣpam', bn: 'ফুল', en: 'Flower', cat: 'প্রকৃতি', gender: 'ক্লীব' },
+      { sa: 'नदी', bnPron: 'নদী', iast: 'nadī', bn: 'নদী', en: 'River', cat: 'প্রকৃতি', gender: 'স্ত্রী' },
+      { sa: 'पर्वतः', bnPron: 'পর্বতঃ', iast: 'parvataḥ', bn: 'পর্বত', en: 'Mountain', cat: 'প্রকৃতি', gender: 'পুং' },
+      { sa: 'आकाशः', bnPron: 'আকাশঃ', iast: 'ākāśaḥ', bn: 'আকাশ', en: 'Sky', cat: 'প্রকৃতি', gender: 'পুং' },
+      { sa: 'गृहम्', bnPron: 'গৃহম্', iast: 'gṛham', bn: 'বাড়ি / ঘর', en: 'House', cat: 'প্রকৃতি', gender: 'ক্লীব' },
+      { sa: 'विद्यालयः', bnPron: 'বিদ্যালয়ঃ', iast: 'vidyālayaḥ', bn: 'বিদ্যালয়', en: 'School', cat: 'প্রকৃতি', gender: 'পুং' },
+      { sa: 'ग्रामः', bnPron: 'গ্রামঃ', iast: 'grāmaḥ', bn: 'গ্রাম', en: 'Village', cat: 'প্রকৃতি', gender: 'পুং' },
+      { sa: 'उद्यानम्', bnPron: 'উদ্যানম্', iast: 'udyānam', bn: 'বাগান', en: 'Garden', cat: 'প্রকৃতি', gender: 'ক্লীব' },
+
+      // বস্তু ও শিক্ষা (Objects & Study)
+      { sa: 'पुस्तकम्', bnPron: 'পুস্তকম্', iast: 'pustakam', bn: 'বই', en: 'Book', cat: 'শিক্ষা', gender: 'ক্লীব' },
+      { sa: 'लेखनी', bnPron: 'লেখনী', iast: 'lekhanī', bn: 'কলম', en: 'Pen', cat: 'শিক্ষা', gender: 'স্ত্রী' },
+      { sa: 'विद्या', bnPron: 'বিদ্যা', iast: 'vidyā', bn: 'বিদ্যা / জ্ঞান', en: 'Knowledge', cat: 'শিক্ষা', gender: 'স্ত্রী' },
+      { sa: 'भाषा', bnPron: 'ভাষা', iast: 'bhāṣā', bn: 'ভাষা', en: 'Language', cat: 'শিক্ষা', gender: 'স্ত্রী' },
+      { sa: 'श्लोकः', bnPron: 'শ্লোকঃ', iast: 'ślokaḥ', bn: 'শ্লোক / কবিতা', en: 'Verse', cat: 'শিক্ষা', gender: 'পুং' },
+      { sa: 'कथा', bnPron: 'কথা', iast: 'kathā', bn: 'গল্প', en: 'Story', cat: 'শিক্ষা', gender: 'স্ত্রী' },
+
+      // সময় ও অব্যয় (Time & Indeclinables)
+      { sa: 'अद्य', bnPron: 'অদ্য', iast: 'adya', bn: 'আজ', en: 'Today', cat: 'অব্যয়', gender: 'অব্যয়' },
+      { sa: 'श्वः', bnPron: 'শ্বঃ', iast: 'śvaḥ', bn: 'আগামীকাল', en: 'Tomorrow', cat: 'অব্যয়', gender: 'অব্যয়' },
+      { sa: 'ह्यः', bnPron: 'হ্যঃ', iast: 'hyaḥ', bn: 'গতকাল', en: 'Yesterday', cat: 'অব্যয়', gender: 'অব্যয়' },
+      { sa: 'अधुना', bnPron: 'অধুনা', iast: 'adhunā', bn: 'এখন', en: 'Now', cat: 'অব্যয়', gender: 'অব্যয়' },
+      { sa: 'सदा', bnPron: 'সদা', iast: 'sadā', bn: 'সর্বদা', en: 'Always', cat: 'অব্যয়', gender: 'অব্যয়' },
+      { sa: 'अत्र', bnPron: 'অত্র', iast: 'atra', bn: 'এখানে', en: 'Here', cat: 'অব্যয়', gender: 'অব্যয়' },
+      { sa: 'तत्र', bnPron: 'তত্র', iast: 'tatra', bn: 'সেখানে', en: 'There', cat: 'অব্যয়', gender: 'অব্যয়' },
+      { sa: 'कुत्र', bnPron: 'কুত্র', iast: 'kutra', bn: 'কোথায়', en: 'Where', cat: 'অব্যয়', gender: 'অব্যয়' },
+      { sa: 'कदा', bnPron: 'কদা', iast: 'kadā', bn: 'কখন', en: 'When', cat: 'অব্যয়', gender: 'অব্যয়' },
+      { sa: 'शीघ्रम्', bnPron: 'শীঘ্রম্', iast: 'śīghram', bn: 'তাড়াতাড়ি', en: 'Quickly', cat: 'অব্যয়', gender: 'অব্যয়' },
+      { sa: 'शनैः', bnPron: 'শনৈঃ', iast: 'śanaiḥ', bn: 'ধীরে ধীরে', en: 'Slowly', cat: 'অব্যয়', gender: 'অব্যয়' },
+
+      // বিশেষণ ও সংখ্যা (Adjectives & Numbers)
+      { sa: 'सुन्दरम्', bnPron: 'সুন্দরম্', iast: 'sundaram', bn: 'সুন্দর', en: 'Beautiful', cat: 'বিশেষণ', gender: 'বিশেষণ' },
+      { sa: 'मधुरम्', bnPron: 'মধুরম্', iast: 'madhuram', bn: 'মিষ্টি / মধুর', en: 'Sweet', cat: 'বিশেষণ', gender: 'বিশেষণ' },
+      { sa: 'नूतनम्', bnPron: 'নূতনম্', iast: 'nūtanam', bn: 'নতুন', en: 'New', cat: 'বিশেষণ', gender: 'বিশেষণ' },
+      { sa: 'शुद्धम्', bnPron: 'শুদ্ধম্', iast: 'śuddham', bn: 'শুদ্ধ / পবিত্র', en: 'Pure / Correct', cat: 'বিশেষণ', gender: 'বিশেষণ' },
+      { sa: 'सत्यम्', bnPron: 'সত্যম্', iast: 'satyam', bn: 'সত্য', en: 'Truth', cat: 'বিশেষণ', gender: 'ক্লীব' },
+      { sa: 'एकम्', bnPron: 'একম্', iast: 'ekam', bn: 'এক (১)', en: 'One', cat: 'সংখ্যা', gender: 'সংখ্যা' },
+      { sa: 'द्वे', bnPron: 'দ্বে', iast: 'dve', bn: 'দুই (২)', en: 'Two', cat: 'সংখ্যা', gender: 'সংখ্যা' },
+      { sa: 'त्रीणि', bnPron: 'ত্রীণি', iast: 'trīṇi', bn: 'তিন (৩)', en: 'Three', cat: 'সংখ্যা', gender: 'সংখ্যা' },
+      { sa: 'पञ्च', bnPron: 'পঞ্চ', iast: 'pañca', bn: 'পাঁচ (৫)', en: 'Five', cat: 'সংখ্যা', gender: 'সংখ্যা' },
+      { sa: 'दश', bnPron: 'দশ', iast: 'daśa', bn: 'দশ (১০)', en: 'Ten', cat: 'সংখ্যা', gender: 'সংখ্যা' },
+
+      // আরও সংখ্যা ও সময় (More Numbers & Time)
+      { sa: 'चत्वारि', bnPron: 'চত্বারি', iast: 'catvāri', bn: 'চার (৪)', en: 'Four', cat: 'সংখ্যা', gender: 'সংখ্যা' },
+      { sa: 'षट्', bnPron: 'ষট্', iast: 'ṣaṭ', bn: 'ছয় (৬)', en: 'Six', cat: 'সংখ্যা', gender: 'সংখ্যা' },
+      { sa: 'सप्त', bnPron: 'সপ্ত', iast: 'sapta', bn: 'সাত (৭)', en: 'Seven', cat: 'সংখ্যা', gender: 'সংখ্যা' },
+      { sa: 'अष्ट', bnPron: 'অষ্ট', iast: 'aṣṭa', bn: 'আট (৮)', en: 'Eight', cat: 'সংখ্যা', gender: 'সংখ্যা' },
+      { sa: 'नव', bnPron: 'নব', iast: 'nava', bn: 'নয় (৯)', en: 'Nine', cat: 'সংখ্যা', gender: 'সংখ্যা' },
+      { sa: 'विंशतिः', bnPron: 'বিংশতিঃ', iast: 'viṁśatiḥ', bn: 'কুড়ি (২০)', en: 'Twenty', cat: 'সংখ্যা', gender: 'স্ত্রী' },
+      { sa: 'शतम्', bnPron: 'শতম্', iast: 'śatam', bn: 'একশত (১০০)', en: 'Hundred', cat: 'সংখ্যা', gender: 'ক্লীব' },
+      { sa: 'सहस्रम्', bnPron: 'সহস্রম্', iast: 'sahasram', bn: 'এক হাজার (১০০০)', en: 'Thousand', cat: 'সংখ্যা', gender: 'ক্লীব' },
+      { sa: 'प्रातः', bnPron: 'প্রাতঃ', iast: 'prātaḥ', bn: 'সকালবেলা', en: 'Morning', cat: 'অব্যয়', gender: 'অব্যয়' },
+      { sa: 'सायम्', bnPron: 'সায়ম্', iast: 'sāyam', bn: 'সন্ধ্যাবেলা', en: 'Evening', cat: 'অব্যয়', gender: 'অব্যয়' },
+      { sa: 'मध्याह्नः', bnPron: 'মধ্যাহ্নঃ', iast: 'madhyāhnaḥ', bn: 'দুপুরবেলা', en: 'Noon', cat: 'অব্যয়', gender: 'পুং' },
+      { sa: 'रात्रिः', bnPron: 'রাত্রিঃ', iast: 'rātriḥ', bn: 'রাত', en: 'Night', cat: 'অব্যয়', gender: 'স্ত্রী' },
+
+      // দেহ ও অঙ্গপ্রত্যঙ্গ (Body Parts)
+      { sa: 'शिरः', bnPron: 'শিরঃ', iast: 'śiraḥ', bn: 'মাথা', en: 'Head', cat: 'দেহ', gender: 'ক্লীব' },
+      { sa: 'चक्षुः', bnPron: 'চক্ষুঃ', iast: 'cakṣuḥ', bn: 'চোখ', en: 'Eye', cat: 'দেহ', gender: 'ক্লীব' },
+      { sa: 'कर्णः', bnPron: 'কর্ণঃ', iast: 'karṇaḥ', bn: 'কান', en: 'Ear', cat: 'দেহ', gender: 'পুং' },
+      { sa: 'नासिका', bnPron: 'নাসিকা', iast: 'nāsikā', bn: 'নাক', en: 'Nose', cat: 'দেহ', gender: 'স্ত্রী' },
+      { sa: 'मुखम्', bnPron: 'মুখম্', iast: 'mukham', bn: 'মুখ', en: 'Face / Mouth', cat: 'দেহ', gender: 'ক্লীব' },
+      { sa: 'हस्तः', bnPron: 'হস্তঃ', iast: 'hastaḥ', bn: 'হাত', en: 'Hand', cat: 'দেহ', gender: 'পুং' },
+      { sa: 'पादः', bnPron: 'পাদঃ', iast: 'pādaḥ', bn: 'পা', en: 'Foot / Leg', cat: 'দেহ', gender: 'পুং' },
+      { sa: 'हृदयम्', bnPron: 'হৃদয়ম্', iast: 'hṛdayam', bn: 'হৃদয় / মন', en: 'Heart', cat: 'দেহ', gender: 'ক্লীব' },
+      { sa: 'जिह्वा', bnPron: 'জিহ্বা', iast: 'jihvā', bn: 'জিভ', en: 'Tongue', cat: 'দেহ', gender: 'স্ত্রী' },
+      { sa: 'दन्तः', bnPron: 'দন্তঃ', iast: 'dantaḥ', bn: 'দাঁত', en: 'Tooth', cat: 'দেহ', gender: 'পুং' },
+      { sa: 'केशः', bnPron: 'কেশঃ', iast: 'keśaḥ', bn: 'চুল', en: 'Hair', cat: 'দেহ', gender: 'পুং' },
+      { sa: 'अङ्गुलिः', bnPron: 'অঙ্গুলিঃ', iast: 'aṅguliḥ', bn: 'আঙুল', en: 'Finger', cat: 'দেহ', gender: 'স্ত্রী' },
+
+      // প্রাণী ও পাখি (Animals & Birds)
+      { sa: 'सिंहः', bnPron: 'সিংহঃ', iast: 'siṁhaḥ', bn: 'সিংহ', en: 'Lion', cat: 'প্রাণী', gender: 'পুং' },
+      { sa: 'गजः', bnPron: 'গজঃ', iast: 'gajaḥ', bn: 'হাতি', en: 'Elephant', cat: 'প্রাণী', gender: 'পুং' },
+      { sa: 'अश्वः', bnPron: 'অশ্বঃ', iast: 'aśvaḥ', bn: 'ঘোড়া', en: 'Horse', cat: 'প্রাণী', gender: 'পুং' },
+      { sa: 'धेनुः', bnPron: 'ধেনুঃ', iast: 'dhenuḥ', bn: 'গরু / গাভী', en: 'Cow', cat: 'প্রাণী', gender: 'স্ত্রী' },
+      { sa: 'कुकुरः', bnPron: 'কুকুরঃ', iast: 'kukuraḥ', bn: 'কুকুর', en: 'Dog', cat: 'প্রাণী', gender: 'পুং' },
+      { sa: 'बिडालः', bnPron: 'বিড়ালঃ', iast: 'biḍālaḥ', bn: 'বিড়াল', en: 'Cat', cat: 'প্রাণী', gender: 'পুং' },
+      { sa: 'मयूरः', bnPron: 'ময়ূরঃ', iast: 'mayūraḥ', bn: 'ময়ূর', en: 'Peacock', cat: 'প্রাণী', gender: 'পুং' },
+      { sa: 'शुकः', bnPron: 'শুকঃ', iast: 'śukaḥ', bn: 'টিয়া পাখি', en: 'Parrot', cat: 'প্রাণী', gender: 'পুং' },
+      { sa: 'काकः', bnPron: 'কাকঃ', iast: 'kākaḥ', bn: 'কাক', en: 'Crow', cat: 'প্রাণী', gender: 'পুং' },
+      { sa: 'हंसः', bnPron: 'হংসঃ', iast: 'haṁsaḥ', bn: 'হাঁস / রাজহংস', en: 'Swan', cat: 'প্রাণী', gender: 'পুং' },
+      { sa: 'मीनः', bnPron: 'মীনঃ', iast: 'mīnaḥ', bn: 'মাছ', en: 'Fish', cat: 'প্রাণী', gender: 'পুং' },
+      { sa: 'कच्छपः', bnPron: 'কচ্ছপঃ', iast: 'kacchapaḥ', bn: 'কচ্ছপ', en: 'Tortoise', cat: 'প্রাণী', gender: 'পুং' },
+      { sa: 'मृगः', bnPron: 'মৃগঃ', iast: 'mṛgaḥ', bn: 'হরিণ', en: 'Deer', cat: 'প্রাণী', gender: 'পুং' },
+      { sa: 'वानरः', bnPron: 'বানরঃ', iast: 'vānaraḥ', bn: 'বানর', en: 'Monkey', cat: 'প্রাণী', gender: 'পুং' },
+      { sa: 'भ्रमरः', bnPron: 'ভ্রমরঃ', iast: 'bhramaraḥ', bn: 'ভ্রমর / মৌমাছি', en: 'Bumblebee', cat: 'প্রাণী', gender: 'পুং' },
+
+      // রঙ (Colors)
+      { sa: 'श्वेतः', bnPron: 'শ্বেতঃ', iast: 'śvetaḥ', bn: 'সাদা', en: 'White', cat: 'রঙ', gender: 'বিশেষণ' },
+      { sa: 'कृष्णः', bnPron: 'কৃষ্ণঃ', iast: 'kṛṣṇaḥ', bn: 'কালো', en: 'Black', cat: 'রঙ', gender: 'বিশেষণ' },
+      { sa: 'रक्तः', bnPron: 'রক্তঃ', iast: 'raktaḥ', bn: 'লাল', en: 'Red', cat: 'রঙ', gender: 'বিশেষণ' },
+      { sa: 'नीलः', bnPron: 'নীলঃ', iast: 'nīlaḥ', bn: 'নীল', en: 'Blue', cat: 'রঙ', gender: 'বিশেষণ' },
+      { sa: 'पीतः', bnPron: 'পীতঃ', iast: 'pītaḥ', bn: 'হলুদ', en: 'Yellow', cat: 'রঙ', gender: 'বিশেষণ' },
+      { sa: 'हरितः', bnPron: 'হরিতঃ', iast: 'haritaḥ', bn: 'সবুজ', en: 'Green', cat: 'রঙ', gender: 'বিশেষণ' },
+      { sa: 'पाटलः', bnPron: 'পাটলঃ', iast: 'pāṭalaḥ', bn: 'গোলাপি', en: 'Pink', cat: 'রঙ', gender: 'বিশেষণ' },
+      { sa: 'धूसरः', bnPron: 'ধূসরঃ', iast: 'dhūsaraḥ', bn: 'ধূসর', en: 'Grey', cat: 'রঙ', gender: 'বিশেষণ' },
+
+      // সপ্তাহ ও ঋতু (Weekdays & Seasons)
+      { sa: 'रविवासरः', bnPron: 'রবিবাসরঃ', iast: 'ravivāsaraḥ', bn: 'রবিবার', en: 'Sunday', cat: 'সপ্তাহ ও ঋতু', gender: 'পুং' },
+      { sa: 'सोमवासरः', bnPron: 'সোমবাসরঃ', iast: 'somavāsaraḥ', bn: 'সোমবার', en: 'Monday', cat: 'সপ্তাহ ও ঋতু', gender: 'পুং' },
+      { sa: 'मङ्गलवासरः', bnPron: 'মঙ্গলবাসরঃ', iast: 'maṅgalavāsaraḥ', bn: 'মঙ্গলবার', en: 'Tuesday', cat: 'সপ্তাহ ও ঋতু', gender: 'পুং' },
+      { sa: 'बुधवासरः', bnPron: 'বুধবাসরঃ', iast: 'budhavāsaraḥ', bn: 'বুধবার', en: 'Wednesday', cat: 'সপ্তাহ ও ঋতু', gender: 'পুং' },
+      { sa: 'गुरुवासरः', bnPron: 'গুরুবাসরঃ', iast: 'guruvāsaraḥ', bn: 'বৃহস্পতিবার', en: 'Thursday', cat: 'সপ্তাহ ও ঋতু', gender: 'পুং' },
+      { sa: 'शुक्रवासरः', bnPron: 'শুক্রবাসরঃ', iast: 'śukravāsaraḥ', bn: 'শুক্রবার', en: 'Friday', cat: 'সপ্তাহ ও ঋতু', gender: 'পুং' },
+      { sa: 'शनिवासरः', bnPron: 'শনিবাসরঃ', iast: 'śanivāsaraḥ', bn: 'শনিবার', en: 'Saturday', cat: 'সপ্তাহ ও ঋতু', gender: 'পুং' },
+      { sa: 'वसन्तः', bnPron: 'বসন্তঃ', iast: 'vasantaḥ', bn: 'বসন্ত ঋতু', en: 'Spring', cat: 'সপ্তাহ ও ঋতু', gender: 'পুং' },
+      { sa: 'ग्रीष्मः', bnPron: 'গ্রীষ্মঃ', iast: 'grīṣmaḥ', bn: 'গ্রীষ্মকাল', en: 'Summer', cat: 'সপ্তাহ ও ঋতু', gender: 'পুং' },
+      { sa: 'वर्षा', bnPron: 'বর্ষা', iast: 'varṣā', bn: 'বর্ষাকাল', en: 'Monsoon', cat: 'সপ্তাহ ও ঋতু', gender: 'স্ত্রী' },
+      { sa: 'शरत्', bnPron: 'শরৎ', iast: 'śarat', bn: 'শরৎকাল', en: 'Autumn', cat: 'সপ্তাহ ও ঋতু', gender: 'স্ত্রী' },
+      { sa: 'हेमन्तः', bnPron: 'হেমন্তঃ', iast: 'hemantaḥ', bn: 'হেমন্তকাল', en: 'Pre-winter', cat: 'সপ্তাহ ও ঋতু', gender: 'পুং' },
+      { sa: 'शिशिरः', bnPron: 'শিশিরঃ', iast: 'śiśiraḥ', bn: 'শীতকাল', en: 'Winter', cat: 'সপ্তাহ ও ঋতু', gender: 'পুং' },
+
+      // গৃহ ও দৈনন্দিন বস্তু (Home & Daily Objects)
+      { sa: 'द्वारम्', bnPron: 'দ্বারম্', iast: 'dvāram', bn: 'দরজা', en: 'Door', cat: 'গৃহসামগ্রী', gender: 'ক্লীব' },
+      { sa: 'वातायनम्', bnPron: 'বাতায়নম্', iast: 'vātāyanam', bn: 'জানালা', en: 'Window', cat: 'গৃহসামগ্রী', gender: 'ক্লীব' },
+      { sa: 'आसन्दः', bnPron: 'আসন্দঃ', iast: 'āsandaḥ', bn: 'চেয়ার', en: 'Chair', cat: 'গৃহসামগ্রী', gender: 'পুং' },
+      { sa: 'उत्पीठिका', bnPron: 'উৎপীঠিকা', iast: 'utpīṭhikā', bn: 'টেবিল', en: 'Table', cat: 'গৃহসামগ্রী', gender: 'স্ত্রী' },
+      { sa: 'दीपः', bnPron: 'দীপঃ', iast: 'dīpaḥ', bn: 'প্রদীপ / বাতি', en: 'Lamp', cat: 'গৃহসামগ্রী', gender: 'পুং' },
+      { sa: 'दर्पणः', bnPron: 'দর্পণঃ', iast: 'darpaṇaḥ', bn: 'আয়না', en: 'Mirror', cat: 'গৃহসামগ্রী', gender: 'পুং' },
+      { sa: 'शय्या', bnPron: 'শয্যা', iast: 'śayyā', bn: 'বিছানা', en: 'Bed', cat: 'গৃহসামগ্রী', gender: 'স্ত্রী' },
+      { sa: 'वस्त्रम्', bnPron: 'বস্ত্রম্', iast: 'vastram', bn: 'পোশাক / কাপড়', en: 'Cloth', cat: 'গৃহসামগ্রী', gender: 'ক্লীব' },
+      { sa: 'पात्रम्', bnPron: 'পাত্রম্', iast: 'pātram', bn: 'বাসন / পাত্র', en: 'Vessel', cat: 'গৃহসামগ্রী', gender: 'ক্লীব' },
+      { sa: 'चमसः', bnPron: 'চমসঃ', iast: 'camasaḥ', bn: 'চামচ', en: 'Spoon', cat: 'গৃহসামগ্রী', gender: 'পুং' },
+      { sa: 'छत्रम्', bnPron: 'ছত্রম্', iast: 'chatram', bn: 'ছাতা', en: 'Umbrella', cat: 'গৃহসামগ্রী', gender: 'ক্লীব' },
+      { sa: 'घटी', bnPron: 'ঘটী', iast: 'ghaṭī', bn: 'ঘড়ি', en: 'Clock / Watch', cat: 'গৃহসামগ্রী', gender: 'স্ত্রী' },
+
+      // পেশা ও সমাজ (Professions & Society)
+      { sa: 'वैद्यः', bnPron: 'বৈদ্যঃ', iast: 'vaidyaḥ', bn: 'চিকিৎসক / ডাক্তার', en: 'Doctor', cat: 'পেশা', gender: 'পুং' },
+      { sa: 'कृषकः', bnPron: 'কৃষকঃ', iast: 'kṛṣakaḥ', bn: 'কৃষক', en: 'Farmer', cat: 'পেশা', gender: 'পুং' },
+      { sa: 'सैनिकः', bnPron: 'সৈনিকঃ', iast: 'sainikaḥ', bn: 'সৈনিক', en: 'Soldier', cat: 'পেশা', gender: 'পুং' },
+      { sa: 'कविः', bnPron: 'কবিঃ', iast: 'kaviḥ', bn: 'কবি', en: 'Poet', cat: 'পেশা', gender: 'পুং' },
+      { sa: 'गायकः', bnPron: 'গায়কঃ', iast: 'gāyakaḥ', bn: 'গায়ক', en: 'Singer', cat: 'পেশা', gender: 'পুং' },
+      { sa: 'शिल्पी', bnPron: 'শিল্পী', iast: 'śilpī', bn: 'শিল্পী', en: 'Artist', cat: 'পেশা', gender: 'পুং' },
+      { sa: 'नृपः', bnPron: 'নৃপঃ', iast: 'nṛpaḥ', bn: 'রাজা', en: 'King', cat: 'পেশা', gender: 'পুং' },
+      { sa: 'मन्त्री', bnPron: 'মন্ত্রী', iast: 'mantrī', bn: 'মন্ত্রী', en: 'Minister', cat: 'পেশা', gender: 'পুং' },
+      { sa: 'चालकः', bnPron: 'চালকঃ', iast: 'cālakaḥ', bn: 'গাড়িচালক', en: 'Driver', cat: 'পেশা', gender: 'পুং' },
+      { sa: 'पाचकः', bnPron: 'পাচকঃ', iast: 'pācakaḥ', bn: 'রাঁধুনি', en: 'Cook / Chef', cat: 'পেশা', gender: 'পুং' },
+
+      // ভাব ও গুণ (Emotions & Virtues)
+      { sa: 'आनन्दः', bnPron: 'আনন্দঃ', iast: 'ānandaḥ', bn: 'আনন্দ', en: 'Joy / Bliss', cat: 'ভাব ও গুণ', gender: 'পুং' },
+      { sa: 'शान्तिः', bnPron: 'শান্তিঃ', iast: 'śāntiḥ', bn: 'শান্তি', en: 'Peace', cat: 'ভাব ও গুণ', gender: 'স্ত্রী' },
+      { sa: 'प्रेम', bnPron: 'প্রেম', iast: 'prema', bn: 'ভালোবাসা', en: 'Love', cat: 'ভাব ও গুণ', gender: 'ক্লীব' },
+      { sa: 'क्रोधः', bnPron: 'ক্রোধঃ', iast: 'krodhaḥ', bn: 'রাগ / ক্রোধ', en: 'Anger', cat: 'ভাব ও গুণ', gender: 'পুং' },
+      { sa: 'भयम्', bnPron: 'ভয়ম্', iast: 'bhayam', bn: 'ভয়', en: 'Fear', cat: 'ভাব ও গুণ', gender: 'ক্লীব' },
+      { sa: 'साहसः', bnPron: 'সাহসঃ', iast: 'sāhasaḥ', bn: 'সাহস', en: 'Courage', cat: 'ভাব ও গুণ', gender: 'পুং' },
+      { sa: 'धैर्यम्', bnPron: 'ধৈর্যম্', iast: 'dhairyam', bn: 'ধৈর্য', en: 'Patience', cat: 'ভাব ও গুণ', gender: 'ক্লীব' },
+      { sa: 'दया', bnPron: 'দয়া', iast: 'dayā', bn: 'দয়া / করুণা', en: 'Compassion', cat: 'ভাব ও গুণ', gender: 'স্ত্রী' },
+      { sa: 'उत्साहः', bnPron: 'উৎসাহঃ', iast: 'utsāhaḥ', bn: 'উৎসাহ', en: 'Enthusiasm', cat: 'ভাব ও গুণ', gender: 'পুং' },
+      { sa: 'श्रद्धा', bnPron: 'শ্রদ্ধা', iast: 'śraddhā', bn: 'শ্রদ্ধা / বিশ্বাস', en: 'Respect / Faith', cat: 'ভাব ও গুণ', gender: 'স্ত্রী' },
+      { sa: 'विनयः', bnPron: 'বিনয়ঃ', iast: 'vinayaḥ', bn: 'বিনয় / নম্রতা', en: 'Humility', cat: 'ভাব ও গুণ', gender: 'পুং' },
+      { sa: 'क्षमा', bnPron: 'ক্ষমা', iast: 'kṣamā', bn: 'ক্ষমা', en: 'Forgiveness', cat: 'ভাব ও গুণ', gender: 'স্ত্রী' },
+
+      // আরও প্রকৃতি ও খাদ্য (More Nature & Food)
+      { sa: 'सागरः', bnPron: 'সাগরঃ', iast: 'sāgaraḥ', bn: 'সমুদ্র', en: 'Ocean', cat: 'প্রকৃতি', gender: 'পুং' },
+      { sa: 'मेघः', bnPron: 'মেঘঃ', iast: 'meghaḥ', bn: 'মেঘ', en: 'Cloud', cat: 'প্রকৃতি', gender: 'পুং' },
+      { sa: 'वायुः', bnPron: 'বায়ুঃ', iast: 'vāyuḥ', bn: 'বাতাস', en: 'Wind', cat: 'প্রকৃতি', gender: 'পুং' },
+      { sa: 'अग्निः', bnPron: 'অগ্নিঃ', iast: 'agniḥ', bn: 'আগুন', en: 'Fire', cat: 'প্রকৃতি', gender: 'পুং' },
+      { sa: 'पृथिवी', bnPron: 'পৃথিবী', iast: 'pṛthivī', bn: 'পৃথিবী', en: 'Earth', cat: 'প্রকৃতি', gender: 'স্ত্রী' },
+      { sa: 'वनम्', bnPron: 'বনম্', iast: 'vanam', bn: 'বন / জঙ্গল', en: 'Forest', cat: 'প্রকৃতি', gender: 'ক্লীব' },
+      { sa: 'लता', bnPron: 'লতা', iast: 'latā', bn: 'লতা', en: 'Creeper / Vine', cat: 'প্রকৃতি', gender: 'স্ত্রী' },
+      { sa: 'पत्रम्', bnPron: 'পত্রম্', iast: 'patram', bn: 'পাতা / চিঠি', en: 'Leaf / Letter', cat: 'প্রকৃতি', gender: 'ক্লীব' },
+      { sa: 'नक्षत्रम्', bnPron: 'নক্ষত্রম্', iast: 'nakṣatram', bn: 'তারা / নক্ষত্র', en: 'Star', cat: 'প্রকৃতি', gender: 'ক্লীব' },
+      { sa: 'शाकम्', bnPron: 'শাকম্', iast: 'śākam', bn: 'সবজি / শাক', en: 'Vegetable', cat: 'খাদ্য', gender: 'ক্লীব' },
+      { sa: 'लवणम्', bnPron: 'লবণম্', iast: 'lavaṇam', bn: 'নুন / লবণ', en: 'Salt', cat: 'খাদ্য', gender: 'ক্লীব' },
+      { sa: 'शर्करा', bnPron: 'শর্করা', iast: 'śarkarā', bn: 'চিনি', en: 'Sugar', cat: 'খাদ্য', gender: 'স্ত্রী' },
+      { sa: 'घृतम्', bnPron: 'ঘৃতম্', iast: 'ghṛtam', bn: 'ঘি', en: 'Ghee', cat: 'খাদ্য', gender: 'ক্লীব' },
+      { sa: 'दधि', bnPron: 'দধি', iast: 'dadhi', bn: 'দই', en: 'Curd / Yogurt', cat: 'খাদ্য', gender: 'ক্লীব' },
+      { sa: 'कदलीफलम्', bnPron: 'কদলীফলম্', iast: 'kadalīphalam', bn: 'কলা', en: 'Banana', cat: 'খাদ্য', gender: 'ক্লীব' },
+      { sa: 'द्राक्षाफलम्', bnPron: 'দ্রাক্ষাফলম্', iast: 'drākṣāphalam', bn: 'আঙুর', en: 'Grapes', cat: 'খাদ্য', gender: 'ক্লীব' },
+      { sa: 'नारिकेलम्', bnPron: 'নারিকেলম্', iast: 'nārikelam', bn: 'নারকেল', en: 'Coconut', cat: 'খাদ্য', gender: 'ক্লীব' }
+    ];
+
+    /**
+     * KRIYAKOSHA / DHATUPATHA ENGINE
+     * 24 Essential Sanskrit Dhatus with complete 3x3 conjugations across 4 Lakaras
+     */
+    const DHATU_BANK = [
+      {
+        root: 'पठ्', bnRoot: 'পঠ্', meaning: 'পড়া (To read/study)',
+        example: { sa: 'अहं संस्कृतं पठामि।', bn: 'আমি সংস্কৃত পড়ি।' },
+        forms: {
+          lat:  [['पठति','पठतः','पठन्ति'], ['पठसि','पठथः','पठथ'], ['पठामि','पठावः','पठामः']],
+          lang: [['अपठत्','अपठताम्','अपठन्'], ['अपठः','अपठतम्','अपठत'], ['अपठम्','अपठाव','अपठाम']],
+          lrit: [['पठिष्यति','पठिष्यतः','पठिष्यन्ति'], ['पठिष्यसि','पठिष्यथः','पठिष्यथ'], ['पठिष्यामि','पठिष्यावः','पठिष्यामः']],
+          lot:  [['पठतु','पठताम्','पठन्तु'], ['पठ','पठतम्','पठत'], ['पठानि','पठाव','पठाम']]
+        }
+      },
+      {
+        root: 'गम् (गच्छ्)', bnRoot: 'গম্', meaning: 'যাওয়া (To go)',
+        example: { sa: 'सः विद्यालयं गच्छति।', bn: 'সে বিদ্যালয়ে যায়।' },
+        forms: {
+          lat:  [['गच्छति','गच्छतः','गच्छन्ति'], ['गच्छसि','गच्छथः','गच्छथ'], ['गच्छामि','गच्छावः','गच्छामः']],
+          lang: [['अगच्छत्','अगच्छताम्','अगच्छन्'], ['अगच्छः','अगच्छतम्','अगच्छत'], ['अगच्छम्','अगच्छाव','अगच्छाम']],
+          lrit: [['गमिष्यति','गमिष्यतः','गमिष्यन्ति'], ['गमिष्यसि','गमिष्यथः','गमिष्यथ'], ['गमिष्यामि','गमिष्यावः','गमिष्यामः']],
+          lot:  [['गच्छतु','गच्छताम्','गच्छन्तु'], ['गच्छ','गच्छतम्','गच्छत'], ['गच्छानि','गच्छाव','गच्छाम']]
+        }
+      },
+      {
+        root: 'खाद्', bnRoot: 'খাদ্', meaning: 'খাওয়া (To eat)',
+        example: { sa: 'वयं फलं खादामः।', bn: 'আমরা ফল খাই।' },
+        forms: {
+          lat:  [['खादति','खादतः','खादन्ति'], ['खादसि','खादथः','खादथ'], ['खादामि','खादावः','खादामः']],
+          lang: [['अखादत्','अखादताम्','अखादन्'], ['अखादः','अखादतम्','अखादत'], ['अखादम्','अखादाव','अखादाम']],
+          lrit: [['खादिष्यति','खादिष्यतः','खादिष्यन्ति'], ['खादिष्यसि','खादिष्यथः','खादिष्यथ'], ['खादिष्यामि','खादिष्यावः','खादिष्यामः']],
+          lot:  [['खादतु','खादताम्','खादन्तु'], ['खाद','खादतम्','खादत'], ['खादानि','खादाव','खादाम']]
+        }
+      },
+      {
+        root: 'पा (पिब्)', bnRoot: 'পা (পিব্)', meaning: 'পান করা (To drink)',
+        example: { sa: 'सा जलं पिबति।', bn: 'সে (স্ত্রী) জল পান করে।' },
+        forms: {
+          lat:  [['पिबति','पिबतः','पिबन्ति'], ['पिबसि','पिबथः','पिबथ'], ['पिबामि','पिबावः','पिबामः']],
+          lang: [['अपिबत्','अपिबताम्','अपिबन्'], ['अपिबः','अपिबतम्','अपिबत'], ['अपिबम्','अपिबाव','अपिबाम']],
+          lrit: [['पास्यति','पास्यतः','पास्यन्ति'], ['पास्यसि','पास्यथः','पास्यथ'], ['पास्यामि','पास्यावः','पास्यामः']],
+          lot:  [['पिबतु','पिबताम्','पिबन्तु'], ['पिब','पिबतम्','पिबत'], ['पिबानि','पिबाव','पिबाम']]
+        }
+      },
+      {
+        root: 'वद्', bnRoot: 'বদ্', meaning: 'বলা (To speak)',
+        example: { sa: 'सदा सत्यं वद।', bn: 'সর্বদা সত্য বলো।' },
+        forms: {
+          lat:  [['वदति','वदतः','वदन्ति'], ['वदसि','वदथः','वदथ'], ['वदामि','वदावः','वदामः']],
+          lang: [['अवदत्','अवदताम्','अवदन्'], ['अवदः','अवदतम्','अवदत'], ['अवदम्','अवदाव','अवदाम']],
+          lrit: [['वदिष्यति','वदिष्यतः','वदिष्यन्ति'], ['वदिष्यसि','वदिष्यथः','वदिष्यथ'], ['वदिष्यामि','वदिष्यावः','वदिष्यामः']],
+          lot:  [['वदतु','वदताम्','वदन्तु'], ['वद','वदतम्','वदत'], ['वदानि','वदाव','वदाम']]
+        }
+      },
+      {
+        root: 'लिख्', bnRoot: 'লিখ্', meaning: 'লেখা (To write)',
+        example: { sa: 'बालिका कथां लिखति।', bn: 'বালিকাটি গল্প লিখছে।' },
+        forms: {
+          lat:  [['लिखति','लिखतः','लिखन्ति'], ['लिखसि','लिखथः','लिखथ'], ['लिखामि','लिखावः','लिखामः']],
+          lang: [['अलिखत्','अलिखताम्','अलिखन्'], ['अलिखः','अलिखतम्','अलिखत'], ['अलिखम्','अलिखाव','अलिखाम']],
+          lrit: [['लेखिष्यति','लेखिष्यतः','लेखिष्यन्ति'], ['लेखिष्यसि','लेखिष्यथः','लेखिष्यथ'], ['लेखिष्यामि','लेखिष्यावः','लेखिष्यामः']],
+          lot:  [['लिखतु','लिखताम्','लिखन्तु'], ['लिख','लिखतम्','लिखत'], ['लिखानि','लिखाव','लिखाम']]
+        }
+      },
+      {
+        root: 'दृश् (पश्य्)', bnRoot: 'দৃশ্ (পশ্য্)', meaning: 'দেখা (To see)',
+        example: { sa: 'अहं चन्द्रं पश्यामि।', bn: 'আমি চাঁদ দেখছি।' },
+        forms: {
+          lat:  [['पश्यति','पश्यतः','पश्यन्ति'], ['पश्यसि','पश्यथः','पश्यथ'], ['पश्यामि','पश्यावः','पश्यामः']],
+          lang: [['अपश्यत्','अपश्यताम्','अपश्यन्'], ['अपश्यः','अपश्यतम्','अपश्यत'], ['अपश्यम्','अपश्याव','अपश्याम']],
+          lrit: [['द्रक्ष्यति','द्रक्ष्यतः','द्रक्ष्यन्ति'], ['द्रक्ष्यसि','द्रक्ष्यथः','द्रक्ष्यथ'], ['द्रक्ष्यामि','द्रक्ष्यावः','द्रक्ष्यामः']],
+          lot:  [['पश्यतु','पश्यताम्','पश्यन्तु'], ['पश्य','पश्यतम्','पश्यत'], ['पश्यानि','पश्याव','पश्याम']]
+        }
+      },
+      {
+        root: 'कृ', bnRoot: 'কৃ', meaning: 'করা (To do)',
+        example: { sa: 'त्वं किं करोषि?', bn: 'তুমি কী করছ?' },
+        forms: {
+          lat:  [['करोति','कुरुतः','कुर्वन्ति'], ['करोषि','कुरुथः','कुरुथ'], ['करोमि','कुर्वः','कुर्मः']],
+          lang: [['अकरोत्','अकुरुताम्','अकुर्वन्'], ['अकरोः','अकुरुतम्','अकुरुत'], ['अकरवम्','अकुर्व','अकुर्म']],
+          lrit: [['करिष्यति','करिष्यतः','करिष्यन्ति'], ['करिष्यसि','करिष्यथः','करिष्यथ'], ['करिष्यामि','करिष्यावः','करिष्यामः']],
+          lot:  [['करोतु','कुरुताम्','कुर्वन्तु'], ['कुरु','कुरुतम्','कुरुत'], ['करवाणि','करवाव','करवाम']]
+        }
+      },
+      {
+        root: 'अस्', bnRoot: 'অস্', meaning: 'হওয়া / থাকা (To be)',
+        example: { sa: 'मम नाम रामः अस्ति।', bn: 'আমার নাম রাম।' },
+        forms: {
+          lat:  [['अस्ति','स्तः','सन्ति'], ['असि','स्थः','स्थ'], ['अस्मि','स्वः','स्मः']],
+          lang: [['आसीत्','आस्ताम्','आसन्'], ['आसीः','आस्तम्','आस्त'], ['आसम्','आस्व','आस्म']],
+          lrit: [['भविष्यति','भविष्यतः','भविष्यन्ति'], ['भविष्यसि','भविष्यथः','भविष्यथ'], ['भविष्यामि','भविष्यावः','भविष्यामः']],
+          lot:  [['अस्तु','स्ताम्','सन्तु'], ['एधि','स्तम्','स्त'], ['असानि','असाव','असाम']]
+        }
+      },
+      {
+        root: 'श्रु', bnRoot: 'শ্রু', meaning: 'শোনা (To hear)',
+        example: { sa: 'शिष्यः गुरुं शृणोति।', bn: 'শিষ্য গুরুর কথা শোনে।' },
+        forms: {
+          lat:  [['शृणोति','शृणुतः','शृण्वन्ति'], ['शृणोषि','शृणुथः','शृणुथ'], ['शृणोमि','शृणुवः','शृणुमः']],
+          lang: [['अशृणोत्','अशृणुताम्','अशृण्वन्'], ['अशृणोः','अशृणुतम्','अशृणुत'], ['अशृणवम्','अशृणुव','अशृणुम']],
+          lrit: [['श्रोष्यति','श्रोष्यतः','श्रोष्यन्ति'], ['श्रोष्यसि','श्रोष्यथः','श्रोष्यथ'], ['श्रोष्यामि','श्रोष्यावः','श्रोष्यामः']],
+          lot:  [['शृणोतु','शृणुताम्','शृण्वन्तु'], ['शृणु','शृणुतम्','शृणुत'], ['शृणवानि','शृणवाव','शृणवाम']]
+        }
+      },
+      {
+        root: 'नम्', bnRoot: 'নম্', meaning: 'প্রণাম করা (To bow)',
+        example: { sa: 'अहं गुरुं नमामि।', bn: 'আমি গুরুকে প্রণাম করি।' },
+        forms: {
+          lat:  [['नमति','नमतः','नमन्ति'], ['नमसि','नमथः','नमथ'], ['नमामि','नमावः','नमामः']],
+          lang: [['अनमत्','अनमताम्','अनमन्'], ['अनमः','अनमतम्','अनमत'], ['अनमम्','अनमाव','अनमम']],
+          lrit: [['नंस्यति','नंस्यतः','नंस्यन्ति'], ['नंस्यसि','नंस्यथः','नंस्यथ'], ['नंस्यामि','नंस्यावः','नंस्यामः']],
+          lot:  [['नमतु','नमताम्','नमन्तु'], ['नम','नमतम्','नमत'], ['नमानि','नमाव','नमाम']]
+        }
+      },
+      {
+        root: 'क्रीड्', bnRoot: 'ক্রীড়্', meaning: 'খেলা করা (To play)',
+        example: { sa: 'बालकाः उद्याने क्रीडन्ति।', bn: 'বালকেরা বাগানে খেলা করে।' },
+        forms: {
+          lat:  [['क्रीडति','क्रीडतः','क्रीडन्ति'], ['क्रीडसि','क्रीडथः','क्रीडथ'], ['क्रीडामि','क्रीडावः','क्रीडामः']],
+          lang: [['अक्रीडत्','अक्रीडताम्','अक्रीडन्'], ['अक्रीडः','अक्रीडतम्','अक्रीडत'], ['अक्रीडम्','अक्रीडाव','अक्रीडाम']],
+          lrit: [['क्रीडिष्यति','क्रीडिष्यतः','क्रीडिष्यन्ति'], ['क्रीडिष्यसि','क्रीडिष्यथः','क्रीडिष्यथ'], ['क्रीडिष्यामि','क्रीडिष्यावः','क्रीडिष्यामः']],
+          lot:  [['क्रीडतु','क्रीडताम्','क्रीडन्तु'], ['क्रीड','क्रीडतम्','क्रीडत'], ['क्रीडानि','क्रीडाव','क्रीडाम']]
+        }
+      },
+      {
+        root: 'दा (यच्छ्)', bnRoot: 'দা (যচ্ছ্)', meaning: 'দেওয়া (To give)',
+        example: { sa: 'माता बालकाय मोदकं यच्छति।', bn: 'মা বালকটিকে মিষ্টি দিচ্ছেন।' },
+        forms: {
+          lat:  [['यच्छति','यच्छतः','यच्छन्ति'], ['यच्छसि','यच्छथः','यच्छथ'], ['यच्छामि','यच्छावः','यच्छामः']],
+          lang: [['अयच्छत्','अयच्छताम्','अयच्छन्'], ['अयच्छः','अयच्छतम्','अयच्छत'], ['अयच्छम्','अयच्छाव','अयच्छाम']],
+          lrit: [['दास्यति','दास्यतः','दास्यन्ति'], ['दास्यसि','दास्यथः','दास्यथ'], ['दास्यामि','दास्यावः','दास्यामः']],
+          lot:  [['यच्छतु','यच्छताम्','यच्छन्तु'], ['यच्छ','यच्छतम्','यच्छत'], ['यच्छानि','यच्छाव','यच्छाम']]
+        }
+      },
+      {
+        root: 'स्था (तिष्ठ्)', bnRoot: 'স্থা (তিষ্ঠ্)', meaning: 'দাঁড়ানো / থাকা (To stand/stay)',
+        example: { sa: 'सः अत्र तिष्ठति।', bn: 'সে এখানে দাঁড়িয়ে আছে।' },
+        forms: {
+          lat:  [['तिष्ठति','तिष्ठतः','तिष्ठन्ति'], ['तिष्ठसि','तिष्ठथः','तिष्ठथ'], ['तिष्ठामि','तिष्ठावः','तिष्ठामः']],
+          lang: [['अतिष्ठत्','अतिष्ठताम्','अतिष्ठन्'], ['अतिष्ठः','अतिष्ठतम्','अतिष्ठत'], ['अतिष्ठम्','अतिष्ठाव','अतिष्ठाम']],
+          lrit: [['स्थास्यति','स्थास्यतः','स्थास्यन्ति'], ['स्थास्यसि','स्थास्यथः','स्थास्यथ'], ['स्थास्यामि','स्थास्यावः','स्थास्यामः']],
+          lot:  [['तिष्ठतु','तिष्ठताम्','तिष्ठन्तु'], ['तिष्ठ','तिष्ठतम्','तिष्ठत'], ['तिष्ठानि','तिष्ठाव','तिष्ठाम']]
+        }
+      },
+      {
+        root: 'नी (नय्)', bnRoot: 'নী (নয়্)', meaning: 'নিয়ে যাওয়া (To lead/take)',
+        example: { sa: 'अहं पुस्तकं गृहं नयामि।', bn: 'আমি বইটি বাড়িতে নিয়ে যাচ্ছি।' },
+        forms: {
+          lat:  [['नयति','नयतः','नयन्ति'], ['नयसि','नयथः','नयथ'], ['नयामि','नयावः','नयामः']],
+          lang: [['अनयत्','अनयताम्','अनयन्'], ['अनयः','अनयतम्','अनयत'], ['अनयम्','अनयाव','अनयाम']],
+          lrit: [['नेष्यति','नेष्यतः','नेष्यन्ति'], ['नेष्यसि','नेष्यथः','नेष्यथ'], ['नेष्यामि','नेष्यावः','नेष्यामः']],
+          lot:  [['नयतु','नयताम्','नयन्तु'], ['नय','नयतम्','नयत'], ['नयानि','नयाव','नयाम']]
+        }
+      },
+      {
+        root: 'भू (भव्)', bnRoot: 'ভূ (ভব্)', meaning: 'হওয়া (To become)',
+        example: { sa: 'सूर्योदये प्रकाशः भवति।', bn: 'সূর্যোদয়ে আলো হয়।' },
+        forms: {
+          lat:  [['भवति','भवतः','भवन्ति'], ['भवसि','भवथः','भवथ'], ['भवामि','भवावः','भवामः']],
+          lang: [['अभवत्','अभवताम्','अभवन्'], ['अभवः','अभवतम्','अभवत'], ['अभवम्','अभवाव','अभवाम']],
+          lrit: [['भविष्यति','भविष्यतः','भविष्यन्ति'], ['भविष्यसि','भविष्यथः','भविष्यथ'], ['भविष्यामि','भविष्यावः','भविष्यामः']],
+          lot:  [['भवतु','भवताम्','भवन्तु'], ['भव','भवतम्','भवत'], ['भवानि','भवाव','भवाम']]
+        }
+      },
+      {
+        root: 'हस्', bnRoot: 'হস্', meaning: 'হাসা (To laugh)',
+        example: { sa: 'शिशुः मधुरं हसति।', bn: 'শিশুটি মিষ্টি হাসছে।' },
+        forms: {
+          lat:  [['हसति','हसतः','हसन्ति'], ['हससि','हसथः','हसथ'], ['हसामि','हसावः','हसामः']],
+          lang: [['अहसत्','अहसताम्','अहसन्'], ['अहसः','अहसतम्','अहसत'], ['अहसम्','अहसाव','अहसाम']],
+          lrit: [['हसिष्यति','हसिष्यतः','हसिष्यन्ति'], ['हसिष्यसि','हसिष्यथः','हसिष्यथ'], ['हसिष्यामि','हसिष्यावः','हसिष्यामः']],
+          lot:  [['हसतु','हसताम्','हसन्तु'], ['हस','हसतम्','हसत'], ['हसानि','हसाव','हसाम']]
+        }
+      },
+      {
+        root: 'धाव्', bnRoot: 'ধাব্', meaning: 'দৌড়ানো (To run)',
+        example: { sa: 'अश्वः शीघ्रं धावति।', bn: 'ঘোড়াটি দ্রুত দৌড়াচ্ছে।' },
+        forms: {
+          lat:  [['धावति','धावतः','धावन्ति'], ['धावसि','धावथः','धावथ'], ['धावामि','धावावः','धावामः']],
+          lang: [['अधावत्','अधावताम्','अधावन्'], ['अधावः','अधावतम्','अधावत'], ['अधावम्','अधावाव','अधावाम']],
+          lrit: [['धाविष्यति','धाविष्यतः','धाविष्यन्ति'], ['धाविष्यसि','धाविष्यथः','धाविष्यथ'], ['धाविष्यामि','धाविष्यावः','धाविष्यामः']],
+          lot:  [['धावतु','धावताम्','धावन्तु'], ['धाव','धावतम्','धावत'], ['धावानि','धावाव','धावाम']]
+        }
+      },
+      {
+        root: 'पच्', bnRoot: 'পচ্', meaning: 'রান্না করা (To cook)',
+        example: { sa: 'माता स्वादु अन्नं पचति।', bn: 'মা সুস্বাদু অন্ন রান্না করছেন।' },
+        forms: {
+          lat:  [['पचति','पचतः','पचन्ति'], ['पचसि','पचथः','पचथ'], ['पचामि','पचावः','पचामः']],
+          lang: [['अपचत्','अपचताम्','अपचन्'], ['अपचः','अपचतम्','अपचत'], ['अपचम्','अपचाव','अपचाम']],
+          lrit: [['पक्ष्यति','पक्ष्यतः','पक्ष्यन्ति'], ['पक्ष्यसि','पक्ष्यथः','पक्ष्यथ'], ['पक्ष्यामि','पक्ष्यावः','पक्ष्यामः']],
+          lot:  [['पचतु','पचताम्','पचन्तु'], ['पच','पचतम्','पचत'], ['पचानि','पचाव','पचाम']]
+        }
+      },
+      {
+        root: 'स्मृ (स्मर्)', bnRoot: 'স্মৃ', meaning: 'স্মরণ করা (To remember)',
+        example: { sa: 'अहं श्लोकं स्मरामि।', bn: 'আমি শ্লোকটি স্মরণ করছি।' },
+        forms: {
+          lat:  [['स्मरति','स्मरतः','स्मरन्ति'], ['स्मरसि','स्मरथः','स्मरथ'], ['स्मरामि','स्मरावः','स्मरामः']],
+          lang: [['अस्मरत्','अस्मरताम्','अस्मरन्'], ['अस्मरः','अस्मरतम्','अस्मरत'], ['अस्मरम्','अस्मराव','अस्मराम']],
+          lrit: [['स्मरिष्यति','स्मरिष्यतः','स्मरिष्यन्ति'], ['स्मरिष्यसि','स्मरिष्यथः','स्मरिष्यथ'], ['स्मरिष्यामि','स्मरिष्यावः','स्मरिष्यामः']],
+          lot:  [['स्मरतु','स्मरताम्','स्मरन्तु'], ['स्मर','स्मरतम्','स्मरत'], ['स्मराणि','स्मराव','स्मराम']]
+        }
+      },
+      {
+        root: 'इष् (इच्छ्)', bnRoot: 'ইষ্ (ইচ্ছ্)', meaning: 'ইচ্ছা করা / চাওয়া (To wish)',
+        example: { sa: 'अहं संस्कृतं पठितुम् इच्छामि।', bn: 'আমি সংস্কৃত পড়তে চাই।' },
+        forms: {
+          lat:  [['इच्छति','इच्छतः','इच्छन्ति'], ['इच्छसि','इच्छथः','इच्छथ'], ['इच्छामि','इच्छावः','इच्छामः']],
+          lang: [['ऐच्छत्','ऐच्छताम्','ऐच्छन्'], ['ऐच्छः','ऐच्छतम्','ऐच्छत'], ['ऐच्छम्','ऐच्छाव','ऐच्छाम']],
+          lrit: [['एषिष्यति','एषिष्यतः','एषिष्यन्ति'], ['एषिष्यसि','एषिष्यथः','एषिष्यथ'], ['एषिष्यामि','एषिष्यावः','एषिष्यामः']],
+          lot:  [['इच्छतु','इच्छताम्','इच्छन्तु'], ['इच्छ','इच्छतम्','इच्छत'], ['इच्छानि','इच्छाव','इच्छाम']]
+        }
+      },
+      {
+        root: 'ज्ञा (जाना)', bnRoot: 'জ্ঞা (জানা)', meaning: 'জানা (To know)',
+        example: { sa: 'सः सत्यं जानाति।', bn: 'সে সত্য জানে।' },
+        forms: {
+          lat:  [['जानाति','जानीतः','जानन्ति'], ['जानासि','जानीथः','जानीथ'], ['जानामि','जानीवः','जानीमः']],
+          lang: [['अजानात्','अजानीताम्','अजानन्'], ['अजानाः','अजानीतम्','अजानीत'], ['अजानाम्','अजानीव','अजानीम']],
+          lrit: [['ज्ञास्यति','ज्ञास्यतः','ज्ञास्यन्ति'], ['ज्ञास्यसि','ज्ञास्यथः','ज्ञास्यथ'], ['ज्ञास्यामि','ज्ञास्यावः','ज्ञास्यामः']],
+          lot:  [['जानातु','जानीताम्','जानन्तु'], ['जानीहि','जानीतम्','जानीत'], ['जानानि','जानाव','जानाम']]
+        }
+      },
+      {
+        root: 'प्रच्छ् (पृच्छ्)', bnRoot: 'পৃচ্ছ্', meaning: 'জিজ্ঞাসা করা (To ask)',
+        example: { sa: 'छात्रः गुरुं प्रश्नं पृच्छति।', bn: 'ছাত্রটি গুরুকে প্রশ্ন জিজ্ঞাসা করছে।' },
+        forms: {
+          lat:  [['पृच्छति','पृच्छतः','पृच्छन्ति'], ['पृच्छसि','पृच्छथः','पृच्छथ'], ['पृच्छामि','पृच्छावः','पृच्छामः']],
+          lang: [['अपृच्छत्','अपृच्छताम्','अपृच्छन्'], ['अपृच्छः','अपृच्छतम्','अपृच्छत'], ['अपृच्छम्','अपृच्छाव','अपृच्छाम']],
+          lrit: [['प्रक्ष्यति','प्रक्ष्यतः','प्रक्ष्यन्ति'], ['प्रक्ष्यसि','प्रक्ष्यथः','प्रक्ष्यथ'], ['प्रक्ष्यामि','प्रक्ष्यावः','प्रक्ष्यामः']],
+          lot:  [['पृच्छतु','पृच्छताम्','पृच्छन्तु'], ['पृच्छ','पृच्छतम्','पृच्छत'], ['पृच्छानि','पृच्छाव','पृच्छाम']]
+        }
+      },
+      {
+        root: 'रक्ष्', bnRoot: 'রক্ষ্', meaning: 'রক্ষা করা (To protect)',
+        example: { sa: 'सैनिकः देशं रक्षति।', bn: 'সৈনিক দেশকে রক্ষা করে।' },
+        forms: {
+          lat:  [['रक्षति','रक्षतः','रक्षन्ति'], ['रक्षसि','रक्षथः','रक्षथ'], ['रक्षामि','रक्षावः','रक्षामः']],
+          lang: [['अरक्षत्','अरक्षताम्','अरक्षन्'], ['अरक्षः','अरक्षतम्','अरक्षत'], ['अरक्षम्','अरक्षाव','अरक्षाम']],
+          lrit: [['रक्षिष्यति','रक्षिष्यतः','रक्षिष्यन्ति'], ['रक्षिष्यसि','रक्षिष्यथः','रक्षिष्यथ'], ['रक्षिष्यामि','रक्षिष्यावः','रक्षिष्यामः']],
+          lot:  [['रक्षतु','रक्षताम्','रक्षन्तु'], ['रक्ष','रक्षतम्','रक्षत'], ['रक्षाणि','रक्षाव','रक्षाम']]
+        }
+      }
+    ];
+
+    /**
+     * SHABDARUPA KOSHA (শব্দরূপ কোষ — 8 Foundational Declension Tables)
+     */
+    const SHABDARUPA_BANK = [
+      {
+        stem: 'बालक', label: 'बालक (অ-কারান্ত পুং)', meaning: 'বালক (Boy)',
+        tip: 'राम, वृक्ष, सूर्य, गज, विद्यालय — সব অ-কারান্ত পুংলিঙ্গ শব্দ এই নিয়মেই চলে।',
+        rows: [
+          ['बालकः', 'बालकौ', 'बालकाः'],
+          ['बालकम्', 'बालकौ', 'बालकान्'],
+          ['बालकेन', 'बालकाभ्याम्', 'बालकैः'],
+          ['बालकाय', 'बालकाभ्याम्', 'बालकेभ्यः'],
+          ['बालकात्', 'बालकाभ्याम्', 'बालकेभ्यः'],
+          ['बालकस्य', 'बालकयोः', 'बालकानाम्'],
+          ['बालके', 'बालकयोः', 'बालकेषु'],
+          ['हे बालक', 'हे बालकौ', 'हे बालकाः']
+        ]
+      },
+      {
+        stem: 'लता', label: 'लता (আ-কারান্ত স্ত্রী)', meaning: 'লতা (Creeper)',
+        tip: 'बालिका, विद्या, भाषा, कथा — প্রায় সব আ-কারান্ত স্ত্রীলিঙ্গ শব্দ লতা-র মতো চলে।',
+        rows: [
+          ['लता', 'लते', 'लताः'],
+          ['लताम्', 'लते', 'लताः'],
+          ['लतया', 'लताभ्याम्', 'लताभिः'],
+          ['लतायै', 'लताभ्याम्', 'लताभ्यः'],
+          ['लतायाः', 'लताभ्याम्', 'लताभ्यः'],
+          ['लतायाः', 'लतयोः', 'लतानाम्'],
+          ['लतायाम्', 'लतयोः', 'लतासु'],
+          ['हे लते', 'हे लते', 'हे लताः']
+        ]
+      },
+      {
+        stem: 'फल', label: 'फल (অ-কারান্ত ক্লীব)', meaning: 'ফল (Fruit)',
+        tip: 'जल, पुस्तक, गृह, पुष्प, मित्र — প্রথমা ও দ্বিতীয়া আলাদা, তৃতীয়া থেকে সপ্তমী একদম बालक-এর মতো!',
+        rows: [
+          ['फलम्', 'फले', 'फलानि'],
+          ['फलम्', 'फले', 'फलानि'],
+          ['फलेन', 'फलाभ्याम्', 'फलैः'],
+          ['फलाय', 'फलाभ्याम्', 'फलेभ्यः'],
+          ['फलात्', 'फलाभ्याम्', 'फलेभ्यः'],
+          ['फलस्य', 'फलयोः', 'फलानाम्'],
+          ['फले', 'फलयोः', 'फलेषु'],
+          ['हे फल', 'हे फले', 'हे फलानि']
+        ]
+      },
+      {
+        stem: 'नदी', label: 'नदी (ঈ-কারান্ত স্ত্রী)', meaning: 'নদী (River)',
+        tip: 'भगिनी, लेखनी, देवी, पृथिवी, घटी — সব দীর্ঘ ঈ-কারান্ত স্ত্রীলিঙ্গ শব্দের আদর্শ রূপ।',
+        rows: [
+          ['नदी', 'नद्यौ', 'नद्यः'],
+          ['नदीम्', 'नद्यौ', 'नदीः'],
+          ['नद्या', 'नदीभ्याम्', 'नदीभिः'],
+          ['नद्यै', 'नदीभ्याम्', 'नदीभ्यः'],
+          ['नद्याः', 'नदीभ्याम्', 'नदीभ्यः'],
+          ['नद्याः', 'नद्योः', 'नदीनाम्'],
+          ['नद्याम्', 'नद्योः', 'नदीषु'],
+          ['हे नदि', 'हे नद्यौ', 'हे नद्यः']
+        ]
+      },
+      {
+        stem: 'मुनि', label: 'मुनि (ই-কারান্ত পুং)', meaning: 'মুনি / ঋষি (Sage)',
+        tip: 'कवि, अग्नि, अतिथि, हरि — সব হ্রস্ব ই-কারান্ত পুংলিঙ্গ শব্দ এই ছকে চলে।',
+        rows: [
+          ['मुनिः', 'मुनी', 'मुनयः'],
+          ['मुनिम्', 'मुनी', 'मुनीन्'],
+          ['मुनिना', 'मुनिभ्याम्', 'मुनिभिः'],
+          ['मुनये', 'मुनिभ्याम्', 'मुनिभ्यः'],
+          ['मुनेः', 'मुनिभ्याम्', 'मुनिभ्यः'],
+          ['मुनेः', 'मुन्योः', 'मुनीनाम्'],
+          ['मुनौ', 'मुन्योः', 'मुनिषु'],
+          ['हे मुने', 'हे मुनी', 'हे मुनयः']
+        ]
+      },
+      {
+        stem: 'गुरु', label: 'गुरु (উ-কারান্ত পুং)', meaning: 'গুরু / শিক্ষক (Teacher)',
+        tip: 'साधु, भानु, शिशु, वायु — সব হ্রস্ব উ-কারান্ত পুংলিঙ্গ শব্দের রূপ এরকম হয়।',
+        rows: [
+          ['गुरुः', 'गुरू', 'गुरवः'],
+          ['गुरुम्', 'गुरू', 'गुरून्'],
+          ['गुरुणा', 'गुरुभ्याम्', 'गुरुभिः'],
+          ['गुरवे', 'गुरुभ्याम्', 'गुरुभ्यः'],
+          ['गुरोः', 'गुरुभ्याम्', 'गुरुभ्यः'],
+          ['गुरोः', 'गुर्वोः', 'गुरूणाम्'],
+          ['गुरौ', 'गुर्वोः', 'गुरुषु'],
+          ['हे गुरो', 'हे गुरू', 'हे गुरवः']
+        ]
+      },
+      {
+        stem: 'अस्मद्', label: 'अस्मद् (আমি — সর্বনাম)', meaning: 'আমি / আমরা (I / We)',
+        tip: 'সর্বনাম শব্দের সম্বোধন হয় না এবং লিঙ্গভেদেও এর রূপ পাল্টায় না।',
+        rows: [
+          ['अहम्', 'आवाम्', 'वयम्'],
+          ['माम् (मा)', 'आवाम् (नौ)', 'अस्मान् (नः)'],
+          ['मया', 'आवाभ्याम्', 'अस्माभिः'],
+          ['मह्यम् (मे)', 'आवाभ्याम् (नौ)', 'अस्मभ्यम् (नः)'],
+          ['मत्', 'आवाभ्याम्', 'अस्मत्'],
+          ['मम (मे)', 'आवयोः (नौ)', 'अस्माकम् (नः)'],
+          ['मयि', 'आवयोः', 'अस्मासु']
+        ]
+      },
+      {
+        stem: 'युष्मद्', label: 'युष्मद् (তুমি — সর্বনাম)', meaning: 'তুমি / তোমরা (You)',
+        tip: 'त्वम्, त्वाम्, तव — কথোপকথনে প্রতিদিন কাজে লাগে!',
+        rows: [
+          ['त्वम्', 'युवाम्', 'यूयम्'],
+          ['त्वाम् (त्वा)', 'युवाम् (वाम्)', 'युष्मान् (वः)'],
+          ['त्वया', 'युवाभ्याम्', 'युष्माभिः'],
+          ['तुभ्यम् (ते)', 'युवाभ्याम् (वाम्)', 'युष्मभ्यम् (वः)'],
+          ['त्वत्', 'युवाभ्याम्', 'युष्मत्'],
+          ['तव (ते)', 'युवयोः (वाम्)', 'युष्माकम् (वः)'],
+          ['त्वयि', 'युवयोः', 'युष्मासु']
+        ]
+      }
+    ];
+
+    const VIBHAKTI_META = [
+      { name: 'প্রথমা', karaka: 'কর্তা (কে/কারা)' },
+      { name: 'দ্বিতীয়া', karaka: 'কর্ম (কাকে/কী)' },
+      { name: 'তৃতীয়া', karaka: 'করণ (দ্বারা/দিয়ে)' },
+      { name: 'চতুর্থী', karaka: 'সম্প্রদান (জন্য/কে)' },
+      { name: 'পঞ্চমী', karaka: 'অপাদান (থেকে/হতে)' },
+      { name: 'ষষ্ঠী', karaka: 'সম্বন্ধ (র / এর)' },
+      { name: 'সপ্তমী', karaka: 'অধিকরণ (এ / তে / মধ্যে)' },
+      { name: 'সম্বোধন', karaka: 'ডাক (হে ...)' }
+    ];
+
+    /**
+     * SANDHI-VICHCHEDA GAME BANK (24 Curated Sandhi Puzzles + Cheat Sheet Rules)
+     */
+    const SANDHI_BANK = [
+      { p1: 'विद्या', p2: 'आलयः', joined: 'विद्यालयः', type: 'দীর্ঘ সন্ধি', rule: 'আ + আ = আ (সবর্ণদীর্ঘ সন্ধি)', bn: 'বিদ্যালয়' },
+      { p1: 'हिम', p2: 'आलयः', joined: 'हिमालयः', type: 'দীর্ঘ সন্ধি', rule: 'অ + আ = আ', bn: 'হিমালয়' },
+      { p1: 'पुस्तक', p2: 'आलयः', joined: 'पुस्तकालयः', type: 'দীর্ঘ সন্ধি', rule: 'অ + আ = আ', bn: 'গ্রন্থাগার' },
+      { p1: 'रवि', p2: 'इन्द्रः', joined: 'रवीन्द्रः', type: 'দীর্ঘ সন্ধি', rule: 'ই + ই = ঈ', bn: 'রবীন্দ্র' },
+      { p1: 'भानु', p2: 'उदयः', joined: 'भानूदयः', type: 'দীর্ঘ সন্ধি', rule: 'উ + উ = ঊ', bn: 'সূর্যোদয়' },
+      { p1: 'देव', p2: 'इन्द्रः', joined: 'देवेन्द्रः', type: 'গুণ সন্ধি', rule: 'অ + ই = এ (গুণ)', bn: 'দেবেন্দ্র' },
+      { p1: 'महा', p2: 'ईशः', joined: 'महेशः', type: 'গুণ সন্ধি', rule: 'আ + ঈ = এ (গুণ)', bn: 'মহেশ' },
+      { p1: 'सूर्य', p2: 'उदयः', joined: 'सूर्योदयः', type: 'গুণ সন্ধি', rule: 'অ + উ = ও (গুণ)', bn: 'সূর্যোদয়' },
+      { p1: 'पर', p2: 'उपकारः', joined: 'परोपकारः', type: 'গুণ সন্ধি', rule: 'অ + উ = ও (গুণ)', bn: 'পরোপকার' },
+      { p1: 'देव', p2: 'ऋषिः', joined: 'देवर्षिः', type: 'গুণ সন্ধি', rule: 'অ + ঋ = অর্ (গুণ)', bn: 'দেবর্ষি' },
+      { p1: 'सदा', p2: 'एव', joined: 'सदैव', type: 'বৃদ্ধি সন্ধি', rule: 'আ + এ = ঐ (বৃদ্ধি)', bn: 'সর্বদাই' },
+      { p1: 'वसुधा', p2: 'एव', joined: 'वसुधैव', type: 'বৃদ্ধি সন্ধি', rule: 'আ + এ = ঐ (বৃদ্ধি)', bn: 'পৃথিবীই' },
+      { p1: 'एक', p2: 'एकम्', joined: 'एकैकम्', type: 'বৃদ্ধি সন্ধি', rule: 'অ + এ = ঐ (বৃদ্ধি)', bn: 'একটি একটি করে' },
+      { p1: 'जल', p2: 'ओघः', joined: 'जलौघः', type: 'বৃদ্ধি সন্ধি', rule: 'অ + ও = ঔ (বৃদ্ধি)', bn: 'জলস্রোত' },
+      { p1: 'इति', p2: 'आदि', joined: 'इत्यादि', type: 'যণ্ সন্ধি', rule: 'ই + আ = য্ + আ (যণ্)', bn: 'ইত্যাদি' },
+      { p1: 'प्रति', p2: 'एकम्', joined: 'प्रत्येकम्', type: 'যণ্ সন্ধি', rule: 'ই + এ = য্ + এ (যণ্)', bn: 'প্রত্যেকটি' },
+      { p1: 'सु', p2: 'आगतम्', joined: 'स्वागतम्', type: 'যণ্ সন্ধি', rule: 'উ + আ = ব্ + আ (যণ্)', bn: 'স্বাগতম' },
+      { p1: 'यदि', p2: 'अपि', joined: 'यद्यपि', type: 'যণ্ সন্ধি', rule: 'ই + অ = য্ + অ (যণ্)', bn: 'যদিও' },
+      { p1: 'ने', p2: 'अनम्', joined: 'नयनम्', type: 'অয়াদি সন্ধি', rule: 'এ + স্বর = অয়্', bn: 'চোখ / নয়ন' },
+      { p1: 'पौ', p2: 'अकः', joined: 'पावकः', type: 'অয়াদি সন্ধি', rule: 'ঔ + স্বর = আব্', bn: 'অগ্নি' },
+      { p1: 'सत्', p2: 'जनः', joined: 'सज्जनः', type: 'ব্যঞ্জন সন্ধি', rule: 'ৎ + জ = জ্জ (শ্চুত্ব)', bn: 'ভালো মানুষ' },
+      { p1: 'जगत्', p2: 'ईशः', joined: 'जगदीशः', type: 'ব্যঞ্জন সন্ধি', rule: 'ৎ + স্বর = দ্ (জশ্ত্ব)', bn: 'জগদীশ্বর' },
+      { p1: 'नमः', p2: 'ते', joined: 'नमस्ते', type: 'বিসর্গ সন্ধি', rule: 'ঃ + ত = স্ত (সত্ব)', bn: 'নমস্কার' },
+      { p1: 'मनः', p2: 'रथः', joined: 'मनोरथः', type: 'বিসর্গ সন্ধি', rule: 'অঃ + র = ও (উত্ব)', bn: 'মনের ইচ্ছা' }
+    ];
+
+    const SANDHI_CHEAT_RULES = [
+      { title: '১. দীর্ঘ সন্ধি', formula: 'अ/आ + अ/आ = आ | इ + इ = ई | उ + उ = ऊ', ex: 'विद्या + आलयः = विद्यालयः' },
+      { title: '২. গুণ সন্ধি', formula: 'अ/आ + इ = ए | + उ = ओ | + ऋ = अर्', ex: 'सूर्य + उदयः = सूर्योदयः' },
+      { title: '৩. বৃদ্ধি সন্ধি', formula: 'अ/आ + ए/ऐ = ऐ | + ओ/औ = औ', ex: 'सदा + एव = सदैव' },
+      { title: '৪. যণ্ সন্ধি', formula: 'इ/ई → य् | उ/ऊ → व् | ऋ → र् (ভিন্ন স্বর পরে থাকলে)', ex: 'सु + आगतम् = स्वागतम्' },
+      { title: '৫. ব্যঞ্জন সন্ধি', formula: 'त् + ज = ज्ज | त् + স্বর = द्', ex: 'सत् + जनः = सज्जनः' },
+      { title: '৬. বিসর্গ সন্ধি', formula: 'ः + त = स्त | अः + ঘোষ ব্যঞ্জন = ओ', ex: 'नमः + ते = नमस्ते' }
+    ];
+
+    /**
+     * CURATED SENTENCE CORPUS (Mapped to 12 Units for Authentic Sentence-Building & Grammar)
+     */
+    const SENTENCE_CORPUS = {
+      1: [
+        { sa: 'नमस्ते मित्रम्', tokens: ['नमस्ते', 'मित्रम्'], bnPron: 'নমস্তে মিত্রম্', bn: 'নমস্কার বন্ধু।', note: 'অন্তিম ম্-এ হসন্ত স্পষ্ট উচ্চারণ করুন।' },
+        { sa: 'शुभं सुप्रभातम्', tokens: ['शुभं', 'सुप्रभातम्'], bnPron: 'শুভং সুপ্রভাতম্', bn: 'শুভ সকাল।', note: 'অনুস্বার (ং) ও ম্-এর উচ্চারণ লক্ষ্য করুন।' },
+        { sa: 'संस्कृतं मधुरम् अस्ति', tokens: ['संस्कृतं', 'मधुरम्', 'अस्ति'], bnPron: 'সংস্কৃতং মধুরম্ অস্তি', bn: 'সংস্কৃত মধুর।', note: 'স-এর পর অনুস্বার ও যুক্তাক্ষর স্পষ্ট বলুন।' },
+        { sa: 'बालकः हसति', tokens: ['बालकः', 'हसति'], bnPron: 'বালকঃ হসতি', bn: 'বালকটি হাসছে।', note: 'বিসর্গ (ः) হালকা হ-এর মতো উচ্চারিত হয়।' },
+        { sa: 'सूर्यः उदयति', tokens: ['सूर्यः', 'उदयति'], bnPron: 'সূর্যঃ উদয়তি', bn: 'সূর্য উদিত হচ্ছে।', note: 'দীর্ঘ ঊ (सूर्यः) একটু টেনে উচ্চারণ করুন।' },
+        { sa: 'पुष्पं सुन्दरम् अस्ति', tokens: ['पुष्पं', 'सुन्दरम्', 'अस्ति'], bnPron: 'পুষ্পং সুন্দরম্ অস্তি', bn: 'ফুলটি সুন্দর।', note: 'মূর্ধন্য ষ (ष्प) জিভ উল্টে উচ্চারণ হয়।' }
+      ],
+      2: [
+        { sa: 'मम नाम रामः अस्ति', tokens: ['मम', 'नाम', 'रामः', 'अस्ति'], bnPron: 'মম নাম রামঃ অস্তি', bn: 'আমার নাম রাম।', note: 'मम = আমার, अस्ति = হয়/আছে।' },
+        { sa: 'भवतः नाम किम् अस्ति', tokens: ['भवतः', 'नाम', 'किम्', 'अस्ति'], bnPron: 'ভবতঃ নাম কিম্ অস্তি', bn: 'আপনার নাম কী?', note: 'পুরুষকে জিজ্ঞাসা করতে भवतः ব্যবহার হয়।' },
+        { sa: 'भवत्याः नाम किम् अस्ति', tokens: ['भवत्याः', 'नाम', 'किम्', 'अस्ति'], bnPron: 'ভবত্যাঃ নাম কিম্ অস্তি', bn: 'আপনার (স্ত্রী) নাম কী?', note: 'নারীকে জিজ্ঞাসা করতে भवत्याः হয়।' },
+        { sa: 'अहं कुशली अस्मि', tokens: ['अहं', 'कुशली', 'अस्मि'], bnPron: 'অহং কুশলী অস্মি', bn: 'আমি ভালো আছি।', note: 'अहम्-এর সাথে সর্বদা अस्मि বসে।' },
+        { sa: 'कथम् अस्ति भवान्', tokens: ['कथम्', 'अस्ति', 'भवान्'], bnPron: 'কথম্ অস্তি ভবান্', bn: 'আপনি কেমন আছেন?', note: 'कथम् = কেমন।' },
+        { sa: 'भवतः स्वागतम् अस्ति', tokens: ['भवतः', 'स्वागतम्', 'अस्ति'], bnPron: 'ভবতঃ স্বাগতম্ অস্তি', bn: 'আপনাকে স্বাগতম।', note: 'स्वागतम् = সু + আগতম্।' }
+      ],
+      3: [
+        { sa: 'अहं संस्कृतं पठामि', tokens: ['अहं', 'संस्कृतं', 'पठामि'], bnPron: 'অহং সংস্কৃতং পঠামি', bn: 'আমি সংস্কৃত পড়ি।', note: 'উত্তম পুরুষ একবচন: अहम् → -आमि।' },
+        { sa: 'त्वं जलं पिबसि', tokens: ['त्वं', 'जलं', 'पिबसि'], bnPron: 'ত্বং জলং পিবসি', bn: 'তুমি জল পান করছ।', note: 'মধ্যম পুরুষ একবচন: त्वम् → -असि।' },
+        { sa: 'सः विद्यालयं गच्छति', tokens: ['सः', 'विद्यालयं', 'गच्छति'], bnPron: 'সঃ বিদ্যালয়ং গচ্ছতি', bn: 'সে বিদ্যালয়ে যায়।', note: 'প্রথম পুরুষ একবচন: सः → -अति।' },
+        { sa: 'वयं फलं खादामः', tokens: ['वयं', 'फलं', 'खादामः'], bnPron: 'বয়ং ফলং খাদামঃ', bn: 'আমরা ফল খাই।', note: 'উত্তম পুরুষ বহুবচন: वयम् → -आमः।' },
+        { sa: 'बालकाः पुस्तकं पठन्ति', tokens: ['बालकाः', 'पुस्तकं', 'पठन्ति'], bnPron: 'বালকাঃ পুস্তকং পঠন্তি', bn: 'বালকেরা বই পড়ছে।', note: 'প্রথম পুরুষ বহুবচন: -अन्ति।' },
+        { sa: 'सा मधुरं गीतं गायति', tokens: ['सा', 'मधुरं', 'गीतं', 'गायति'], bnPron: 'সা মধুরং গীতং গায়তি', bn: 'সে মিষ্টি গান গায়।', note: 'স্ত্রীলিঙ্গে স-এর বদলে सा হয়, ক্রিয়া এক থাকে।' }
+      ],
+      4: [
+        { sa: 'माता अन्नं पचति', tokens: ['माता', 'अन्नं', 'पचति'], bnPron: 'মাতা অন্নং পচতি', bn: 'মা ভাত রান্না করছেন।', note: 'माता স্ত্রীলিঙ্গ, अन्नम् ক্লীবলিঙ্গ।' },
+        { sa: 'पिता कार्यालयं गच्छति', tokens: ['पिता', 'कार्यालयं', 'गच्छति'], bnPron: 'পিতা কার্যালয়ং গচ্ছতি', bn: 'বাবা অফিসে যাচ্ছেন।', note: 'গন্তব্যে দ্বিতীয়া বিভক্তি (कार्यालयम्) হয়।' },
+        { sa: 'मम मित्रं दुग्धं पिबति', tokens: ['मम', 'मित्रं', 'दुग्धं', 'पिबति'], bnPron: 'মম মিত্রং দুগ্ধং পিবতি', bn: 'আমার বন্ধু দুধ পান করে।', note: 'मित्रम् (বন্ধু) সংস্কৃতে ক্লীবলিঙ্গ!' },
+        { sa: 'भगिनी आम्रं खादति', tokens: ['भगिनी', 'आम्रं', 'खादति'], bnPron: 'ভগিনী আম্রং খাদতি', bn: 'বোন আম খাচ্ছে।', note: 'भगिनी = বোন, आम्रम् = আম।' },
+        { sa: 'एषः मम नूतनः वृक्षः', tokens: ['एषः', 'मम', 'नूतनः', 'वृक्षः'], bnPron: 'এষঃ মম নূতনঃ বৃক্ষঃ', bn: 'এটি আমার নতুন গাছ।', note: 'পুংলিঙ্গের সাথে বিশেষণও পুংলিঙ্গ (नूतनः)।' },
+        { sa: 'सा बालिका कथां लिखति', tokens: ['सा', 'बालिका', 'कथां', 'लिखति'], bnPron: 'সা বালিকা কথাং লিখতি', bn: 'ওই বালিকাটি গল্প লিখছে।', note: 'कथा-এর কর্মকারক (দ্বিতীয়া) হলো कथाम्।' }
+      ],
+      5: [
+        { sa: 'अहं लेखन्या लिखामि', tokens: ['अहं', 'लेखन्या', 'लिखामि'], bnPron: 'অহং লেখন্যা লিখামি', bn: 'আমি কলম দিয়ে লিখি।', note: 'করণ কারকে তৃতীয়া বিভক্তি: लेखनी → लेखन्या।' },
+        { sa: 'वृक्षात् पर्णं पतति', tokens: ['वृक्षात्', 'पर्णं', 'पतति'], bnPron: 'বৃক্ষাৎ পর্ণং পততি', bn: 'গাছ থেকে পাতা পড়ে।', note: 'অপাদানে পঞ্চমী বিভক্তি: वृक्ष → वृक्षात्।' },
+        { sa: 'गुरवे नमः अस्तु', tokens: ['गुरवे', 'नमः', 'अस्तु'], bnPron: 'গুরবে নমঃ অস্তু', bn: 'গুরুকে প্রণাম হোক।', note: 'नमः-এর যোগে চতুর্থী বিভক্তি (गुरवे) হয়।' },
+        { sa: 'उद्याने पुष्पाणि विकसन्ति', tokens: ['उद्याने', 'पुष्पाणि', 'विकसन्ति'], bnPron: 'উদ্যানে পুষ্পাণি বিকসন্তি', bn: 'বাগানে ফুল ফোটে।', note: 'অধিকরণে সপ্তমী বিভক্তি: उद्यान → उद्याने।' },
+        { sa: 'रामस्य गृहम् अत्र अस्ति', tokens: ['रामस्य', 'गृहम्', 'अत्र', 'अस्ति'], bnPron: 'রামস্য গৃহম্ অত্র অস্তি', bn: 'রামের বাড়ি এখানে।', note: 'সম্বন্ধে ষষ্ঠী বিভক্তি: राम → रामस्य।' },
+        { sa: 'सः मित्रेण सह गच्छति', tokens: ['सः', 'मित्रेण', 'सह', 'गच्छति'], bnPron: 'সঃ মিত্রেণ সহ গচ্ছতি', bn: 'সে বন্ধুর সাথে যায়।', note: 'सह-এর যোগে তৃতীয়া বিভক্তি (मित्रेण) হয়।' }
+      ],
+      6: [
+        { sa: 'अधुना सप्त वादनम् अस्ति', tokens: ['अधुना', 'सप्त', 'वादनम्', 'अस्ति'], bnPron: 'অধুনা সপ্ত বাদনম্ অস্তি', bn: 'এখন সাতটা বাজে।', note: 'সময় বলতে वादनम् ব্যবহৃত হয়।' },
+        { sa: 'अत्र पञ्च वृक्षाः सन्ति', tokens: ['अत्र', 'पञ्च', 'वृक्षाः', 'सन्ति'], bnPron: 'অত্র পঞ্চ বৃক্ষাঃ সন্তি', bn: 'এখানে পাঁচটি গাছ আছে।', note: 'বহুবচনে अस्ति-র বদলে सन्ति হয়।' },
+        { sa: 'आकाशे चन्द्रः शोभते', tokens: ['आकाशे', 'चन्द्रः', 'शोभते'], bnPron: 'আকাশে চন্দ্রঃ শোভতে', bn: 'আকাশে চাঁদ শোভা পাচ্ছে।', note: 'आकाशे = আকাশে (সপ্তমী বিভক্তি)।' },
+        { sa: 'नद्यां निर्मलं जलं वहति', tokens: ['नद्यां', 'निर्मलं', 'जलं', 'वहति'], bnPron: 'নদ্যাং নির্মলং জলং বহতি', bn: 'নদীতে নির্মল জল বয়।', note: 'नदी-এর সপ্তমী একবচন হলো नद्याम्।' },
+        { sa: 'मम हस्ते द्वे पुस्तके स्तः', tokens: ['मम', 'हस्ते', 'द्वे', 'पुस्तके', 'स्तः'], bnPron: 'মম হস্তে দ্বে পুস্তকে স্তঃ', bn: 'আমার হাতে দুটি বই আছে।', note: 'দ্বিবচনে अस् ধাতুর রূপ स्तः।' }
+      ],
+      7: [
+        { sa: 'अहं ह्यः ग्रामम् अगच्छम्', tokens: ['अहं', 'ह्यः', 'ग्रामम्', 'अगच्छम्'], bnPron: 'অহং হ্যঃ গ্রামম্ অগচ্ছম্', bn: 'আমি গতকাল গ্রামে গিয়েছিলাম।', note: 'লঙ্ লকারে (অতীত) ধাতুর আগে अ বসে।' },
+        { sa: 'सः रामायणम् अपठत्', tokens: ['सः', 'रामायणम्', 'अपठत्'], bnPron: 'সঃ রামায়ণম্ অপঠৎ', bn: 'সে রামায়ণ পড়েছিল।', note: 'प्रथम पुरुष एकवचन लङ्: अपठत्।' },
+        { sa: 'वयं मधुरं फलम् अखादाम', tokens: ['वयं', 'मधुरं', 'फलम्', 'अखादाम'], bnPron: 'বয়ং মধুরং ফলম্ অখাদাম', bn: 'আমরা মিষ্টি ফল খেয়েছিলাম।', note: 'উত্তম পুরুষ বহুবচন লঙ্: अखादाम।' },
+        { sa: 'गुरुः सुन्दरं श्लोकम् अवदत्', tokens: ['गुरुः', 'सुन्दरं', 'श्लोकम्', 'अवदत्'], bnPron: 'গুরুঃ সুন্দরং শ্লোকম্ অবদৎ', bn: 'গুরু সুন্দর শ্লোক বলেছিলেন।', note: 'वद् ধাতুর অতীত রূপ अवदत्।' },
+        { sa: 'बालकाः उद्याने अक्रीडन्', tokens: ['बालकाः', 'उद्याने', 'अक्रीडन्'], bnPron: 'বালকাঃ উদ্যানে অক্রীড়ন্', bn: 'বালকেরা বাগানে খেলেছিল।', note: 'বহুবচনে অতীত রূপ -अन् (अक्रीडन्)।' }
+      ],
+      8: [
+        { sa: 'अहं श्वः संस्कृतं पठिष्यामि', tokens: ['अहं', 'श्वः', 'संस्कृतं', 'पठिष्यामि'], bnPron: 'অহং শ্বঃ সংস্কৃতং পঠিষ্যামি', bn: 'আমি আগামীকাল সংস্কৃত পড়ব।', note: 'লৃট্ লকারে (ভবিষ্যৎ) -इष्य- যুক্ত হয়।' },
+        { sa: 'त्वं कुत्र गमिष्यसि', tokens: ['त्वं', 'कुत्र', 'गमिष्यसि'], bnPron: 'ত্বং কুত্র গমিষ্যসি', bn: 'তুমি কোথায় যাবে?', note: 'गम् ধাতুর ভবিষ্যৎ রূপ गमिष्यसि।' },
+        { sa: 'सा चित्रं द्रक्ष्यति', tokens: ['सा', 'चित्रं', 'द्रक्ष्यति'], bnPron: 'সা চিত্রং দ্রক্ষ্যতি', bn: 'সে ছবি দেখবে।', note: 'दृश् ধাতুর ভবিষ্যৎ রূপ द्रक्ष्यति।' },
+        { sa: 'वयं नूतनं कार्यं करिष्यामः', tokens: ['वयं', 'नूतनं', 'कार्यं', 'करिष्यामः'], bnPron: 'বয়ং নূতনং কার্যং করিষ্যামঃ', bn: 'আমরা নতুন কাজ করব।', note: 'कृ ধাতুর ভবিষ্যৎ রূপ करिष्यामः।' },
+        { sa: 'सः मधुरं जलं पास्यति', tokens: ['सः', 'मधुरं', 'जलं', 'पास्यति'], bnPron: 'সঃ মধুরং জলং পাস্যতি', bn: 'সে মিষ্টি জল পান করবে।', note: 'पा ধাতুর ভবিষ্যৎ রূপ पास्यति।' }
+      ],
+      9: [
+        { sa: 'सदा सत्यं वद', tokens: ['सदा', 'सत्यं', 'वद'], bnPron: 'সদা সত্যং বদ', bn: 'সর্বদা সত্য বলো।', note: 'লোট্ লকার মধ্যম পুরুষ একবচন: वद।' },
+        { sa: 'भवान् अत्र उपविशतु', tokens: ['भवान्', 'अत्र', 'उपविशतु'], bnPron: 'ভবান্ অত্র উপবিশতু', bn: 'আপনি এখানে বসুন।', note: 'भवान्-এর সাথে প্রথম পুরুষ লোট্ (-तु) বসে।' },
+        { sa: 'शीघ्रं विद्यालयं गच्छ', tokens: ['शीघ्रं', 'विद्यालयं', 'गच्छ'], bnPron: 'শীঘ্রং বিদ্যালয়ং গচ্ছ', bn: 'তাড়াতাড়ি বিদ্যালয়ে যাও।', note: 'আদেশ (লোট্ লকার): गच्छ।' },
+        { sa: 'कृपया जलं ददातु', tokens: ['कृपया', 'जलं', 'ददातु'], bnPron: 'কৃপয়া জলং দদাতু', bn: 'অনুগ্রহ করে জল দিন।', note: 'कृपया = অনুগ্রহ করে।' },
+        { sa: 'वयं मिलित्वा पठाम', tokens: ['वयं', 'मिलित्वा', 'पठाम'], bnPron: 'বয়ং মিলিত্বা পঠাম', bn: 'চলো আমরা মিলে পড়ি।', note: 'লোট্ উত্তম পুরুষ বহুবচন: पठाम।' }
+      ],
+      10: [
+        { sa: 'विद्यालये सर्वे शनैः वदन्ति', tokens: ['विद्यालये', 'सर्वे', 'शनैः', 'वदन्ति'], bnPron: 'বিদ্যালয়ে সর্বে শনৈঃ বদন্তি', bn: 'বিদ্যালয়ে সবাই ধীরে কথা বলে।', note: 'विद्या + आलयः = विद्यालयः (সবর্ণদীর্ঘ সন্ধি)।' },
+        { sa: 'यत्र धर्मः तत्र जयः', tokens: ['यत्र', 'धर्मः', 'तत्र', 'जयः'], bnPron: 'যত্র ধর্মঃ তত্র জয়ঃ', bn: 'যেখানে ধর্ম, সেখানে জয়।', note: 'यत्र... तत्र... যুগ্ম অব্যয়।' },
+        { sa: 'अद्य अपि वृष्टिः भवति', tokens: ['अद्य', 'अपि', 'वृष्टिः', 'भवति'], bnPron: 'অদ্য অপি বৃষ্টিঃ ভবতি', bn: 'আজও বৃষ্টি হচ্ছে।', note: 'अपि = ও / এমনকী।' },
+        { sa: 'नदीतीरे शीतलः वायुः वहति', tokens: ['नदीतीरे', 'शीतलः', 'वायुः', 'वहति'], bnPron: 'নদীতীরে শীতলঃ বায়ুঃ বহতি', bn: 'নদীর তীরে শীতল বাতাস বইছে।', note: 'शीतलः বিশেষণটি वायुः-এর সাথে পুংলিঙ্গ।' }
+      ],
+      11: [
+        { sa: 'अहं पठित्वा क्रीडामि', tokens: ['अहं', 'पठित्वा', 'क्रीडामि'], bnPron: 'অহং পঠিত্বা ক্রীড়ামি', bn: 'আমি পড়ে খেলা করি।', note: 'क्त्वा প্রত্যয় (पठित्वा = পড়ে / পড়িয়া)।' },
+        { sa: 'सः जलं पातुम् इच्छति', tokens: ['सः', 'जलं', 'पातुम्', 'इच्छति'], bnPron: 'সঃ জলং পাতুম্ ইচ্ছতি', bn: 'সে জল পান করতে চায়।', note: 'तुमुन् প্রত্যয় (पातुम् = পান করতে)।' },
+        { sa: 'गृहं गत्वा भोजनं कुरु', tokens: ['गृहं', 'गत्वा', 'भोजनं', 'कुरु'], bnPron: 'গৃহং গত্বা ভোজনং কুরু', bn: 'বাড়ি গিয়ে খাওয়া করো।', note: 'गम् + क्त्वा = गत्वा (গিয়ে)।' },
+        { sa: 'किं भवान् संस्कृतं जानाति', tokens: ['किं', 'भवान्', 'संस्कृतं', 'जानाति'], bnPron: 'কিং ভবান্ সংস্কৃতং জানাতি', bn: 'আপনি কি সংস্কৃত জানেন?', note: 'বাক্যের শুরুতে किम् প্রশ্নবোধক করে।' }
+      ],
+      12: [
+        { sa: 'विद्या ददाति विनयम्', tokens: ['विद्या', 'ददाति', 'विनयम्'], bnPron: 'বিদ্যা দদাতি বিনয়ম্', bn: 'বিদ্যা বিনয় দান করে।', note: 'বিখ্যাত সংস্কৃত সুভাষিত।' },
+        { sa: 'सत्यमेव जयते नानृतम्', tokens: ['सत्यमेव', 'जयते', 'नानृतम्'], bnPron: 'সত্যমেব জয়তে নানৃতম্', bn: 'সত্যেরই জয় হয়, মিথ্যার নয়।', note: 'মুণ্ডক উপনিষদ — ন + অনৃতম্ = নানৃতম্।' },
+        { sa: 'वसुधैव कुटुम्बकम्', tokens: ['वसुधैव', 'कुटुम्बकम्'], bnPron: 'বসুধৈব কুটুম্বকম্', bn: 'সমগ্র পৃথিবীই একটি পরিবার।', note: 'वसुधा + एव = वसुधैव (বৃদ্ধি সন্ধি)।' },
+        { sa: 'योगः कर्मसु कौशलम्', tokens: ['योगः', 'कर्मसु', 'कौशलम्'], bnPron: 'যোগঃ কর্মসু কৌশলম্', bn: 'কর্মে নিপুণতাই যোগ।', note: 'শ্রীমদ্ভগবদ্গীতা ২.৫০।' },
+        { sa: 'अतिथि देवो भव', tokens: ['अतिथि', 'देवो', 'भव'], bnPron: 'অতিথি দেবো ভব', bn: 'অতিথিকে দেবতাজ্ঞান করো।', note: 'তৈত্তিরীয় উপনিষদের অমর বাণী।' }
+      ]
+    };
+
+    /*************************************************************************
+     * 5. 365-DAY CURRICULUM ARCHITECT (12 UNITS x ~30-31 LESSONS = 365 DAYS)
+     *************************************************************************/
+    const UNITS = [
+      { id: 1,  days: 30, title: 'वर्णमाला ও শুদ্ধ উচ্চারণ', sub: 'স্বর, ব্যঞ্জন, বিসর্গ ও অনুস্বারের ভিত্তি', color: 'from-duoGreen to-emerald-600', badge: 'মাস ১' },
+      { id: 2,  days: 30, title: 'সম্ভাষণ ও আত্মপরিচয়', sub: 'দৈনন্দিন অভিবাদন ও সর্বনামের ব্যবহার', color: 'from-duoBlue to-cyan-600', badge: 'মাস ২' },
+      { id: 3,  days: 30, title: 'বর্তমান কাল — লট্ লকার', sub: 'তিন পুরুষ ও বচনে বর্তমান কালের বাক্য গঠন', color: 'from-duoPurple to-violet-600', badge: 'মাস ৩' },
+      { id: 4,  days: 30, title: 'শব্দকোষ ও লিঙ্গ-পরিচয়', sub: 'পুংলিঙ্গ, স্ত্রীলিঙ্গ, ক্লীবলিঙ্গ ও পরিবার-খাদ্য', color: 'from-duoOrange to-amber-600', badge: 'মাস ৪' },
+      { id: 5,  days: 31, title: 'কারক ও বিভক্তি — বাক্যশিল্প', sub: 'প্রথমা থেকে সপ্তমী বিভক্তির বাস্তব প্রয়োগ', color: 'from-rose-500 to-pink-600', badge: 'মাস ৫' },
+      { id: 6,  days: 30, title: 'সংখ্যা, সময় ও প্রকৃতি', sub: 'ঘড়ির সময়, গণনা ও প্রাকৃতিক বর্ণনা', color: 'from-teal-500 to-emerald-600', badge: 'মাস ৬' },
+      { id: 7,  days: 31, title: 'অতীত কাল — লঙ্ লকার', sub: 'ঘটনা ও গল্প বলার সংস্কৃত কৌশল', color: 'from-indigo-500 to-blue-600', badge: 'মাস ৭' },
+      { id: 8,  days: 30, title: 'ভবিষ্যৎ কাল — লৃট্ লকার', sub: 'পরিকল্পনা, ভ্রমণ ও ভবিষ্যতের বাক্য', color: 'from-sky-500 to-indigo-600', badge: 'মাস ৮' },
+      { id: 9,  days: 30, title: 'আদেশ ও অনুরোধ — লোট্ লকার', sub: 'ভদ্র অনুরোধ, উপদেশ ও নির্দেশসূচক বাক্য', color: 'from-amber-500 to-orange-600', badge: 'মাস ৯' },
+      { id: 10, days: 31, title: 'অব্যয়, বিশেষণ ও সন্ধি', sub: 'সুন্দর বাক্য ও সন্ধির সহজ নিয়ম', color: 'from-fuchsia-500 to-purple-600', badge: 'মাস ১০' },
+      { id: 11, days: 30, title: 'কথোপকথন ও প্রত্যয় (ক্ত্বা/তুমুন্)', sub: 'অনর্গল সংস্কৃত সংলাপ ও যৌগিক বাক্য', color: 'from-emerald-500 to-green-700', badge: 'মাস ১১' },
+      { id: 12, days: 32, title: 'সুভাষিত, শ্লোক ও সাহিত্য', sub: 'উপনিষদ, গীতা ও পঞ্চতন্ত্রের অমর বাক্য', color: 'from-yellow-500 to-amber-600', badge: 'মাস ১২' }
+    ];
+
+    // Precompute startDay & endDay for each unit so total = 365 days
+    let runningDay = 1;
+    UNITS.forEach(u => {
+      u.startDay = runningDay;
+      u.endDay = runningDay + u.days - 1;
+      runningDay += u.days;
+    });
+
+    const LESSON_FLAVORS = [
+      { icon: '🗣️', tag: 'উচ্চারণ ও শ্রবণ' },
+      { icon: '🧩', tag: 'বাক্য গঠন' },
+      { icon: '📚', tag: 'নতুন শব্দকোষ' },
+      { icon: '⚡', tag: 'ক্রিয়াপদ অনুশীলন' },
+      { icon: '🎯', tag: 'বিভক্তি ও ব্যাকরণ' },
+      { icon: '🏆', tag: 'সাপ্তাহিক পরীক্ষা' }
+    ];
+
+    /*************************************************************************
+     * 6. APPLICATION STATE (In-Memory + Optional Cloud Sync; No localStorage)
+     *************************************************************************/
+    const appState = {
+      activeTab: 'learn',
+      learnSubTab: 'path', // 'path' | 'workshop' | 'revision'
+      selectedUnitId: 1,
+      xp: 0,
+      dailyXp: 0,
+      streak: 1,
+      hearts: 5,
+      dailyMinutes: 0,
+      dailyAudioPlayed: 0,
+      dailyLessonsDone: 0,
+      completedDays: new Set(), // Set of integers 1..365
+      mistakes: [], // { id, ex, correctDisplay, count, addedAt }
+      savedSentences: [], // { sa, bnPron, bn }
+      timerSeconds: 0,
+      timerRunning: false,
+      timerBonusAwarded: false,
+      workshop: { subjectIdx: 0, modIdx: 1, objectIdx: 1, verbIdx: 0, lakara: 'lat' },
+      unlockAll: false,
+      showBengaliPron: true,
+      uiLang: 'bn',
+      darkMode: false,
+      user: null, // { name, contact, method }
+      donorBadge: false,
+      selectedDhatuIdx: 0,
+      selectedLakara: 'lat',
+      selectedVocabCat: 'সব',
+      vocabSubTab: 'words',
+      selectedShabdarupaIdx: 0,
+      verbsSubTab: 'dhatu',
+      sandhiMode: 'join',
+      sandhiIndex: 0,
+      sandhiStreak: 0,
+      sandhiScore: 0,
+      sandhiAnswered: false,
+      pronounceDrillIdx: 0
+    };
+
+    // Hydrate from CloudSync if available
+    window.hydrateStateFromCloud = function(data) {
+      if (!data) return;
+      if (typeof data.xp === 'number') appState.xp = data.xp;
+      if (typeof data.streak === 'number') appState.streak = data.streak;
+      if (typeof data.dailyMinutes === 'number') appState.dailyMinutes = data.dailyMinutes;
+      if (Array.isArray(data.completedDays)) appState.completedDays = new Set(data.completedDays);
+      if (Array.isArray(data.mistakes)) appState.mistakes = data.mistakes;
+      if (Array.isArray(data.savedSentences)) appState.savedSentences = data.savedSentences;
+      if (data.user) appState.user = data.user;
+      if (data.donorBadge) appState.donorBadge = true;
+      updateStatsUI();
+      updateAuthUI();
+      renderPath();
+      renderRevisionCenter();
+    };
+
+    function persistProgress() {
+      if (window.CloudSync && window.CloudSync.enabled) {
+        window.CloudSync.save({
+          xp: appState.xp,
+          streak: appState.streak,
+          dailyMinutes: appState.dailyMinutes,
+          completedDays: Array.from(appState.completedDays),
+          mistakes: appState.mistakes.slice(0, 40),
+          savedSentences: appState.savedSentences.slice(0, 30),
+          user: appState.user,
+          donorBadge: appState.donorBadge
+        });
+      }
+    }
+
+    /*************************************************************************
+     * 7. DETERMINISTIC 365-DAY EXERCISE GENERATOR
+     *    Generates 7 varied, pedagogically focused exercises per lesson day
+     *************************************************************************/
+    function seededRandom(seed) {
+      let x = Math.sin(seed * 9301 + 49297) * 233280;
+      return x - Math.floor(x);
+    }
+
+    function shuffleSeeded(arr, seed) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(seededRandom(seed + i * 17) * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateLessonExercises(dayNumber, unitId) {
+      const exercises = [];
+      const unitSentences = SENTENCE_CORPUS[unitId] || SENTENCE_CORPUS[1];
+      const fallbackSentences = SENTENCE_CORPUS[Math.max(1, unitId - 1)] || SENTENCE_CORPUS[1];
+      const poolSentences = [...unitSentences, ...fallbackSentences];
+
+      // Pick 2 sentence-building exercises (Core Focus: বাক্য গঠন)
+      for (let i = 0; i < 2; i++) {
+        const s = poolSentences[(dayNumber + i * 3) % poolSentences.length];
+        const distractorWords = shuffleSeeded(VOCAB_BANK, dayNumber + i * 11)
+          .map(v => v.sa)
+          .filter(w => !s.tokens.includes(w))
+          .slice(0, 2);
+        exercises.push({
+          type: 'sentence_build',
+          promptBn: s.bn,
+          answerTokens: s.tokens,
+          fullSanskrit: s.sa,
+          bnPron: s.bnPron,
+          tiles: shuffleSeeded([...s.tokens, ...distractorWords], dayNumber * 7 + i),
+          note: s.note,
+          mascot: i === 0 ? 'owl' : 'monkey'
+        });
+      }
+
+      // Exercise 3: Listening & Pronunciation Identification (Core Focus: সঠিক উচ্চারণ)
+      const listenSent = poolSentences[(dayNumber + 2) % poolSentences.length];
+      const wrongListen = poolSentences.filter(x => x.sa !== listenSent.sa).slice(0, 3);
+      exercises.push({
+        type: 'listen_choice',
+        audioText: listenSent.sa,
+        bnPron: listenSent.bnPron,
+        correctText: listenSent.sa,
+        meaningBn: listenSent.bn,
+        options: shuffleSeeded([listenSent, ...wrongListen], dayNumber * 13),
+        note: `সঠিক উচ্চারণ: ${listenSent.bnPron} (${listenSent.bn})`,
+        mascot: 'swan'
+      });
+
+      // Exercise 4: Verb Conjugation Challenge (Core Focus: ক্রিয়াকোষ)
+      const dhatu = DHATU_BANK[(dayNumber + unitId) % DHATU_BANK.length];
+      const lakaraMap = { 7: 'lang', 8: 'lrit', 9: 'lot' };
+      const lakara = lakaraMap[unitId] || (dayNumber % 4 === 0 ? 'lrit' : 'lat');
+      const lakaraName = { lat: 'বর্তমান (লট্)', lang: 'অতীত (লঙ্)', lrit: 'ভবিষ্যৎ (লৃট্)', lot: 'আদেশ (লোট্)' }[lakara];
+      const subjects = [
+        { sub: 'सः (সে)', pIdx: 0, vIdx: 0 },
+        { sub: 'ते (তারা)', pIdx: 0, vIdx: 2 },
+        { sub: 'त्वं (তুমি)', pIdx: 1, vIdx: 0 },
+        { sub: 'अहं (আমি)', pIdx: 2, vIdx: 0 },
+        { sub: 'वयं (আমরা)', pIdx: 2, vIdx: 2 }
+      ];
+      const pickedSub = subjects[(dayNumber * 3) % subjects.length];
+      const correctVerb = dhatu.forms[lakara][pickedSub.pIdx][pickedSub.vIdx];
+      const flatVerbs = [...new Set(dhatu.forms[lakara].flat())].filter(v => v !== correctVerb);
+      const verbChoices = shuffleSeeded([correctVerb, ...flatVerbs.slice(0, 3)], dayNumber * 19);
+
+      exercises.push({
+        type: 'verb_fill',
+        subjectDisplay: pickedSub.sub,
+        dhatuInfo: `${dhatu.root} (${dhatu.meaning}) — ${lakaraName}`,
+        correctAnswer: correctVerb,
+        options: verbChoices,
+        note: `${pickedSub.sub}-এর সাথে ${dhatu.root} ধাতুর ${lakaraName} রূপ হয় "${correctVerb}"।`,
+        mascot: 'cat'
+      });
+
+      // Exercise 5: Vocabulary Match Pairs (Core Focus: শব্দকোষ)
+      const vocabSubset = shuffleSeeded(VOCAB_BANK, dayNumber * 23).slice(0, 4);
+      exercises.push({
+        type: 'match_pairs',
+        pairs: vocabSubset.map(v => ({ sa: v.sa, bnPron: v.bnPron, bn: v.bn })),
+        note: 'প্রতিটি সংস্কৃত শব্দের সাথে তার বাংলা অর্থ চমৎকারভাবে মিলিয়েছেন!',
+        mascot: 'owl'
+      });
+
+      // Exercise 6: Vocabulary Multiple Choice (Meaning -> Sanskrit)
+      const targetVocab = VOCAB_BANK[(dayNumber * 5 + unitId * 2) % VOCAB_BANK.length];
+      const wrongVocabs = shuffleSeeded(VOCAB_BANK.filter(v => v.sa !== targetVocab.sa), dayNumber * 29).slice(0, 3);
+      exercises.push({
+        type: 'vocab_mcq',
+        questionBn: `"${targetVocab.bn}" — এর সংস্কৃত শব্দ কোনটি?`,
+        correctSa: targetVocab.sa,
+        options: shuffleSeeded([targetVocab, ...wrongVocabs], dayNumber * 31),
+        note: `${targetVocab.sa} (${targetVocab.bnPron}) = ${targetVocab.bn} [${targetVocab.gender}]।`,
+        mascot: 'monkey'
+      });
+
+      // Exercise 7: Speak & Read Aloud Practice (Interactive Voice Check)
+      const speakSent = poolSentences[(dayNumber + 4) % poolSentences.length];
+      exercises.push({
+        type: 'speak_aloud',
+        sanskrit: speakSent.sa,
+        bnPron: speakSent.bnPron,
+        meaningBn: speakSent.bn,
+        note: speakSent.note,
+        mascot: 'swan'
+      });
+
+      return exercises;
+    }
+
+    /*************************************************************************
+     * 8. LESSON PLAYER CONTROLLER (Full Duolingo Interactive Loop)
+     *************************************************************************/
+    let activeLesson = null;
+
+    function startLesson(dayNumber, unitId, bypassLock = false) {
+      if (!bypassLock && !appState.unlockAll && !isDayUnlocked(dayNumber)) {
+        SoundFX.playWrong();
+        showToast(`দিন ${dayNumber} খুলতে আগের পাঠটি সম্পূর্ণ করুন অথবা "সব ৩৬৫ পাঠ খুলুন" চালু করুন!`, 'warning');
+        return;
+      }
+
+      SoundFX.playClick();
+      if (appState.hearts <= 0) {
+        appState.hearts = 5; // Friendly refill so learners are never stuck
+        showToast('আপনার প্রাণ (❤️) আবার পূর্ণ করা হয়েছে! শেখা শুরু করুন।', 'info');
+      }
+
+      const exercises = generateLessonExercises(dayNumber, unitId);
+      activeLesson = {
+        dayNumber,
+        unitId,
+        exercises,
+        index: 0,
+        correctCount: 0,
+        startTime: Date.now(),
+        checked: false,
+        // Per-exercise working state
+        selectedTiles: [],
+        selectedChoice: null,
+        matchedCount: 0,
+        matchSelectedLeft: null,
+        matchSelectedRight: null,
+        matchedIds: new Set(),
+        spokenDone: false
+      };
+
+      document.getElementById('lesson-modal').classList.remove('hidden');
+      renderCurrentExercise();
+    }
+
+    function isDayUnlocked(dayNum) {
+      if (dayNum === 1) return true;
+      const highestCompleted = appState.completedDays.size > 0 ? Math.max(...appState.completedDays) : 0;
+      return dayNum <= highestCompleted + 1;
+    }
+
+    function renderCurrentExercise() {
+      const L = activeLesson;
+      const ex = L.exercises[L.index];
+      const stage = document.getElementById('lesson-stage');
+      const progressPct = Math.round(((L.index) / L.exercises.length) * 100);
+
+      document.getElementById('lesson-progress-bar').style.width = `${Math.max(8, progressPct)}%`;
+      document.getElementById('lesson-hearts-count').textContent = appState.hearts;
+
+      // Reset footer to default neutral state
+      L.checked = false;
+      L.selectedTiles = [];
+      L.selectedChoice = null;
+      L.matchedCount = 0;
+      L.matchSelectedLeft = null;
+      L.matchSelectedRight = null;
+      L.matchedIds = new Set();
+      L.spokenDone = false;
+
+      resetLessonFooter();
+
+      const mascotSvg = MASCOTS[ex.mascot || 'owl']('happy');
+
+      if (ex.type === 'sentence_build') {
+        stage.innerHTML = `
+          <div class="space-y-6 animate-pop">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-duoBlue">🧩 বাক্য গঠন করুন ${L.dayNumber ? `(दिनम् ${L.dayNumber})` : '(পুনরাভ্যাস)'}</p>
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 shrink-0">${mascotSvg}</div>
+              <div class="flex-1 bg-slate-100 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-2xl p-4 relative">
+                <p class="text-xs font-bold text-slate-400 mb-1">সংস্কৃতে অনুবাদ করুন:</p>
+                <p class="text-lg sm:text-xl font-extrabold">${ex.promptBn}</p>
+              </div>
+            </div>
+
+            <!-- Answer Drop Zone -->
+            <div id="answer-drop-zone" class="min-h-[76px] p-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 flex flex-wrap gap-2 items-center">
+              <span class="text-sm text-slate-400 font-semibold">নিচের শব্দগুলো সাজিয়ে বাক্য তৈরি করুন...</span>
+            </div>
+
+            <!-- Word Tiles Bank -->
+            <div id="word-tiles-bank" class="flex flex-wrap gap-2.5 justify-center pt-2">
+              ${ex.tiles.map((word, idx) => `
+                <button onclick="tapWordTile(${idx})" id="tile-btn-${idx}" class="word-tile bg-white dark:bg-slate-800 px-4 py-2.5 rounded-2xl font-sanskrit font-bold text-lg hover:bg-sky-50 dark:hover:bg-slate-700">
+                  ${word}
+                </button>
+              `).join('')}
+            </div>
+          </div>`;
+        setPrimaryButtonEnabled(false);
+      }
+
+      else if (ex.type === 'listen_choice') {
+        stage.innerHTML = `
+          <div class="space-y-6 animate-pop">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-duoPurple">🔊 মনোযোগ দিয়ে শুনুন ও সঠিক বাক্য বাছুন</p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 py-3">
+              <div class="w-20 h-20 shrink-0 animate-float">${mascotSvg}</div>
+              <div class="flex items-center gap-3">
+                <button onclick="VoiceEngine.speak('${ex.audioText.replace(/'/g, "\\'")}', false)" class="btn-3d btn-blue w-20 h-20 rounded-3xl flex flex-col items-center justify-center text-3xl shadow-lg">
+                  🔊
+                </button>
+                <button onclick="VoiceEngine.speak('${ex.audioText.replace(/'/g, "\\'")}', true)" class="btn-3d btn-neutral w-16 h-16 rounded-2xl flex flex-col items-center justify-center text-2xl" title="ধীরে শুনুন">
+                  🐢
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3">
+              ${ex.options.map((opt, idx) => `
+                <button onclick="selectSingleOption(${idx}, '${opt.sa.replace(/'/g, "\\'")}')" id="opt-btn-${idx}" class="choice-opt btn-3d btn-neutral p-4 rounded-2xl text-left flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-sanskrit text-xl font-extrabold">${opt.sa}</p>
+                    ${appState.showBengaliPron ? `<p class="text-xs font-bold text-slate-400 mt-0.5">${opt.bnPron}</p>` : ''}
+                  </div>
+                  <span class="w-7 h-7 rounded-xl border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center text-xs font-extrabold text-slate-400">${idx + 1}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>`;
+        setPrimaryButtonEnabled(false);
+        setTimeout(() => VoiceEngine.speak(ex.audioText, false), 350);
+      }
+
+      else if (ex.type === 'verb_fill') {
+        stage.innerHTML = `
+          <div class="space-y-6 animate-pop">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-duoOrange">⚡ ক্রিয়াপদ পূরণ করুন (ধাতুরূপ)</p>
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 shrink-0">${mascotSvg}</div>
+              <div class="flex-1 bg-amber-50 dark:bg-amber-950/30 border-2 border-amber-200 dark:border-amber-900 rounded-2xl p-4">
+                <p class="text-xs font-extrabold text-amber-700 dark:text-amber-400 mb-1">ধাতু ও কাল: ${ex.dhatuInfo}</p>
+                <p class="font-sanskrit text-2xl font-extrabold">${ex.subjectDisplay} <span id="verb-blank-preview" class="inline-block min-w-[90px] border-b-4 border-duoOrange text-duoOrange text-center px-2">______</span> ।</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              ${ex.options.map((verb, idx) => `
+                <button onclick="selectVerbOption(${idx}, '${verb}')" id="opt-btn-${idx}" class="choice-opt btn-3d btn-neutral p-4 rounded-2xl text-center">
+                  <span class="font-sanskrit text-xl font-extrabold">${verb}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>`;
+        setPrimaryButtonEnabled(false);
+      }
+
+      else if (ex.type === 'match_pairs') {
+        const leftList = ex.pairs.map((p, i) => ({ ...p, id: i }));
+        const rightList = shuffleSeeded(leftList, (L.dayNumber || 7) * 41);
+        stage.innerHTML = `
+          <div class="space-y-5 animate-pop">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-duoGreen">🔗 সঠিক জোড়া মেলান (সংস্কৃত ↔ বাংলা)</p>
+            <div class="grid grid-cols-2 gap-3 sm:gap-4">
+              <div class="space-y-3">
+                ${leftList.map(item => `
+                  <button onclick="tapMatchCard('left', ${item.id}, '${item.sa.replace(/'/g, "\\'")}')" id="match-left-${item.id}" class="btn-3d btn-neutral w-full p-3.5 rounded-2xl text-center">
+                    <p class="font-sanskrit text-lg sm:text-xl font-extrabold">${item.sa}</p>
+                    ${appState.showBengaliPron ? `<p class="text-[11px] font-bold text-slate-400">${item.bnPron}</p>` : ''}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="space-y-3">
+                ${rightList.map(item => `
+                  <button onclick="tapMatchCard('right', ${item.id})" id="match-right-${item.id}" class="btn-3d btn-neutral w-full p-3.5 rounded-2xl text-center min-h-[68px] flex items-center justify-center">
+                    <p class="text-sm sm:text-base font-extrabold">${item.bn}</p>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>`;
+        setPrimaryButtonEnabled(false);
+      }
+
+      else if (ex.type === 'vocab_mcq') {
+        stage.innerHTML = `
+          <div class="space-y-6 animate-pop">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-duoPurple">📚 শব্দকোষ যাচাই</p>
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 shrink-0">${mascotSvg}</div>
+              <h3 class="text-xl sm:text-2xl font-extrabold">${ex.questionBn}</h3>
+            </div>
+            <div class="grid grid-cols-2 gap-3.5">
+              ${ex.options.map((opt, idx) => `
+                <button onclick="selectSingleOption(${idx}, '${opt.sa.replace(/'/g, "\\'")}')" id="opt-btn-${idx}" class="choice-opt btn-3d btn-neutral p-5 rounded-2xl text-center space-y-1">
+                  <p class="font-sanskrit text-2xl font-extrabold">${opt.sa}</p>
+                  ${appState.showBengaliPron ? `<p class="text-xs font-bold text-slate-400">${opt.bnPron}</p>` : ''}
+                </button>
+              `).join('')}
+            </div>
+          </div>`;
+        setPrimaryButtonEnabled(false);
+      }
+
+      else if (ex.type === 'speak_aloud') {
+        stage.innerHTML = `
+          <div class="space-y-6 animate-pop text-center">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-duoBlue">🎤 স্পষ্টভাবে উচ্চারণ করুন (উচ্চারণ অনুশীলন)</p>
+            <div class="w-24 h-24 mx-auto animate-float">${mascotSvg}</div>
+
+            <div class="bg-sky-50 dark:bg-sky-950/30 border-2 border-sky-200 dark:border-sky-800 rounded-3xl p-6 space-y-2">
+              <p class="font-sanskrit text-2xl sm:text-3xl font-extrabold">${ex.sanskrit}</p>
+              <p class="text-base font-bold text-duoBlue">${ex.bnPron}</p>
+              <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">অর্থ: ${ex.meaningBn}</p>
+              <div class="flex justify-center gap-2 pt-3">
+                <button onclick="VoiceEngine.speak('${ex.sanskrit.replace(/'/g, "\\'")}', false)" class="btn-3d btn-blue px-4 py-2 rounded-xl text-xs font-extrabold">🔊 শুনুন</button>
+                <button onclick="VoiceEngine.speak('${ex.sanskrit.replace(/'/g, "\\'")}', true)" class="btn-3d btn-neutral px-4 py-2 rounded-xl text-xs font-extrabold">🐢 ধীরে</button>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <button onclick="recordLessonSpeech()" id="btn-lesson-mic" class="btn-3d btn-green px-8 py-4 rounded-3xl font-extrabold text-base inline-flex items-center gap-2.5">
+                <span class="text-xl">🎙️</span>
+                <span>মাইক্রোফোন চেপে বলুন</span>
+              </button>
+              <p id="lesson-speech-status" class="text-xs font-bold text-slate-400">কথা বলার সুযোগ না থাকলে নিচের "আমি নিজে পড়ে অনুশীলন করেছি" চাপতে পারেন।</p>
+              <div>
+                <button onclick="markSpokenPracticeDone()" class="text-xs font-extrabold text-duoBlue underline">আমি নিজে পড়ে অনুশীলন করেছি ✓</button>
+              </div>
+            </div>
+          </div>`;
+        setPrimaryButtonEnabled(false);
+      }
+    }
+
+    // Tile Tap for Sentence Building
+    function tapWordTile(tileIdx) {
+      if (activeLesson.checked) return;
+      const ex = activeLesson.exercises[activeLesson.index];
+      const word = ex.tiles[tileIdx];
+      SoundFX.playPop();
+      VoiceEngine.speak(word, false);
+
+      const pos = activeLesson.selectedTiles.indexOf(tileIdx);
+      if (pos > -1) {
+        activeLesson.selectedTiles.splice(pos, 1);
+      } else {
+        activeLesson.selectedTiles.push(tileIdx);
+      }
+      renderSentenceTiles();
+    }
+
+    function renderSentenceTiles() {
+      const ex = activeLesson.exercises[activeLesson.index];
+      const dropZone = document.getElementById('answer-drop-zone');
+
+      ex.tiles.forEach((_, idx) => {
+        const btn = document.getElementById(`tile-btn-${idx}`);
+        if (!btn) return;
+        const used = activeLesson.selectedTiles.includes(idx);
+        btn.classList.toggle('opacity-25', used);
+        btn.disabled = used;
+      });
+
+      if (activeLesson.selectedTiles.length === 0) {
+        dropZone.innerHTML = `<span class="text-sm text-slate-400 font-semibold">নিচের শব্দগুলো সাজিয়ে বাক্য তৈরি করুন...</span>`;
+        setPrimaryButtonEnabled(false);
+      } else {
+        dropZone.innerHTML = activeLesson.selectedTiles.map(idx => `
+          <button onclick="tapWordTile(${idx})" class="word-tile bg-sky-50 dark:bg-sky-900/50 border-duoBlue text-duoBlue dark:text-sky-300 px-4 py-2 rounded-2xl font-sanskrit font-bold text-lg animate-pop">
+            ${ex.tiles[idx]}
+          </button>
+        `).join('');
+        setPrimaryButtonEnabled(true);
+      }
+    }
+
+    function selectSingleOption(idx, val) {
+      if (activeLesson.checked) return;
+      SoundFX.playClick();
+      VoiceEngine.speak(val, false);
+      activeLesson.selectedChoice = val;
+      document.querySelectorAll('.choice-opt').forEach((el, i) => {
+        el.classList.toggle('!border-duoBlue', i === idx);
+        el.classList.toggle('!bg-sky-50', i === idx);
+        el.classList.toggle('dark:!bg-sky-950/60', i === idx);
+      });
+      setPrimaryButtonEnabled(true);
+    }
+
+    function selectVerbOption(idx, verb) {
+      selectSingleOption(idx, verb);
+      const blank = document.getElementById('verb-blank-preview');
+      if (blank) blank.textContent = verb;
+    }
+
+    function tapMatchCard(side, id, speakWord) {
+      if (activeLesson.matchedIds.has(id)) return;
+      SoundFX.playClick();
+      if (speakWord) VoiceEngine.speak(speakWord, false);
+
+      if (side === 'left') {
+        activeLesson.matchSelectedLeft = id;
+      } else {
+        activeLesson.matchSelectedRight = id;
+      }
+
+      // Highlight selections
+      document.querySelectorAll('[id^="match-left-"]').forEach(el => el.classList.remove('!border-duoBlue', '!bg-sky-50', 'dark:!bg-sky-950'));
+      document.querySelectorAll('[id^="match-right-"]').forEach(el => el.classList.remove('!border-duoBlue', '!bg-sky-50', 'dark:!bg-sky-950'));
+
+      if (activeLesson.matchSelectedLeft !== null) {
+        document.getElementById(`match-left-${activeLesson.matchSelectedLeft}`)?.classList.add('!border-duoBlue', '!bg-sky-50', 'dark:!bg-sky-950');
+      }
+      if (activeLesson.matchSelectedRight !== null) {
+        document.getElementById(`match-right-${activeLesson.matchSelectedRight}`)?.classList.add('!border-duoBlue', '!bg-sky-50', 'dark:!bg-sky-950');
+      }
+
+      // Check pair when both sides chosen
+      if (activeLesson.matchSelectedLeft !== null && activeLesson.matchSelectedRight !== null) {
+        const lId = activeLesson.matchSelectedLeft;
+        const rId = activeLesson.matchSelectedRight;
+        const lEl = document.getElementById(`match-left-${lId}`);
+        const rEl = document.getElementById(`match-right-${rId}`);
+
+        if (lId === rId) {
+          SoundFX.playCorrect();
+          activeLesson.matchedIds.add(lId);
+          activeLesson.matchedCount++;
+          [lEl, rEl].forEach(el => {
+            el.classList.remove('!border-duoBlue', '!bg-sky-50');
+            el.classList.add('!border-duoGreen', '!bg-green-100', 'dark:!bg-green-950/60', 'opacity-50');
+            el.disabled = true;
+          });
+          if (activeLesson.matchedCount === activeLesson.exercises[activeLesson.index].pairs.length) {
+            activeLesson.checked = true;
+            activeLesson.correctCount++;
+            showLessonFeedback(true, 'অসাধারণ! সব জোড়া সঠিকভাবে মিলেছে।', activeLesson.exercises[activeLesson.index].note);
+          }
+        } else {
+          SoundFX.playWrong();
+          [lEl, rEl].forEach(el => {
+            el.classList.add('animate-shake', '!border-duoRed', '!bg-red-50');
+            setTimeout(() => el.classList.remove('animate-shake', '!border-duoRed', '!bg-red-50', '!border-duoBlue', '!bg-sky-50', 'dark:!bg-sky-950'), 420);
+          });
+        }
+        activeLesson.matchSelectedLeft = null;
+        activeLesson.matchSelectedRight = null;
+      }
+    }
+
+    function recordLessonSpeech() {
+      const statusEl = document.getElementById('lesson-speech-status');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRec) {
+        statusEl.textContent = 'এই ব্রাউজারে মাইক্রোফোন স্পিচ রিকগনিশন নেই। নিচের "আমি নিজে পড়ে অনুশীলন করেছি" চাপুন।';
+        return;
+      }
+
+      const rec = new SpeechRec();
+      rec.lang = 'hi-IN'; // Closest widely-supported Devanagari recognizer
+      rec.interimResults = false;
+      statusEl.textContent = '🔴 শুনছি... স্পষ্টভাবে সংস্কৃত বাক্যটি বলুন!';
+
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        statusEl.innerHTML = `আপনি বলেছেন: <span class="font-sanskrit text-duoGreen font-extrabold">"${transcript}"</span> — চমৎকার প্রচেষ্টা!`;
+        markSpokenPracticeDone();
+      };
+      rec.onerror = () => {
+        statusEl.textContent = 'মাইক্রোফোন পাওয়া যায়নি। অডিও শুনে নিজে অনুশীলন করে নিচের বাটনে ক্লিক করুন।';
+      };
+      rec.start();
+    }
+
+    function markSpokenPracticeDone() {
+      activeLesson.spokenDone = true;
+      SoundFX.playCorrect();
+      activeLesson.checked = true;
+      activeLesson.correctCount++;
+      const ex = activeLesson.exercises[activeLesson.index];
+      showLessonFeedback(true, 'সাধু! সুন্দর উচ্চারণ অভ্যাস!', ex.note);
+    }
+
+    function setPrimaryButtonEnabled(enabled) {
+      document.getElementById('btn-lesson-primary').disabled = !enabled;
+    }
+
+    function resetLessonFooter() {
+      const footer = document.getElementById('lesson-footer');
+      footer.className = 'border-t-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-colors duration-200';
+      document.getElementById('lesson-feedback-area').innerHTML = `
+        <button onclick="skipExercise()" id="btn-skip-ex" class="btn-3d btn-neutral px-5 py-3 rounded-2xl font-extrabold text-sm w-full sm:w-auto">এড়িয়ে যান</button>`;
+      const primaryBtn = document.getElementById('btn-lesson-primary');
+      primaryBtn.className = 'btn-3d btn-green px-8 py-3.5 rounded-2xl font-extrabold text-base w-full sm:w-48 disabled:opacity-40 disabled:cursor-not-allowed';
+      primaryBtn.textContent = 'যাচাই করুন';
+    }
+
+    function showLessonFeedback(isCorrect, headline, detail) {
+      const footer = document.getElementById('lesson-footer');
+      const area = document.getElementById('lesson-feedback-area');
+      const primaryBtn = document.getElementById('btn-lesson-primary');
+
+      if (isCorrect) {
+        footer.className = 'border-t-2 border-green-300 dark:border-green-800 bg-green-50 dark:bg-green-950/60 transition-colors duration-200';
+        area.innerHTML = `
+          <div class="w-11 h-11 rounded-full bg-duoGreen text-white flex items-center justify-center text-2xl shrink-0">✓</div>
+          <div>
+            <p class="font-extrabold text-duoGreenDark dark:text-duoGreen text-base">${headline}</p>
+            <p class="text-xs sm:text-sm font-semibold text-green-800 dark:text-green-200">${detail}</p>
+          </div>`;
+        primaryBtn.className = 'btn-3d btn-green px-8 py-3.5 rounded-2xl font-extrabold text-base w-full sm:w-48';
+      } else {
+        footer.className = 'border-t-2 border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 transition-colors duration-200';
+        area.innerHTML = `
+          <div class="w-11 h-11 rounded-full bg-duoRed text-white flex items-center justify-center text-2xl shrink-0">✕</div>
+          <div>
+            <p class="font-extrabold text-duoRed text-base">${headline}</p>
+            <p class="text-xs sm:text-sm font-semibold text-red-800 dark:text-red-200">${detail}</p>
+          </div>`;
+        primaryBtn.className = 'btn-3d btn-red px-8 py-3.5 rounded-2xl font-extrabold text-base w-full sm:w-48';
+      }
+
+      primaryBtn.disabled = false;
+      primaryBtn.textContent = 'পরবর্তী ➔';
+    }
+
+    function handleLessonPrimaryAction() {
+      const L = activeLesson;
+      if (!L) return;
+
+      // If already checked, advance to next exercise or finish
+      if (L.checked) {
+        SoundFX.playClick();
+        L.index++;
+        if (L.index >= L.exercises.length) {
+          finishLesson();
+        } else {
+          renderCurrentExercise();
+        }
+        return;
+      }
+
+      const ex = L.exercises[L.index];
+      let isCorrect = false;
+      let correctDisplay = '';
+
+      if (ex.type === 'sentence_build') {
+        const userSentence = L.selectedTiles.map(i => ex.tiles[i]).join(' ');
+        isCorrect = userSentence.trim() === ex.answerTokens.join(' ').trim();
+        correctDisplay = `${ex.fullSanskrit} (${ex.bnPron})`;
+        VoiceEngine.speak(ex.fullSanskrit, false);
+      } else if (ex.type === 'listen_choice') {
+        isCorrect = L.selectedChoice === ex.correctText;
+        correctDisplay = `${ex.correctText} — ${ex.meaningBn}`;
+      } else if (ex.type === 'verb_fill') {
+        isCorrect = L.selectedChoice === ex.correctAnswer;
+        correctDisplay = ex.correctAnswer;
+      } else if (ex.type === 'vocab_mcq') {
+        isCorrect = L.selectedChoice === ex.correctSa;
+        correctDisplay = ex.correctSa;
+      }
+
+      L.checked = true;
+      if (isCorrect) {
+        L.correctCount++;
+        if (L.isRevision && ex._mistakeId) {
+          L.clearedIds.push(ex._mistakeId);
+        }
+        SoundFX.playCorrect();
+        showLessonFeedback(true, 'সাধু সাধু! (একদম সঠিক!)', ex.note);
+      } else {
+        appState.hearts = Math.max(0, appState.hearts - 1);
+        document.getElementById('lesson-hearts-count').textContent = appState.hearts;
+        recordMistake(ex, correctDisplay);
+        SoundFX.playWrong();
+        showLessonFeedback(false, `সঠিক উত্তর: ${correctDisplay}`, ex.note);
+      }
+    }
+
+    function skipExercise() {
+      if (!activeLesson || activeLesson.checked) return;
+      SoundFX.playClick();
+      const ex = activeLesson.exercises[activeLesson.index];
+      activeLesson.checked = true;
+      const ans = ex.fullSanskrit || ex.correctText || ex.correctAnswer || ex.correctSa || ex.sanskrit || '';
+      if (!activeLesson.isRevision && ex.type !== 'match_pairs' && ex.type !== 'speak_aloud') {
+        recordMistake(ex, ans);
+      }
+      showLessonFeedback(false, ans ? `সঠিক উত্তর: ${ans}` : 'এড়িয়ে যাওয়া হয়েছে', ex.note || 'পরের প্রশ্নে চেষ্টা করুন!');
+    }
+
+    function finishLesson() {
+      const L = activeLesson;
+      const elapsedMin = Math.max(1, Math.round((Date.now() - L.startTime) / 60000));
+      const accuracy = Math.round((L.correctCount / L.exercises.length) * 1
