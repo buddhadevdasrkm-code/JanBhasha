@@ -1,46 +1,80 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'sanskrit_leela_complete_v1';
+  const STORAGE_KEY = 'sanskrit_leela_complete_v2';
   const WORKER_PROXY_URL = 'https://workers-playground-blue-brook-e550.buddhadev-das-rkmvu.workers.dev';
+
+  const FALLBACK_STAGES = [
+    { id: 'st_1', stage: '১. বর্ণপরিচয়', title_bn: 'স্বর ও ব্যঞ্জনবর্ণের প্রাথমিক চেনা', title_sa: 'वर्णपरिचयः', desc: 'অ, আ, ই, ঈ, উ, ঊ ও ক-বর্গ থেকে প-বর্গ পর্যন্ত বর্ণ চিনে শব্দ ও বাক্যের শুরু গড়া।', character: 'peacock' },
+    { id: 'st_2', stage: '২. উচ্চারণ', title_bn: 'স্বর-ব্যঞ্জন, বিসর্গ ও অনুস্বারের সঠিক উচ্চারণ', title_sa: 'उच्चारणसाधना', desc: 'হ্রস্ব-দীর্ঘ, মূর্ধন্য-দন্ত্য ও বিসর্গের স্পষ্ট উচ্চারণ শুনে চেনা।', character: 'owl' },
+    { id: 'st_3', stage: '৩. নূতন শব্দের প্রয়োগ', title_bn: 'দৈনন্দিন নামপদ ও বিশেষ্যের ব্যবহার', title_sa: 'शब्दप्रयोगः', desc: 'বালকঃ, বালিকা, জলम्, পুস্তकम्, विद्यालयः — এসব শব্দ দিয়ে অর্থ বোঝা।', character: 'panini' },
+    { id: 'st_4', stage: '৪. নূতন ক্রিয়ার প্রয়োগ', title_bn: 'লট্ লকার ও সাধারণ ক্রিয়াপদের ব্যবহার', title_sa: 'क्रियाप्रयोगः', desc: 'গচ্ছতি, পঠতি, লিখতি, পশ্যতি, তিষ্ঠতি — ক্রিয়ার সাথে কর্তার মিল।', character: 'peacock' },
+    { id: 'st_5', stage: '৫. বাক্য গঠন', title_bn: 'সহজ ও যৌক্তিক সংস্কৃত বাক্য সাজানো', title_sa: 'वाक्यनिर्माणम्', desc: 'कर्ता + कर्म + क्रिया সাজিয়ে দৈনন্দিন কথোপকথনের বাক্য তৈরি করা।', character: 'owl' },
+    { id: 'st_6', stage: '৬. লঘুসিদ্ধান্ত অনুসারে ভাষাশিক্ষা', title_bn: 'লঘুসিদ্ধান্তকৌমুদীর আলোকে ব্যবহারিক বাক্য', title_sa: 'लघुसिद्धान्त-भाषा', desc: 'সন্ধি, সংজ্ঞা ও পদ-রূপের সহজ প্রয়োগ দিয়ে শুদ্ধ বাক্য বলা।', character: 'panini' },
+    { id: 'st_7', stage: '৭. সিদ্ধান্তকৌমুদী অনুসারে ভাষাশিক্ষা', title_bn: 'সিদ্ধান্তকৌমুদীর কারক ও প্রত্যয়ে ভাষা-দক্ষতা', title_sa: 'सिद्धान्तकौमुदी-भाषा', desc: 'বিভক্তি, কারক ও প্রক্রিয়ার সূক্ষ্ম প্রয়োগে প্রাঞ্জল বাক্য গঠন।', character: 'peacock' },
+    { id: 'st_8', stage: '৮. গভীর গ্রন্থ অনুসারে ভাষাশিক্ষা', title_bn: 'মহাবাষ্য, বাক্যপদীয় ও কাব্য-নাট্যের ভাষারস', title_sa: 'गभीरग्रन्थ-भाषा', desc: 'উচ্চতর সাহিত্য ও শাস্ত্রীয় বাক্যভঙ্গি বোঝা ও প্রয়োগ করা।', character: 'owl' }
+  ];
+
+  const BUILTIN_ITEMS_BY_STAGE = {
+    st_1: [
+      { type: 'mcq', sutra: '१.१.९ तुल्यास्यप्रयत्नं सवर्णम्', prompt: 'কোনটি হ্রস্ব স্বরবর্ণ?', hint: 'এক মাত্রার স্বর খুঁজুন।', speak: 'अ', options: ['अ', 'आ', 'ई', 'औ'], answer: 'अ', explain: 'अ হলো হ্রস্ব স্বরবর্ণ; आ, ई, औ দীর্ঘ বা সন্ধাক্ষর।' },
+      { type: 'tiles', sutra: '१.२.४५ अर्थवदधातुरप्रत्ययः प्रातिपदिकम्', prompt: 'বর্ণগুলো ক্রমে সাজান: क, ख, ग', hint: 'ক-বর্গের প্রথম তিনটি বর্ণ।', speak: 'क ख ग', options: [], tiles: ['ग', 'क', 'ख'], answer: ['क', 'ख', 'ग'], explain: 'ক-বর্গের ক্রম: क, ख, ग, घ, ङ।' }
+    ],
+    st_2: [
+      { type: 'mcq', sutra: '१.१.१ वृद्धिरादैच्', prompt: 'বিসর্গযুক্ত সঠিক রূপ কোনটি?', hint: 'শেষে ः চিহ্ন দেখুন।', speak: 'बालकः', options: ['बालकः', 'बालक', 'बालकम्', 'बालके'], answer: 'बालकः', explain: 'বিসর্গের উচ্চারণ হ্-এর মতো স্পষ্ট হয়: बालकः।' },
+      { type: 'tiles', sutra: '१.४.१४ सुप्तिङन्तं पदम्', prompt: 'উচ্চারণ অনুযায়ী সাজান: नमः गुरुवे', hint: 'আগে नमः, পরে गुरुवे।', speak: 'नमः गुरुवे', options: [], tiles: ['गुरुवे', 'नमः'], answer: ['नमः', 'गुरुवे'], explain: 'गुरवे नमः / नमः गुरुवे — ব্যবহারিক অভিবাদন।' }
+    ],
+    st_3: [
+      { type: 'mcq', sutra: '१.२.४५ अर्थवदधातुरप्रत्ययः प्रातिपदिकम्', prompt: '"জল" অর্থে সংস্কৃত শব্দ কোনটি?', hint: 'নপুংসকলিঙ্গ রূপ।', speak: 'जलम्', options: ['जलम्', 'बालकः', 'लता', 'गृहम्'], answer: 'जलम्', explain: 'जलम् অর্থ জল; গৃহम् অর্থ ঘর।' },
+      { type: 'tiles', sutra: '१.४.१४ सुप्तिङन्तं पदम्', prompt: 'শব্দগুচ্ছ সাজান: मम पुस्तकम्', hint: 'আমার বই।', speak: 'मम पुस्तकम्', options: [], tiles: ['पुस्तकम्', 'मम'], answer: ['मम', 'पुस्तकम्'], explain: 'मम पुस्तकम् = আমার বই।' }
+    ],
+    st_4: [
+      { type: 'mcq', sutra: '१.३.१ भूवादयो धातवः', prompt: '"যায়" অর্থে লট্ লকারের সঠিক ক্রিয়াপদ কোনটি?', hint: 'गम् ধাতু থেকে।', speak: 'गच्छति', options: ['गच्छति', 'पठति', 'लिखति', 'पिबति'], answer: 'गच्छति', explain: 'गम् -> गच्छति (যায়)।' },
+      { type: 'tiles', sutra: '१.४.१४ सुप्तिङन्तं पदम्', prompt: 'ক্রিয়া-বাক্য সাজান: सः पठति', hint: 'সে পড়ে।', speak: 'सः पठति', options: [], tiles: ['पठति', 'सः'], answer: ['सः', 'पठति'], explain: 'একবচন কর্তা सः-এর সাথে पठति বসে।' }
+    ],
+    st_5: [
+      { type: 'tiles', sutra: '१.४.१४ सुप्तिङन्तं पदम्', prompt: 'বাক্য গঠন করুন: বালক বিদ্যালয়ে যায়', hint: 'कर्ता + कर्म + क्रिया।', speak: 'बालकः विद्यालयं गच्छति', options: [], tiles: ['विद्यालयं', 'गच्छति', 'बालकः'], answer: ['बालकः', 'विद्यालयं', 'गच्छति'], explain: 'बालकः (কর্তা) + विद्यालयं (কর্ম) + गच्छति (ক্রিয়া)।' },
+      { type: 'mcq', sutra: '२.३.१ अनभिहिते', prompt: '"আমি বই পড়ি" — শুদ্ধ সংস্কৃত বাক্য কোনটি?', hint: 'अहम्-এর সাথে उत्तम पुरुष।', speak: 'अहं पुस्तकं पठामि', options: ['अहं पुस्तकं पठामि', 'अहं पुस्तकं पठति', 'सः पुस्तकं पठामि', 'त्वं पुस्तकं पठामि'], answer: 'अहं पुस्तकं पठामि', explain: 'अहम्-এর সাথে पठामि হয়।' }
+    ],
+    st_6: [
+      { type: 'mcq', sutra: '६.१.८७ आद्गुणः', prompt: 'उप + इन्द्रः মিলিত হয়ে কী হয়?', hint: 'अ + इ -> ए।', speak: 'उपेन्द्रः', options: ['उपेन्द्रः', 'उपइन्द्रः', 'उपौन्द्रः', 'उपारः'], answer: 'उपेन्द्रः', explain: 'गुण एकादेश হয়ে उपेन्द्रः হয়।' },
+      { type: 'tiles', sutra: '६.१.७७ इको यणचि', prompt: 'বাক্যে প্রয়োগ সাজান: सु स्वागतम्', hint: 'सु + आगतम् -> स्वागतम्।', speak: 'सुस्वागतम्', options: [], tiles: ['आगतम्', 'सु', 'स्वागतम्'], answer: ['सु', 'आगतम्'], explain: 'इ-কারের স্থানে य্ হয়ে स्वागतम्।' }
+    ],
+    st_7: [
+      { type: 'mcq', sutra: '२.३.१ अनभिहिते', prompt: 'কর্মে কোন বিভক্তি হয়?', hint: 'অনভিহিত কর্মে।', speak: 'द्वितीया', options: ['द्वितीया', 'तृतीया', 'पञ्चमी', 'सप्तमी'], answer: 'द्वितीया', explain: 'অনভিহিত কর্মে द्वितीया विभक्ति হয়।' },
+      { type: 'tiles', sutra: '१.४.१४ सुप्तिङन्तं पदम्', prompt: 'বাক্য সাজান: रामेण बाणेन हतः', hint: 'करणे तृतीया।', speak: 'रामेण हतः', options: [], tiles: ['हतः', 'रामेण'], answer: ['रामेण', 'हतः'], explain: 'करणे तृतीया অনুযায়ী रामेण।' }
+    ],
+    st_8: [
+      { type: 'mcq', sutra: '१.१.२ अदेङ् गुणः', prompt: 'ভাষার মূল একক হিসেবে বাক্য-বোধের গুরুত্ব কোন গ্রন্থে বিশেষভাবে আলোচিত?', hint: 'शब्दब्रह्म ও स्फोट।', speak: 'वाक्यपदीयम्', options: ['वाक्यपदीयम्', 'अमरकोशः', 'छन्दःशास्त्रम्', 'निरुक्तम्'], answer: 'वाक्यपदीयम्', explain: 'वाक्यपदीयम्-এ বাক্য ও শব্দের অর্থবোধ আলোচিত।' },
+      { type: 'tiles', sutra: '१.४.१४ सुप्तिङन्तं पदम्', prompt: 'সূক্তি সাজান: सत्यं वद', hint: 'সত্য বলো।', speak: 'सत्यं वद', options: [], tiles: ['वद', 'सत्यं'], answer: ['सत्यं', 'वद'], explain: 'सत्यं वद — প্রাঞ্জল ব্যবহারিক নির্দেশ।' }
+    ]
+  };
 
   const FALLBACK_SUTRAS = [
     { code: '१.१.१', name: 'वृद्धिरादैच्', meaning: 'आ, ऐ, औ — वृद्धि संज्ञा।' },
     { code: '१.१.२', name: 'अदेङ् गुणः', meaning: 'अ, ए, ओ — गुण संज्ञा।' },
     { code: '१.३.१', name: 'भूवादयो धातवः', meaning: 'क्रियावाची धातुसंज्ञा।' },
     { code: '१.४.१४', name: 'सुप्तिङन्तं पदम्', meaning: 'वाक्य-प्रयोगयोग्य पदसंज्ञा।' },
+    { code: '२.३.१', name: 'अनभिहिते', meaning: 'विभक्ति-प्रयोगस्य सामान्य अधिकारः।' },
     { code: '६.१.७७', name: 'इको यणचि', meaning: 'अच् परे इ, उ, ऋ, लृ स्थाने य, व, र, ल।' },
     { code: '६.१.८७', name: 'आद्गुणः', meaning: 'अ/आ + अच् परे गुण एकादेश।' },
-    { code: '६.१.१०१', name: 'अकः सवर्णे दीर्घः', meaning: 'अक् + सवर्ण अच् परे दीर्घ एकादेश।' },
-    { code: '८.४.४०', name: 'स्तोः श्चुना श्चुः', meaning: 'सकार-तवर्गस्य शकार-चवर्गाभ्यां योगे श्चुत्वम्।' }
+    { code: '६.१.१०१', name: 'अकः सवर्णे दीर्घः', meaning: 'अक् + सवर्ण अच् परे दीर्घ एकादेश।' }
   ];
 
   const VERIFIED_SUTRA_REGISTRY = {
     '१.१.१': 'वृद्धिरादैच्',
     '१.१.२': 'अदेङ् गुणः',
-    '१.१.३': 'इको गुणवृद्धी',
     '१.१.९': 'तुल्यास्यप्रयत्नं सवर्णम्',
-    '१.१.४५': 'इगन्तस्य च',
     '१.२.४५': 'अर्थवदधातुरप्रत्ययः प्रातिपदिकम्',
     '१.३.१': 'भूवादयो धातवः',
     '१.४.१४': 'सुप्तिङन्तं पदम्',
     '२.३.१': 'अनभिहिते',
-    '३.१.९१': 'धातोः',
     '६.१.७७': 'इको यणचि',
     '६.१.८७': 'आद्गुणः',
-    '६.१.१०१': 'अकः सवर्णे दीर्घः',
-    '६.१.१०९': 'एङः पदान्तादति',
-    '८.२.१': 'पूर्वत्रासिद्धम्',
-    '८.४.४०': 'स्तोः श्चुना श्चुः'
+    '६.१.१०१': 'अकः सवर्णे दीर्घः'
   };
 
   const SUTRA_CODE_REGEX = /[१-९०]+\.[१-९०]+\.[१-९०]+/;
-  const STRICT_GROUNDING_HEADER = `
-STRICT GROUNDING RULES:
-- Every grammar rule, sandhi, samjna, dhatu, or prakriya MUST map to an authentic Paninian sutra.
-- NEVER invent sutra numbers or non-Paninian rules.
-- LANGUAGE-FIRST: Prioritize living Sanskrit usage, pronunciation, vocabulary, verbs, and sentence construction over dry grammar memorization.
-`;
 
   let state = {
     xp: 0,
@@ -49,14 +83,14 @@ STRICT GROUNDING RULES:
     soundEnabled: true,
     theme: 'light',
     activeTab: 'path',
-    activeLessonId: null,
+    activeLessonId: 'st_1',
     completedLessons: [],
     lessons: [],
     sutras: [...FALLBACK_SUTRAS],
     memoryTopics: []
   };
 
-  let session = { lessonId: null, index: 0, selectedMcq: null, selectedTiles: [], checked: false, isCorrect: false, coachLine: '' };
+  let session = { lessonId: 'st_1', index: 0, selectedMcq: null, selectedTiles: [], checked: false, isCorrect: false, coachLine: '' };
   let isAiBusy = false;
   let sharedAudioCtx = null;
 
@@ -79,33 +113,43 @@ STRICT GROUNDING RULES:
     const text = String(rawSutra || fallbackSutra || '').trim();
     const match = text.match(SUTRA_CODE_REGEX);
     if (match && VERIFIED_SUTRA_REGISTRY[match[0]]) return `${match[0]} ${VERIFIED_SUTRA_REGISTRY[match[0]]}`;
-    const entry = Object.entries(VERIFIED_SUTRA_REGISTRY).find(([, name]) => text.includes(name));
-    if (entry) return `${entry[0]} ${entry[1]}`;
     return '१.४.१४ सुप्तिङन्तं पदम्';
   }
 
-  function buildFallbackLessonsFromSyllabus(syllabusJson) {
-    const stages = Array.isArray(syllabusJson?.stages) ? syllabusJson.stages : [];
-    return stages.map((st, idx) => ({
-      id: st.id || `stage_${idx}`,
-      level: idx,
-      stage: st.stage,
-      title_bn: st.title_bn,
-      title_sa: st.title_sa,
-      desc: st.desc,
-      character: st.character || ['peacock', 'owl', 'panini'][idx % 3],
-      aiGenerated: false,
-      items: []
-    }));
+  function buildLessons(syllabusJson) {
+    const rawStages = Array.isArray(syllabusJson?.stages) && syllabusJson.stages.length ? syllabusJson.stages : FALLBACK_STAGES;
+    return rawStages.map((st, idx) => {
+      const id = st.id || `st_${idx + 1}`;
+      const baseItems = BUILTIN_ITEMS_BY_STAGE[id] || BUILTIN_ITEMS_BY_STAGE.st_5;
+      return {
+        id,
+        level: idx,
+        stage: st.stage || `ধাপ ${idx + 1}`,
+        title_bn: st.title_bn || 'সংস্কৃত ভাষাশিক্ষা',
+        title_sa: st.title_sa || 'संस्कृतशिक्षा',
+        desc: st.desc || 'বাক্য নির্মাণ ও ভাষাশিক্ষা।',
+        character: st.character || ['peacock', 'owl', 'panini'][idx % 3],
+        items: baseItems.map((x) => ({ ...x, options: [...(x.options || [])], tiles: [...(x.tiles || [])], answer: Array.isArray(x.answer) ? [...x.answer] : x.answer }))
+      };
+    });
   }
 
   function loadState(syllabusJson) {
+    const defaultLessons = buildLessons(syllabusJson);
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (raw) state = { ...state, ...raw };
+      if (raw && typeof raw === 'object') {
+        state = { ...state, ...raw };
+      }
     } catch {}
     if (!Array.isArray(state.lessons) || state.lessons.length === 0) {
-      state.lessons = buildFallbackLessonsFromSyllabus(syllabusJson);
+      state.lessons = defaultLessons;
+    } else {
+      state.lessons = state.lessons.map((l, idx) => ({
+        ...defaultLessons[idx],
+        ...l,
+        items: Array.isArray(l.items) && l.items.length ? l.items : (defaultLessons[idx]?.items || BUILTIN_ITEMS_BY_STAGE.st_5)
+      }));
     }
     if (!Array.isArray(state.sutras) || state.sutras.length === 0) {
       state.sutras = [...FALLBACK_SUTRAS];
@@ -126,14 +170,18 @@ STRICT GROUNDING RULES:
   }
 
   async function callGemini(prompt, expectJson = true) {
-    if (isAiBusy) throw new Error('ইতিমধ্যে একটি কন্টেন্ট তৈরি হচ্ছে, একটু অপেক্ষা করুন।');
+    if (isAiBusy) throw new Error('আগের অনুরোধটি চলছে, একটু অপেক্ষা করুন।');
     isAiBusy = true;
     try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
       const res = await fetch(`${WORKER_PROXY_URL.replace(/\/+$/, '')}/api/gemini`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, expectJson, temperature: 0.85 })
+        body: JSON.stringify({ prompt, expectJson, temperature: 0.8 }),
+        signal: controller.signal
       });
+      clearTimeout(timer);
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || `সার্ভিস ত্রুটি (${res.status})`);
       return data.data;
@@ -146,8 +194,8 @@ STRICT GROUNDING RULES:
     if (!Array.isArray(rawItems)) return [];
     return rawItems.map((it, idx) => {
       const type = it?.type === 'tiles' ? 'tiles' : 'mcq';
-      const options = Array.isArray(it?.options) && it.options.length >= 2 ? it.options.slice(0, 4).map(String) : ['अ', 'आ', 'इ', 'ई'];
-      let tiles = Array.isArray(it?.tiles) && it.tiles.length >= 2 ? it.tiles.map(String) : ['अहम्', 'गच्छामि', 'विद्यालयम्'];
+      const options = Array.isArray(it?.options) && it.options.length >= 2 ? it.options.slice(0, 4).map(String) : ['अहम्', 'त्वम्', 'सः', 'वयम'];
+      let tiles = Array.isArray(it?.tiles) && it.tiles.length >= 2 ? it.tiles.map(String) : ['अहम्', 'गच्छामि', 'गृहम्'];
       let answer = it?.answer;
       if (type === 'tiles') {
         if (!Array.isArray(answer) || answer.length === 0) answer = tiles.slice(0, 2);
@@ -157,102 +205,61 @@ STRICT GROUNDING RULES:
         answer = String(answer || options[0]);
         if (!options.includes(answer)) options[0] = answer;
       }
-      const groundedSutra = normalizeSutraReference(it?.sutra, fallbackSutra);
-      const rawExplain = String(it?.explain || '').trim();
-      const explain = rawExplain || `প্রামাণ্য ব্যাখ্যা। (সূত্র: ${groundedSutra})`;
+      const sutra = normalizeSutraReference(it?.sutra, fallbackSutra);
       return {
         type,
-        sutra: groundedSutra,
+        sutra,
         prompt: String(it?.prompt || `संस्कृत अभ्यासः #${idx + 1}`),
-        hint: String(it?.hint || `সূত্র ${groundedSutra} যাচাই করুন।`),
+        hint: String(it?.hint || `সূত্র ${sutra} যাচাই করুন।`),
         speak: String(it?.speak || it?.prompt || ''),
         options,
         tiles,
         answer,
-        explain
+        explain: String(it?.explain || `প্রামাণ্য ব্যাখ্যা। (${sutra})`)
       };
     });
   }
 
   async function generateAiItemsForLesson(lesson, count = 4) {
-    const avoid = state.memoryTopics.slice(-16).join(', ') || 'None';
-    const prompt = `
-${STRICT_GROUNDING_HEADER}
-Generate ${count} fresh, accurate, language-first Sanskrit learning items for:
-Stage: ${lesson.stage} | Topic: ${lesson.title_bn} (${lesson.title_sa}) | Focus: ${lesson.desc}
-Avoid repeating: [${avoid}]
-Mix "mcq" and "tiles". Return ONLY JSON array of objects with keys: type, sutra, prompt, hint, speak, options, tiles, answer, explain.
-`;
+    const prompt = `Generate ${count} fresh language-first Sanskrit learning items for Stage: ${lesson.stage} (${lesson.title_bn}). Mix "mcq" and "tiles". Return ONLY JSON array of objects with keys: type, sutra, prompt, hint, speak, options, tiles, answer, explain.`;
     const data = await callGemini(prompt, true);
-    const items = normalizeItems(data, lesson.title_sa);
-    items.forEach((x) => {
-      const tag = `${lesson.id}:${x.prompt.slice(0, 24)}`;
-      if (!state.memoryTopics.includes(tag)) {
-        state.memoryTopics.push(tag);
-        if (state.memoryTopics.length > 60) state.memoryTopics.shift();
-      }
-    });
-    return items;
+    return normalizeItems(data, lesson.title_sa);
   }
 
   async function generateNewAiLevel() {
     const nextNum = state.lessons.length + 1;
     const charPool = ['peacock', 'owl', 'panini'];
-    const character = charPool[nextNum % charPool.length];
     const trackCycle = [
       '১. বর্ণপরিচয়', '২. উচ্চারণ', '৩. নূতন শব্দের প্রয়োগ', '৪. নূতন ক্রিয়ার প্রয়োগ',
       '৫. বাক্য গঠন', '৬. লঘুসিদ্ধান্ত অনুসারে ভাষাশিক্ষা', '৭. সিদ্ধান্তকৌমুদী অনুসারে ভাষাশিক্ষা', '৮. গভীর গ্রন্থ অনুসারে ভাষাশিক্ষা'
     ];
-    const suggestedStage = trackCycle[(nextNum - 1) % trackCycle.length];
-    showToast('✨ নতুন ভাষাশিক্ষা ধাপ তৈরি হচ্ছে...');
+    const stage = trackCycle[(nextNum - 1) % trackCycle.length];
+    const newLesson = {
+      id: `lvl_${Date.now()}`,
+      level: nextNum,
+      stage,
+      title_bn: `ব্যবহারিক বাক্য ও ভাষা ধাপ ${nextNum}`,
+      title_sa: `वाक्याभ्यासः ${nextNum}`,
+      desc: 'নতুন শব্দ, ক্রিয়া ও বাক্য গঠনের অনুশীলন।',
+      character: charPool[nextNum % charPool.length],
+      items: BUILTIN_ITEMS_BY_STAGE.st_5.map((x) => ({ ...x, options: [...x.options], tiles: [...x.tiles], answer: Array.isArray(x.answer) ? [...x.answer] : x.answer }))
+    };
     try {
-      const meta = await callGemini(`
-${STRICT_GROUNDING_HEADER}
-Create a new Duolingo-style Sanskrit LANGUAGE-FIRST learning level (#${nextNum}) under track "${suggestedStage}".
-Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa": "...", "desc": "..." }
-`, true);
-      const newLesson = {
-        id: `lvl_${Date.now()}`,
-        level: nextNum,
-        stage: String(meta?.stage || suggestedStage),
-        title_bn: String(meta?.title_bn || `ভাষা ও বাক্য ধাপ ${nextNum}`),
-        title_sa: String(meta?.title_sa || `वाक्याभ्यासः ${nextNum}`),
-        desc: String(meta?.desc || 'বাক্য নির্মাণ ও ভাষাশিক্ষা।'),
-        character,
-        aiGenerated: true,
-        items: []
-      };
-      newLesson.items = await generateAiItemsForLesson(newLesson, 4);
-      state.lessons.push(newLesson);
-      saveState();
-      renderSidebarAndPath();
-      startLesson(newLesson.id);
-      showToast('🎉 নতুন ধাপ প্রস্তুত!');
-    } catch (err) {
-      showToast(err.message);
-    }
-  }
-
-  async function generateAiCoachLine(q, isCorrect) {
-    try {
-      const res = await callGemini(
-        `${STRICT_GROUNDING_HEADER}Give a 1-sentence friendly Duolingo-style Bengali+Sanskrit coach feedback strictly citing ${q.sutra} for ${isCorrect ? 'CORRECT' : 'INCORRECT'} answer on "${q.prompt}".`,
-        false
-      );
-      return String(res || '').trim().slice(0, 180);
+      const aiItems = await generateAiItemsForLesson(newLesson, 4);
+      if (aiItems.length) newLesson.items = aiItems;
+      showToast('🎉 নতুন ধাপ যুক্ত হয়েছে!');
     } catch {
-      return isCorrect ? `साधु! ${q.sutra} অনুযায়ী দারুণ এগোচ্ছেন।` : `আরেকবার ${q.sutra} সূত্রটি দেখে নিন।`;
+      showToast('অফলাইন নমুনা দিয়ে নতুন ধাপ যুক্ত হয়েছে।');
     }
+    state.lessons.push(newLesson);
+    saveState();
+    renderSidebarAndPath();
+    startLesson(newLesson.id, false);
   }
 
   async function generateMoreAiSutras() {
-    const existing = state.sutras.map((s) => s.code).join(', ');
-    showToast('✨ যাচাইকৃত নতুন সূত্র আনা হচ্ছে...');
     try {
-      const arr = await callGemini(
-        `${STRICT_GROUNDING_HEADER}Return a JSON array of 4 authentic sutras NOT in [${existing}] with keys: code, name, meaning (Bengali).`,
-        true
-      );
+      const arr = await callGemini('Return a JSON array of 2 authentic Paninian sutras with keys: code, name, meaning (Bengali).', true);
       if (Array.isArray(arr)) {
         const seen = new Set(state.sutras.map((x) => x.code));
         arr.forEach((s) => {
@@ -265,10 +272,10 @@ Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa":
         });
         saveState();
         renderSutrasGrid();
-        showToast('✅ যাচাইকৃত নতুন সূত্র যুক্ত হয়েছে!');
+        showToast('✅ নতুন সূত্র যুক্ত হয়েছে!');
       }
     } catch (err) {
-      showToast(err.message);
+      showToast(err.message || 'সূত্র আনা যায়নি।');
     }
   }
 
@@ -311,12 +318,12 @@ Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa":
   function renderCharacterSvg(kind, mood = 'idle') {
     const animClass = mood === 'happy' ? 'char-happy' : mood === 'wrong' ? 'char-wrong' : 'char-float';
     if (kind === 'peacock') {
-      return `<div class="${animClass}"><svg width="118" height="118" viewBox="0 0 140 140"><circle cx="70" cy="70" r="56" fill="#e0f2fe" stroke="#0284c7" stroke-width="3.5"/><ellipse cx="70" cy="84" rx="28" ry="32" fill="#0d9488"/><circle cx="70" cy="48" r="21" fill="#14b8a6"/><circle cx="62" cy="45" r="4.5" fill="#fff"/><circle cx="78" cy="45" r="4.5" fill="#fff"/><circle cx="63" cy="45" r="2.2" fill="#0f172a"/><circle cx="79" cy="45" r="2.2" fill="#0f172a"/><polygon points="70,50 62,60 78,60" fill="#f59e0b"/><line x1="70" y1="27" x2="70" y2="14" stroke="#0284c7" stroke-width="3"/><circle cx="70" cy="12" r="5" fill="#eab308"/></svg></div>`;
+      return `<div class="${animClass}"><svg width="118" height="118" viewBox="0 0 140 140"><circle cx="70" cy="70" r="56" fill="#e0f2fe" stroke="#0284c7" stroke-width="3.5"/><ellipse cx="70" cy="84" rx="28" ry="32" fill="#0d9488"/><circle cx="70" cy="48" r="21" fill="#14b8a6"/><circle cx="62" cy="45" r="4.5" fill="#fff"/><circle cx="78" cy="45" r="4.5" fill="#fff"/><circle cx="63" cy="45" r="2.2" fill="#0f172a"/><circle cx="79" cy="45" r="2.2" fill="#0f172a"/><polygon points="70,50 62,60 78,60" fill="#f59e0b"/></svg></div>`;
     }
     if (kind === 'owl') {
       return `<div class="${animClass}"><svg width="118" height="118" viewBox="0 0 140 140"><circle cx="70" cy="70" r="56" fill="#fef3c7" stroke="#d97706" stroke-width="3.5"/><ellipse cx="70" cy="78" rx="34" ry="38" fill="#92400e"/><circle cx="56" cy="64" r="14" fill="#fff"/><circle cx="84" cy="64" r="14" fill="#fff"/><circle cx="56" cy="64" r="6" fill="#0f172a"/><circle cx="84" cy="64" r="6" fill="#0f172a"/><polygon points="70,70 62,82 78,82" fill="#f97316"/></svg></div>`;
     }
-    return `<div class="${animClass}"><svg width="118" height="118" viewBox="0 0 140 140"><circle cx="70" cy="70" r="56" fill="#ffefd4" stroke="#e06d1b" stroke-width="3.5"/><path d="M32 54 Q70 10 108 54 Z" fill="#c7540f"/><circle cx="70" cy="68" r="30" fill="#fde68a" stroke="#b45309" stroke-width="2.5"/><circle cx="58" cy="63" r="5.5" fill="#fff"/><circle cx="82" cy="63" r="5.5" fill="#fff"/><circle cx="59" cy="63" r="2.8" fill="#0f172a"/><circle cx="83" cy="63" r="2.8" fill="#0f172a"/><path d="M58 80 Q70 91 82 80" fill="none" stroke="#78350f" stroke-width="3" stroke-linecap="round"/><path d="M44 86 Q70 124 96 86 Q70 104 44 86 Z" fill="#fff"/></svg></div>`;
+    return `<div class="${animClass}"><svg width="118" height="118" viewBox="0 0 140 140"><circle cx="70" cy="70" r="56" fill="#ffefd4" stroke="#e06d1b" stroke-width="3.5"/><path d="M32 54 Q70 10 108 54 Z" fill="#c7540f"/><circle cx="70" cy="68" r="30" fill="#fde68a" stroke="#b45309" stroke-width="2.5"/><circle cx="58" cy="63" r="5.5" fill="#fff"/><circle cx="82" cy="63" r="5.5" fill="#fff"/><circle cx="59" cy="63" r="2.8" fill="#0f172a"/><circle cx="83" cy="63" r="2.8" fill="#0f172a"/></svg></div>`;
   }
 
   function renderSidebarAndPath() {
@@ -331,12 +338,10 @@ Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa":
       const sideBtn = document.createElement('button');
       sideBtn.type = 'button';
       sideBtn.className = `w-full text-left p-2.5 rounded-xl border text-xs transition ${
-        state.activeLessonId === l.id
-          ? 'bg-saffron-500 text-white border-saffron-500 font-bold'
-          : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-saffron-500'
+        state.activeLessonId === l.id ? 'bg-saffron-500 text-white border-saffron-500 font-bold' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-saffron-500'
       }`;
       sideBtn.innerHTML = `<div class="flex items-center justify-between"><span>${done ? '✅' : '✨'} ${escapeHtml(l.stage)}</span><span class="sanskrit-text text-[11px]">${escapeHtml(l.title_sa)}</span></div><div class="mt-0.5 opacity-90">${escapeHtml(l.title_bn)}</div>`;
-      sideBtn.addEventListener('click', () => startLesson(l.id));
+      sideBtn.addEventListener('click', () => startLesson(l.id, false));
       side.appendChild(sideBtn);
 
       const align = idx % 2 === 0 ? 'sm:ml-4' : 'sm:ml-24';
@@ -351,14 +356,14 @@ Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa":
             <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(l.desc)}</p>
           </div>
         </div>
-        <button type="button" class="duo-btn px-5 py-2.5 rounded-xl text-xs font-extrabold text-white shrink-0 ${done ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-saffron-500 hover:bg-saffron-600'}">${done ? 'নতুন সেট ▶' : 'শুরু করুন ▶'}</button>
+        <button type="button" class="duo-btn px-5 py-2.5 rounded-xl text-xs font-extrabold text-white shrink-0 ${done ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-saffron-500 hover:bg-saffron-600'}">${done ? 'আবার করুন ▶' : 'শুরু করুন ▶'}</button>
       `;
-      node.querySelector('button').addEventListener('click', () => startLesson(l.id, true));
+      node.querySelector('button').addEventListener('click', () => startLesson(l.id, false));
       path.appendChild(node);
     });
   }
 
-  async function startLesson(lessonId, forceFreshAi = false) {
+  async function startLesson(lessonId, tryRemote = false) {
     const lesson = state.lessons.find((x) => x.id === lessonId) || state.lessons[0];
     if (!lesson) return;
     state.activeLessonId = lesson.id;
@@ -366,18 +371,15 @@ Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa":
     session = { lessonId: lesson.id, index: 0, selectedMcq: null, selectedTiles: [], checked: false, isCorrect: false, coachLine: '' };
     switchTab('practice');
 
-    if (!lesson.items || lesson.items.length === 0 || forceFreshAi) {
-      if ($('qPromptText')) $('qPromptText').textContent = '✨ প্রশ্ন ও অনুশীলন তৈরি হচ্ছে...';
-      if ($('qAnswerArea')) $('qAnswerArea').innerHTML = '<div class="p-6 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse text-xs text-center">নতুন প্রশ্ন আসছে...</div>';
+    if (!lesson.items || lesson.items.length === 0) {
+      lesson.items = BUILTIN_ITEMS_BY_STAGE[lesson.id] || BUILTIN_ITEMS_BY_STAGE.st_5;
+    }
+    if (tryRemote) {
       try {
-        const fresh = await generateAiItemsForLesson(lesson, 4);
-        if (fresh.length > 0) {
-          lesson.items = forceFreshAi && lesson.items?.length ? [...fresh, ...lesson.items.slice(0, 4)] : fresh;
-          saveState();
-        }
-      } catch (err) {
-        showToast(err.message);
-      }
+        const fresh = await generateAiItemsForLesson(lesson, 3);
+        if (fresh.length) lesson.items = [...fresh, ...lesson.items];
+        saveState();
+      } catch {}
     }
     renderPracticeQuestion();
     $('sidebar')?.classList.add('-translate-x-full');
@@ -389,7 +391,7 @@ Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa":
     const q = lesson?.items?.[session.index];
     if (!q) return;
 
-    const pct = Math.round((session.index / lesson.items.length) * 100);
+    const pct = Math.round(((session.index + 1) / lesson.items.length) * 100);
     if ($('lessonProgressBar')) $('lessonProgressBar').style.width = `${pct}%`;
     if ($('lessonStepLabel')) $('lessonStepLabel').textContent = `${session.index + 1}/${lesson.items.length}`;
     if ($('stageCharacter')) $('stageCharacter').innerHTML = renderCharacterSvg(lesson.character, session.checked ? (session.isCorrect ? 'happy' : 'wrong') : 'idle');
@@ -453,7 +455,7 @@ Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa":
     $('btnCheckAnswer')?.classList.toggle('hidden', session.checked);
   }
 
-  async function checkCurrentAnswer() {
+  function checkCurrentAnswer() {
     const lesson = state.lessons.find((x) => x.id === session.lessonId) || state.lessons[0];
     const q = lesson?.items?.[session.index];
     if (!q) return;
@@ -464,7 +466,7 @@ Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa":
 
     session.checked = true;
     session.isCorrect = ok;
-    session.coachLine = await generateAiCoachLine(q, ok);
+    session.coachLine = ok ? `साधु! ${q.sutra} অনুযায়ী দারুণ এগোচ্ছেন।` : `আরেকবার ${q.sutra} সূত্রটি দেখে নিন।`;
 
     const banner = $('feedbackBanner');
     const nextBtn = $('btnNextQuestion');
@@ -488,7 +490,7 @@ Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa":
     renderPracticeQuestion();
   }
 
-  async function nextQuestion() {
+  function nextQuestion() {
     const lesson = state.lessons.find((x) => x.id === session.lessonId) || state.lessons[0];
     if (session.index + 1 < lesson.items.length) {
       session.index += 1;
@@ -504,8 +506,8 @@ Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa":
       playSfx('complete');
       saveState();
       renderSidebarAndPath();
-      showToast(`🏆 "${lesson.title_bn}" সম্পন্ন! পরবর্তী সেট তৈরি হচ্ছে...`);
-      await startLesson(lesson.id, true);
+      showToast(`🏆 "${lesson.title_bn}" সম্পন্ন!`);
+      switchTab('path');
     }
   }
 
@@ -557,8 +559,6 @@ Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa":
     area.innerHTML = `
       <h1 style="font-size:20px;color:#a33f0d;">संस्कृत-लीला — সম্পূর্ণ গাইড</h1>
       ${state.lessons.map((l) => `<div class="print-avoid-break" style="border:1px solid #cbd5e1;padding:8px;margin:8px 0;"><strong>${escapeHtml(l.stage)} — ${escapeHtml(l.title_bn)}</strong><div>${escapeHtml(l.desc)}</div></div>`).join('')}
-      <h2 style="font-size:16px;margin-top:14px;">সূত্রকোষ</h2>
-      ${state.sutras.map((s) => `<div class="print-avoid-break" style="border:1px solid #cbd5e1;padding:8px;margin:8px 0;"><strong>${escapeHtml(s.code)} — ${escapeHtml(s.name)}</strong><div>${escapeHtml(s.meaning)}</div></div>`).join('')}
     `;
     let cleaned = false;
     const cleanup = () => {
@@ -573,10 +573,12 @@ Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa":
   }
 
   async function loadSyllabusJson() {
-    const candidates = ['./sanskrit_syllabus.json', '/sanskrit_syllabus.json'];
-    for (const url of candidates) {
+    for (const url of ['./sanskrit_syllabus.json', '/sanskrit_syllabus.json']) {
       try {
-        const res = await fetch(url, { cache: 'no-store' });
+        const controller = new AbortController();
+        const t = setTimeout(() => controller.abort(), 3000);
+        const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        clearTimeout(t);
         if (res.ok) return await res.json();
       } catch {}
     }
@@ -610,15 +612,16 @@ Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa":
     $('btnAiMoreSutras')?.addEventListener('click', generateMoreAiSutras);
     $('btnAiMoreQuestions')?.addEventListener('click', async () => {
       const lesson = state.lessons.find((x) => x.id === session.lessonId) || state.lessons[0];
-      showToast('⚡ আরও ৫টি প্রশ্ন যোগ হচ্ছে...');
       try {
-        const more = await generateAiItemsForLesson(lesson, 5);
+        const more = await generateAiItemsForLesson(lesson, 3);
         lesson.items = [...(lesson.items || []), ...more];
         saveState();
-        renderPracticeQuestion();
-        showToast('✅ ৫টি নতুন প্রশ্ন যুক্ত হয়েছে!');
-      } catch (err) {
-        showToast(err.message);
+        showToast('✅ নতুন প্রশ্ন যুক্ত হয়েছে!');
+      } catch {
+        const extra = (BUILTIN_ITEMS_BY_STAGE[lesson.id] || BUILTIN_ITEMS_BY_STAGE.st_5).map((x) => ({ ...x, options: [...x.options], tiles: [...x.tiles], answer: Array.isArray(x.answer) ? [...x.answer] : x.answer }));
+        lesson.items = [...(lesson.items || []), ...extra];
+        saveState();
+        showToast('✅ অনুশীলন প্রশ্ন যুক্ত হয়েছে!');
       }
     });
     $('btnPrintGuide')?.addEventListener('click', printGuide);
@@ -626,5 +629,9 @@ Return ONLY JSON: { "stage": "${suggestedStage}", "title_bn": "...", "title_sa":
     $('btnResetDuo')?.addEventListener('click', () => { localStorage.removeItem(STORAGE_KEY); location.reload(); });
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
