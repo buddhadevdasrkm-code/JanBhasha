@@ -239,36 +239,62 @@
 
       const TIERS = {
         tier1: {
-          key: 'tier1',
           label: '১. বাক্যাংশ',
-          subtitle: 'পদবন্ধ, ছোট বাক্যাংশ ও দৈনন্দিন শব্দগুচ্ছ (৫০টি বিভাগ)',
-          badgeClass: 'text-emerald-700 dark:text-emerald-300'
+          subtitle: 'স্তর ১: শুদ্ধ পদবন্ধ ও বাক্যাংশ',
+          badgeClass: 'text-emerald-600 dark:text-emerald-400'
         },
         tier2: {
-          key: 'tier2',
           label: '২. নানান বাক্য',
-          subtitle: 'প্রশ্নবোধক, নির্দেশাত্মক, কালবাচক ও নানান বাক্য (৫০টি বিভাগ)',
-          badgeClass: 'text-saffron-700 dark:text-amber-300'
+          subtitle: 'স্তর ২: কর্তা-কর্ম-ক্রিয়া ও কারক-বিভক্তির বাক্য',
+          badgeClass: 'text-indigo-600 dark:text-indigo-400'
         },
         tier3: {
-          key: 'tier3',
           label: '৩. উচ্চমানের বাক্য',
-          subtitle: 'যৌগিক, ভাবগম্ভীর, সুভাষিত ও সুসংগঠিত বাক্য (৫০টি বিভাগ)',
-          badgeClass: 'text-indigo-700 dark:text-indigo-300'
+          subtitle: 'স্তর ৩: সাপেক্ষ, যৌগিক ও সুভাষিত বাক্য',
+          badgeClass: 'text-amber-600 dark:text-amber-400'
         }
       };
 
       const TOPIC_SEEDS = [
-        'অভিবাদন ও কুশল', 'পরিচয় ও নাম', 'পরিবার ও স্বজন', 'বিদ্যালয় ও পাঠ', 'পুস্তক ও লেখনি',
-        'জল ও প্রকৃতি', 'সূর্য ও আকাশ', 'বৃক্ষ ও ফুল', 'পশু ও পাখি', 'খাদ্য ও ফল',
-        'সময় ও প্রহর', 'দিন ও বার', 'ঋতু ও বর্ষা', 'ভ্রমণ ও পথ', 'বাজার ও ক্রয়',
-        'গৃহ ও কক্ষ', 'বস্ত্র ও সাজ', 'স্বাস্থ্য ও দেহ', 'ক্রীড়া ও ব্যায়াম', 'সংগীত ও নৃত্য',
-        'প্রশ্ন ও উত্তর', 'অনুরোধ ও আদেশ', 'নিষেধ ও সতর্কতা', 'আনন্দ ও প্রশংসা', 'দুঃখ ও সহানুভূতি',
-        'সহায়তা ও কৃতজ্ঞতা', 'দিক ও দূরত্ব', 'সংখ্যা ও গণনা', 'রঙ ও রূপ', 'আকার ও পরিমাপ',
-        'কাজ ও কর্মী', 'কৃষি ও ক্ষেত', 'নদী ও সাগর', 'পর্বত ও বন', 'নগর ও গ্রাম',
-        'উৎসব ও আনন্দ', 'অতিথি ও আপ্যায়ন', 'সম্মতি ও অস্বীকৃতি', 'তুলনা ও শ্রেষ্ঠত্ব', 'কারণ ও ফল',
-        'শর্ত ও সম্ভাবনা', 'অতীতের ঘটনা', 'ভবিষ্যতের পরিকল্পনা', 'অভ্যাস ও নিয়ম', 'বক্তব্য ও আলোচনা',
-        'উপদেশ ও নীতি', 'সততা ও চরিত্র', 'মৈত্রী ও সমাজ', 'জ্ঞান ও অনুসন্ধান', 'সংক্ষিপ্ত সংলাপ'
+        'অভিবাদন', 'দৈনন্দিন পরিচয়', 'পরিবার', 'বিদ্যালয়', 'প্রকৃতি', 'সময়', 'খাদ্য', 'ভ্রমণ',
+        'পাঠশালা', 'বন্ধুত্ব', 'ক্রীড়া', 'উৎসব', 'স্বাস্থ্য', 'সেবা', 'পরিশ্রম', 'সত্যভাষণ',
+        'বিনয়', 'ধৈর্য', 'সৎসঙ্গ', 'জ্ঞান', 'কলা', 'সঙ্গীত', 'কৃষি', 'নগরজীবন', 'অতিথি'
+      ];
+
+      // Gender-matched Sanskrit phrase bank (linga, vachana & vibhakti aligned with 'अस्ति')
+      const PHRASE_BANK_STRICT = [
+        { sa: 'शुभं प्रभातम्', bn: 'শুভ সকাল', locSa: 'अत्र शुभं प्रभातम् अस्ति।', locBn: 'এখানে শুভ সকাল বিরাজ করছে।', note: 'নপুংসকলিঙ্গ একবচন (प्रथमा)' },
+        { sa: 'शीतलं जलम्', bn: 'ঠান্ডা জল', locSa: 'अत्र शीतलं जलम् अस्ति।', locBn: 'এখানে ঠান্ডা জল আছে।', note: 'নপুংসকলিঙ্গ একবচন (प्रथमा)' },
+        { sa: 'मधुरं फलम्', bn: 'মিষ্টি ফল', locSa: 'अत्र मधुरं फलम् अस्ति।', locBn: 'এখানে মিষ্টি ফল আছে।', note: 'নপুংসকলিঙ্গ একবচন (प्रथमा)' },
+        { sa: 'नूतनः पाठः', bn: 'নতুন পাঠ', locSa: 'अत्र नूतनः पाठः अस्ति।', locBn: 'এখানে নতুন পাঠ আছে।', note: 'পুংলিঙ্গ একবচন (प्रथमा)' },
+        { sa: 'सुन्दरं चित्रम्', bn: 'সুন্দর ছবি', locSa: 'अत्र सुन्दरं चित्रम् अस्ति।', locBn: 'এখানে সুন্দর ছবি আছে।', note: 'নপুংসকলিঙ্গ একবচন (प्रथमा)' },
+        { sa: 'दीर्घः मार्गः', bn: 'লম্বা রাস্তা', locSa: 'अत्र दीर्घः मार्गः अस्ति।', locBn: 'এখানে লম্বা রাস্তা আছে।', note: 'পুংলিঙ্গ একবচন (प्रथमा)' },
+        { sa: 'प्रसन्नः छात्रः', bn: 'আনন্দিত ছাত্র', locSa: 'अत्र प्रसन्नः छात्रः अस्ति।', locBn: 'এখানে আনন্দিত ছাত্র আছে।', note: 'পুংলিঙ্গ একবচন (प्रथमा)' },
+        { sa: 'स्वच्छं गृहम्', bn: 'পরিচ্ছন্ন ঘর', locSa: 'अत्र स्वच्छं गृहम् अस्ति।', locBn: 'এখানে পরিচ্ছন্ন ঘর আছে।', note: 'নপুংসকলিঙ্গ একবচন (प्रथमा)' },
+        { sa: 'उज्ज्वलः दीपः', bn: 'উজ্জ্বল প্রদীপ', locSa: 'अत्र उज्ज्वलः दीपः अस्ति।', locBn: 'এখানে উজ্জ্বল প্রদীপ আছে।', note: 'পুংলিঙ্গ একবচন (प्रथमा)' },
+        { sa: 'पवित्रं पुष्पम्', bn: 'পবিত্র ফুল', locSa: 'अत्र पवित्रं पुष्पम् अस्ति।', locBn: 'এখানে পবিত্র ফুল আছে।', note: 'নপুংসকলিঙ্গ একবচন (प्रथमा)' },
+        { sa: 'शान्तं नगरम्', bn: 'শান্ত নগর', locSa: 'अत्र शान्तं नगरम् अस्ति।', locBn: 'এখানে শান্ত নগর আছে।', note: 'নপুংসকলিঙ্গ একবচন (प्रथमा)' },
+        { sa: 'मम पुस्तकम्', bn: 'আমার বই', locSa: 'अत्र मम पुस्तकम् अस्ति।', locBn: 'এখানে আমার বই আছে।', note: 'ষষ্ঠী (मम) + নপুংসকলিঙ্গ একবচন' },
+        { sa: 'मम विद्यालयः', bn: 'আমার বিদ্যালয়', locSa: 'अत्र मम विद्यालयः अस्ति।', locBn: 'এখানে আমার বিদ্যালয় আছে।', note: 'ষষ্ঠী (मम) + পুংলিঙ্গ একবচন' },
+        { sa: 'मम लता', bn: 'আমার লতা', locSa: 'अत्र मम लता अस्ति।', locBn: 'এখানে আমার লতা আছে।', note: 'ষষ্ঠী (मम) + স্ত্রীলিঙ্গ একবচন (प्रथमा)' },
+        { sa: 'सुन्दरी बालिका', bn: 'সুন্দর বালিকা', locSa: 'अत्र सुन्दरी बालिका अस्ति।', locBn: 'এখানে সুন্দর বালিকা আছে।', note: 'স্ত্রীলিঙ্গ একবচন (प्रथमा, বিশেষণ-বিশেষ্য-ক্রিয়া মিল)' },
+        { sa: 'प्रसन्ना माता', bn: 'আনন্দিত মাতা', locSa: 'अत्र प्रसन्ना माता अस्ति।', locBn: 'এখানে আনন্দিত মাতা আছে।', note: 'স্ত্রীলিঙ্গ একবচন (प्रथमा, বিশেষণ-বিশেষ্য-ক্রিয়া মিল)' }
+      ];
+
+      // Purusha, vachana & karaka-vibhakti aligned sentences for tier 2
+      const SENTENCE_T2_STRICT = [
+        { subj: 'बालकः', subBn: 'বালক', obj: 'विद्यालयं', objBn: 'বিদ্যালয়ে', verb: 'गच्छति।', vBn: 'যায়', meta: 'প্রথম পুরুষ • একবচন • কর্তা-প্রথমা + কর্ম-দ্বিতীয়া' },
+        { subj: 'अहम्', subBn: 'আমি', obj: 'शीतलं जलं', objBn: 'ঠান্ডা জল', verb: 'पिबामि।', vBn: 'পান করি', meta: 'উত্তম পুরুষ • একবচন • কর্তা-প্রথমা + কর্ম-দ্বিতীয়া' },
+        { subj: 'सा', subBn: 'সে', obj: 'मधुरं गीतं', objBn: 'মিষ্টি গান', verb: 'गायति।', vBn: 'গায়', meta: 'প্রথম পুরুষ • স্ত্রীলিঙ্গ একবচন • কর্ম-দ্বিতীয়া' },
+        { subj: 'त्वम्', subBn: 'তুমি', obj: 'कुत्र', objBn: 'কোথায়', verb: 'गच्छसि?', vBn: 'যাচ্ছ', meta: 'মধ্যম পুরুষ • একবচন • স্থান-অব্যয় + मध्यम लट्' },
+        { subj: 'वयम्', subBn: 'আমরা', obj: 'नूतनं पाठं', objBn: 'নতুন পাঠ', verb: 'पठामः।', vBn: 'পড়ি', meta: 'উত্তম পুরুষ • বহুবচন • কর্তা-প্রথমা + কর্ম-দ্বিতীয়া' },
+        { subj: 'गुरुः', subBn: 'গুরু', obj: 'सत्यं', objBn: 'সত্য', verb: 'वदति।', vBn: 'বলেন', meta: 'প্রথম পুরুষ • একবচন • কর্তা-প্রথমা + কর্ম-দ্বিতীয়া' },
+        { subj: 'छात्रः', subBn: 'ছাত্র', obj: 'पत्रं', objBn: 'চিঠি', verb: 'लिखति।', vBn: 'লেখে', meta: 'প্রথম পুরুষ • একবচন • কর্তা-প্রথমা + কর্ম-দ্বিতীয়া' },
+        { subj: 'कृषकः', subBn: 'কৃষক', obj: 'क्षेत्रं', objBn: 'ক্ষেত্র', verb: 'कर्षति।', vBn: 'চাষ করেন', meta: 'প্রথম পুরুষ • একবচন • কর্তা-প্রথমা + কর্ম-দ্বিতীয়া' },
+        { subj: 'लेखिका', subBn: 'লেখিকা', obj: 'पुस्तकं', objBn: 'বই', verb: 'रचयति।', vBn: 'রচনা করেন', meta: 'প্রথম পুরুষ • স্ত্রীলিঙ্গ একবচন • কর্ম-দ্বিতীয়া' },
+        { subj: 'वैद्यः', subBn: 'চিকিৎসক', obj: 'रोगिणं', objBn: 'রোগীকে', verb: 'पश्यति।', vBn: 'দেখেন', meta: 'প্রথম পুরুষ • একবচন • কর্তা-প্রথমা + কর্ম-দ্বিতীয়া' },
+        { subj: 'बालिका', subBn: 'বালিকা', obj: 'पुष्पं', objBn: 'ফুল', verb: 'जिघ्रति।', vBn: 'শোঁকে', meta: 'প্রথম পুরুষ • স্ত্রীলিঙ্গ একবচন • কর্ম-দ্বিতীয়া' },
+        { subj: 'सः', subBn: 'সে', obj: 'चित्रं', objBn: 'ছবি', verb: 'पश्यति।', vBn: 'দেখে', meta: 'প্রথম পুরুষ • পুংলিঙ্গ একবচন • কর্ম-দ্বিতীয়া' }
       ];
 
       const SUTRAS = [
@@ -280,107 +306,7 @@
         { code: '६.१.८७', name: 'आद्गुणः', bn: 'বাক্যাংশের মসৃণ সংযোগ' }
       ];
 
-      const PHRASE_BANK = [
-        { sa: 'मम पुस्तकम्', bn: 'আমার বই', tokens: ['मम', 'पुस्तकम्'] },
-        { sa: 'शुभं प्रभातम्', bn: 'শুভ সকাল', tokens: ['शुभं', 'प्रभातम्'] },
-        { sa: 'शीतलं जलम्', bn: 'ঠান্ডা জল', tokens: ['शीतलं', 'जलम्'] },
-        { sa: 'मधुरं फलम्', bn: 'মিষ্টি ফল', tokens: ['मधुरं', 'फलम्'] },
-        { sa: 'नूतनः पाठः', bn: 'নতুন পাঠ', tokens: ['नूतनः', 'पाठः'] },
-        { sa: 'सुन्दरं चित्रम्', bn: 'সুন্দর ছবি', tokens: ['सुन्दरं', 'चित्रम्'] },
-        { sa: 'दीर्घः मार्गः', bn: 'লম্বা রাস্তা', tokens: ['दीर्घः', 'मार्गः'] },
-        { sa: 'प्रसन्नः छात्रः', bn: 'আনন্দিত ছাত্র', tokens: ['प्रसन्नः', 'छात्रः'] }
-      ];
-
-      const SENTENCE_T2_BANK = [
-        { sa: 'बालकः विद्यालयं गच्छति।', bn: 'বালক বিদ্যালয়ে যায়।', tokens: ['बालकः', 'विद्यालयं', 'गच्छति।'] },
-        { sa: 'अहं जलं पिबामि।', bn: 'আমি জল পান করি।', tokens: ['अहं', 'जलं', 'पिबामि।'] },
-        { sa: 'सा कथां कथयति।', bn: 'সে গল্প বলে।', tokens: ['सा', 'कथां', 'कथयति।'] },
-        { sa: 'त्वं कुत्र गच्छसि?', bn: 'তুমি কোথায় যাচ্ছ?', tokens: ['त्वं', 'कुत्र', 'गच्छसि?'] },
-        { sa: 'वयं पाठं पठामः।', bn: 'আমরা পাঠ পড়ি।', tokens: ['वयं', 'पाठं', 'पठामः।'] },
-        { sa: 'गुरुः सत्यं वदति।', bn: 'গুরু সত্য বলেন।', tokens: ['गुरुः', 'सत्यं', 'वदति।'] }
-      ];
-
-      const SENTENCE_T3_BANK = [
-        { sa: 'यदा उद्यमः भवति तदा सफलता आगच्छति।', bn: 'যখন পরিশ্রম হয় তখন সাফল্য আসে।', tokens: ['यदा', 'उद्यमः', 'भवति', 'तदा', 'सफलता', 'आगच्छति।'] },
-        { sa: 'सत्येन पूतः मार्गः सर्वदा सुखं ददाति।', bn: 'সত্যে পবিত্র পথ সর্বদা সুখ দেয়।', tokens: ['सत्येन', 'पूतः', 'मार्गः', 'सर्वदा', 'सुखं', 'ददाति।'] },
-        { sa: 'विद्यया विनयं लब्ध्वा जनः समाजं सेवते।', bn: 'বিদ্যা দ্বারা বিনয় লাভ করে মানুষ সমাজের সেবা করে।', tokens: ['विद्यया', 'विनयं', 'लब्ध्वा', 'जनः', 'समाजं', 'सेवते।'] },
-        { sa: 'प्रातःकाले स्वच्छं वायुं सेवित्वा आरोग्यं वर्धते।', bn: 'সকালে পরিচ্ছন্ন বায়ু সেবন করে স্বাস্থ্য বাড়ে।', tokens: ['प्रातःकाले', 'स्वच्छं', 'वायुं', 'सेवित्वा', 'आरोग्यं', 'वर्धते।'] }
-      ];
-
-      const ADJ_POOL = [
-        { sa: 'शुभं', bn: 'শুভ' }, { sa: 'शीतलं', bn: 'ঠান্ডা' }, { sa: 'मधुरं', bn: 'মিষ্টি' },
-        { sa: 'नूतनः', bn: 'নতুন' }, { sa: 'सुन्दरं', bn: 'সুন্দর' }, { sa: 'दीर्घः', bn: 'দীর্ঘ' },
-        { sa: 'प्रसन्नः', bn: 'আনন্দিত' }, { sa: 'स्वच्छं', bn: 'পরিচ্ছন্ন' }, { sa: 'उज्ज्वलः', bn: 'উজ্জ্বল' },
-        { sa: 'शान्तः', bn: 'শান্ত' }, { sa: 'पवित्रं', bn: 'পবিত্র' }, { sa: 'सरलः', bn: 'সহজ' }
-      ];
-
-      const NOUN_POOL = [
-        { sa: 'पुस्तकम्', bn: 'বই' }, { sa: 'जलम्', bn: 'জল' }, { sa: 'फलम्', bn: 'ফল' },
-        { sa: 'पाठः', bn: 'পাঠ' }, { sa: 'चित्रम्', bn: 'ছবি' }, { sa: 'मार्गः', bn: 'পথ' },
-        { sa: 'प्रभातम्', bn: 'প্রভাত' }, { sa: 'पुष्पम्', bn: 'ফুল' }, { sa: 'गृहम्', bn: 'ঘর' },
-        { sa: 'नगरम्', bn: 'নগর' }, { sa: 'उद्यानम्', bn: 'উদ্যান' }, { sa: 'दीपः', bn: 'দীপ' }
-      ];
-
-      const SUBJ_VERB_POOL = [
-        { subj: 'बालकः', subBn: 'বালক', obj: 'विद्यालयं', objBn: 'বিদ্যালয়ে', verb: 'गच्छति।', vBn: 'যায়' },
-        { subj: 'अहम्', subBn: 'আমি', obj: 'जलं', objBn: 'জল', verb: 'पिबामि।', vBn: 'পান করি' },
-        { subj: 'सा', subBn: 'সে (স্ত্রী)', obj: 'कथां', objBn: 'গল্প', verb: 'कथयति।', vBn: 'বলে' },
-        { subj: 'त्वम्', subBn: 'তুমি', obj: 'कुत्र', objBn: 'কোথায়', verb: 'गच्छसि?', vBn: 'যাচ্ছ' },
-        { subj: 'वयम्', subBn: 'আমরা', obj: 'पाठं', objBn: 'পাঠ', verb: 'पठामः।', vBn: 'পড়ি' },
-        { subj: 'गुरुः', subBn: 'গুরু', obj: 'सत्यं', objBn: 'সত্য', verb: 'वदति।', vBn: 'বলেন' },
-        { subj: 'छात्रः', subBn: 'ছাত্র', obj: 'पत्रं', objBn: 'চিঠি', verb: 'लिखति।', vBn: 'লেখে' },
-        { subj: 'कृषकः', subBn: 'কৃষক', obj: 'क्षेत्रं', objBn: 'ক্ষেত্র', verb: 'कर्षति।', vBn: 'চাষ করেন' },
-        { subj: 'लेखिका', subBn: 'লেখিকা', obj: 'पुस्तकं', objBn: 'বই', verb: 'रचयति।', vBn: 'রচনা করেন' },
-        { subj: 'वैद्यः', subBn: 'চিকিৎসক', obj: 'रोगिणं', objBn: 'রোগীকে', verb: 'पश्यति।', vBn: 'দেখেন' }
-      ];
-
-      const CLAUSE_T3_POOL = [
-        { pre: 'यदा उद्यमः भवति', preBn: 'যখন পরিশ্রম হয়', post: 'तदा सफलता आगच्छति।', postBn: 'তখন সাফল্য আসে।' },
-        { pre: 'सत्येन पूतः मार्गः', preBn: 'সত্যে পবিত্র পথ', post: 'सर्वदा सुखं ददाति।', postBn: 'সর্বদা সুখ দেয়।' },
-        { pre: 'विद्यया विनयं लब्ध्वा', preBn: 'বিদ্যা দ্বারা বিনয় লাভ করে', post: 'जनः समाजं सेवते।', postBn: 'মানুষ সমাজের সেবা করে।' },
-        { pre: 'प्रातःकाले स्वच्छं वायुं सेवित्वा', preBn: 'সকালে পরিচ্ছন্ন বায়ু সেবন করে', post: 'आरोग्यं वर्धते।', postBn: 'স্বাস্থ্য বাড়ে।' },
-        { pre: 'धैर्येण साधिता विद्या', preBn: 'ধৈর্যে অর্জিত বিদ্যা', post: 'कदापि न नश्यति।', postBn: 'কখনও নষ্ট হয় না।' },
-        { pre: 'सत्सङ्गतौ स्थितः जनः', preBn: 'সৎসঙ্গে থাকা মানুষ', post: 'सन्मार्गं न त्यजति।', postBn: 'সৎপথ ত্যাগ করে না।' },
-        { pre: 'काले कृतं कर्म', preBn: 'সময়ে করা কাজ', post: 'अवश्यं फलं ददाति।', postBn: 'অবশ্যই ফল দেয়।' },
-        { pre: 'अनवधानेन कृतः प्रमादः', preBn: 'অসাবধানতায় করা ভুল', post: 'पश्चात्तापं जनयति।', postBn: 'অনুতাপ জন্ম দেয়।' }
-      ];
-      // Gender-matched Sanskrit phrase bank (no cross-gender mismatch)
-      const PHRASE_BANK_STRICT = [
-        { sa: 'शुभं प्रभातम्', bn: 'শুভ সকাল' },
-        { sa: 'शीतलं जलम्', bn: 'ঠান্ডা জল' },
-        { sa: 'मधुरं फलम्', bn: 'মিষ্টি ফল' },
-        { sa: 'नूतनः पाठः', bn: 'নতুন পাঠ' },
-        { sa: 'सुन्दरं चित्रम्', bn: 'সুন্দর ছবি' },
-        { sa: 'दीर्घः मार्गः', bn: 'লম্বা রাস্তা' },
-        { sa: 'प्रसन्नः छात्रः', bn: 'আনন্দিত ছাত্র' },
-        { sa: 'स्वच्छं गृहम्', bn: 'পরিচ্ছন্ন ঘর' },
-        { sa: 'उज्ज्वलः दीपः', bn: 'উজ্জ্বল প্রদীপ' },
-        { sa: 'पवित्रं पुष्पम्', bn: 'পবিত্র ফুল' },
-        { sa: 'शान्तं नगरम्', bn: 'শান্ত নগর' },
-        { sa: 'मम पुस्तकम्', bn: 'আমার বই' },
-        { sa: 'मम विद्यालयः', bn: 'আমার বিদ্যালয়' },
-        { sa: 'मम लता', bn: 'আমার লতা' },
-        { sa: 'सुन्दरी बालिका', bn: 'সুন্দর বালিকা' },
-        { sa: 'प्रसन्ना माता', bn: 'আনন্দিত মাতা' }
-      ];
-
-      // Gender-matched accusative object + verb pairs for tier 2
-      const SENTENCE_T2_STRICT = [
-        { subj: 'बालकः', subBn: 'বালক', obj: 'विद्यालयं', objBn: 'বিদ্যালয়ে', verb: 'गच्छति।', vBn: 'যায়' },
-        { subj: 'अहम्', subBn: 'আমি', obj: 'शीतलं जलं', objBn: 'ঠান্ডা জল', verb: 'पिबामि।', vBn: 'পান করি' },
-        { subj: 'सा', subBn: 'সে (স্ত্রী)', obj: 'मधुरं गीतं', objBn: 'মিষ্টি গান', verb: 'गायति।', vBn: 'গায়' },
-        { subj: 'त्वम्', subBn: 'তুমি', obj: 'कुत्र', objBn: 'কোথায়', verb: 'गच्छसि?', vBn: 'যাচ্ছ' },
-        { subj: 'वयम्', subBn: 'আমরা', obj: 'नूतनं पाठं', objBn: 'নতুন পাঠ', verb: 'पठामः।', vBn: 'পড়ি' },
-        { subj: 'गुरुः', subBn: 'গুরু', obj: 'सत्यं', objBn: 'সত্য', verb: 'वदति।', vBn: 'বলেন' },
-        { subj: 'छात्रः', subBn: 'ছাত্র', obj: 'पत्रं', objBn: 'চিঠি', verb: 'लिखति।', vBn: 'লেখে' },
-        { subj: 'कृषकः', subBn: 'কৃষক', obj: 'क्षेत्रं', objBn: 'ক্ষেত্র', verb: 'कर्षति।', vBn: 'চাষ করেন' },
-        { subj: 'लेखिका', subBn: 'লেখিকা', obj: 'पुस्तकं', objBn: 'বই', verb: 'रचयति।', vBn: 'রচনা করেন' },
-        { subj: 'वैद्यः', subBn: 'চিকিৎসক', obj: 'रोगिणं', objBn: 'রোগীকে', verb: 'पश्यति।', vBn: 'দেখেন' },
-        { subj: 'बालिका', subBn: 'বালিকা', obj: 'पुष्पं', objBn: 'ফুল', verb: 'जिघ्रति।', vBn: 'শোঁকে' },
-        { subj: 'सः', subBn: 'সে (পুরুষ)', obj: 'चित्रं', objBn: 'ছবি', verb: 'पश्यति।', vBn: 'দেখে' }
-      ];
-
-      // Paired correlative & logical clauses for tier 3 (no mismatched post-clauses)
+      // Paired correlative & logical clauses for tier 3
       const CLAUSE_T3_PAIRS = [
         { sa: 'यदा उद्यमः भवति तदा सफलता आगच्छति।', bn: 'যখন পরিশ্রম হয়, তখন সাফল্য আসে।' },
         { sa: 'सत्येन पूतः मार्गः सर्वदा सुखं ददाति।', bn: 'সত্যে পবিত্র পথ সর্বদা সুখ দেয়।' },
@@ -456,21 +382,26 @@
         const seed = catIndex * PRACTICES_PER_CATEGORY + pIndex;
 
         let item;
+        let grammarNote = '';
         if (tierKey === 'tier1') {
           const base = PHRASE_BANK_STRICT[(catIndex * 7 + pIndex) % PHRASE_BANK_STRICT.length];
-          const extra = pIndex % 2 === 1 ? ' (अत्र)' : '';
-          const extraBn = pIndex % 2 === 1 ? ' (এখানে)' : '';
-          const sa = `${base.sa}${extra}`;
-          const bn = `${base.bn}${extraBn}`;
-          item = { sa, bn, tokens: sa.split(' ') };
+          const isLocative = pIndex % 2 === 1;
+          const sa = isLocative ? base.locSa : base.sa;
+          const bn = isLocative ? base.locBn : base.bn;
+          grammarNote = isLocative ? `অব্যয় (अत्र) + একবচন ক্রিয়া (अस्ति) • ${base.note}` : base.note;
+          item = { sa, bn, tokens: sa.split(/\s+/) };
         } else if (tierKey === 'tier2') {
           const row = SENTENCE_T2_STRICT[(catIndex * 5 + pIndex) % SENTENCE_T2_STRICT.length];
           const sa = `${row.subj} ${row.obj} ${row.verb}`;
-          const bn = `${row.subBn} ${row.objBn} ${row.vBn}`;
-          item = { sa, bn, tokens: sa.split(' ') };
+          const vBase = row.vBn.replace(/\?$/, '');
+          const bn = row.verb.endsWith('?') ? `${row.subBn} ${row.objBn} ${vBase}?` : `${row.subBn} ${row.objBn} ${vBase}।`;
+          grammarNote = row.meta;
+          item = { sa, bn, tokens: sa.split(/\s+/) };
         } else {
           const pair = CLAUSE_T3_PAIRS[(catIndex * 3 + pIndex) % CLAUSE_T3_PAIRS.length];
-          item = { sa: pair.sa, bn: pair.bn, tokens: pair.sa.split(' ') };
+          const cleanSa = pair.sa.replace(/,/g, '');
+          grammarNote = 'যৌগিক/সাপেক্ষ বাক্যে পুরুষ, বচন ও কারক-বিভক্তির সামঞ্জস্য';
+          item = { sa: pair.sa, bn: pair.bn, tokens: cleanSa.split(/\s+/) };
         }
 
         const optionSet = new Set([item.sa]);
@@ -480,17 +411,28 @@
           ? SENTENCE_T2_STRICT.map((x) => `${x.subj} ${x.obj} ${x.verb}`)
           : CLAUSE_T3_PAIRS.map((x) => x.sa);
 
-        for (let offset = 1; optionSet.size < 4 && offset <= pool.length * 2; offset++) {
-          const cand = pool[(seed + offset * 3) % pool.length];
-          optionSet.add(cand);
+        for (let offset = 1; optionSet.size < 4 && offset <= pool.length * 3; offset++) {
+          const cand = pool[(seed * 3 + offset * 5) % pool.length];
+          if (cand && cand !== item.sa) optionSet.add(cand);
         }
-        const options = Array.from(optionSet).sort((a, b) => a.localeCompare(b, 'hi'));
+        const options = Array.from(optionSet);
+        for (let i = options.length - 1; i > 0; i--) {
+          const j = (seed * 3 + i * 7) % (i + 1);
+          [options[i], options[j]] = [options[j], options[i]];
+        }
 
+        // Deterministic Fisher-Yates shuffle guaranteeing tiles differ from answer when possible
         const tiles = [...item.tokens];
         if (tiles.length > 1) {
-          const shift = (seed % (tiles.length - 1)) + 1;
-          for (let s = 0; s < shift; s++) tiles.push(tiles.shift());
-          if (shift % 2 === 0) tiles.reverse();
+          let s = (seed + 1) * 2654435761 >>> 0;
+          for (let i = tiles.length - 1; i > 0; i--) {
+            s = (s * 1664525 + 1013904223) >>> 0;
+            const j = s % (i + 1);
+            [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+          }
+          if (tiles.join(' ') === item.tokens.join(' ')) {
+            [tiles[0], tiles[1]] = [tiles[1], tiles[0]];
+          }
         }
 
         return {
@@ -502,7 +444,7 @@
           options,
           tiles,
           answer: type === 'mcq' ? item.sa : item.tokens,
-          explain: `সঠিক রূপ: ${item.sa} (${item.bn})।`
+          explain: `সঠিক রূপ: ${item.sa} (${item.bn}) — ${grammarNote}।`
         };
       }
 
@@ -867,8 +809,18 @@
 
         clearTimeout(autoTimer);
         if (ok && state.autoSequence) {
-          autoTimer = setTimeout(() => nextPractice(), 1600);
+          autoTimer = setTimeout(() => {
+            nextPractice();
+          }, 1400);
         }
+      }
+
+      function resetSessionSelection() {
+        state.selectedMcq = null;
+        state.selectedTiles = [];
+        state.checked = false;
+        state.isCorrect = false;
+        state.mood = 'idle';
       }
 
       function nextPractice() {
@@ -881,11 +833,7 @@
           try { window.speechSynthesis.cancel(); } catch {}
         }
 
-        state.selectedMcq = null;
-        state.selectedTiles = [];
-        state.checked = false;
-        state.isCorrect = false;
-        state.mood = 'idle';
+        resetSessionSelection();
 
         if (state.practiceIndex + 1 < PRACTICES_PER_CATEGORY) {
           state.practiceIndex += 1;
