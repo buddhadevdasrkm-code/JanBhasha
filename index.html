@@ -1,1 +1,852 @@
+<!DOCTYPE html>
+<html lang="bn" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>संस्कृत-लीला | সংস্কৃত বাক্যগঠন ও ভাষাশিক্ষা</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Bengali"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+            devanagari: ['"Noto Sans Devanagari"', '"Noto Sans Bengali"', 'serif']
+          },
+          colors: {
+            saffron: { 50: '#fff8ed', 100: '#ffefd4', 500: '#e06d1b', 600: '#c7540f', 700: '#a33f0d' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Noto Sans Bengali', 'Noto Sans Devanagari', sans-serif; }
+    .sanskrit-text { font-family: 'Noto Sans Devanagari', serif; line-height: 1.75; }
+    .duo-btn { transition: transform 0.08s ease, box-shadow 0.08s ease; box-shadow: 0 4px 0 rgba(15, 23, 42, 0.16); }
+    .duo-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(15, 23, 42, 0.16); }
+
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes armWaveLeft {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-28deg); }
+    }
+    @keyframes armWaveRight {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(28deg); }
+    }
+    @keyframes legStep {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes happyJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-12px) scale(1.06) rotate(-3deg); }
+      70% { transform: translateY(-4px) scale(1.03) rotate(3deg); }
+    }
+    @keyframes sadDroop {
+      0%, 100% { transform: translateY(2px) rotate(0deg); }
+      50% { transform: translateY(6px) rotate(-2deg); }
+    }
+    @keyframes mouthTalk {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1.25); }
+    }
+    @keyframes blinkEye {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+
+    .char-idle { animation: floatIdle 2.8s ease-in-out infinite; }
+    .char-happy { animation: happyJump 0.7s ease-in-out infinite; }
+    .char-wrong { animation: sadDroop 1.2s ease-in-out infinite; }
+    .char-speaking { animation: floatIdle 1.1s ease-in-out infinite; }
+
+    .arm-left { transform-origin: 42px 76px; animation: armWaveLeft 1.6s ease-in-out infinite; }
+    .arm-right { transform-origin: 98px 76px; animation: armWaveRight 1.6s ease-in-out infinite; }
+    .arm-happy-l { transform-origin: 42px 76px; transform: rotate(-55deg); transition: transform 0.25s ease; }
+    .arm-happy-r { transform-origin: 98px 76px; transform: rotate(55deg); transition: transform 0.25s ease; }
+    .arm-sad-l { transform-origin: 42px 76px; transform: rotate(22deg); transition: transform 0.25s ease; }
+    .arm-sad-r { transform-origin: 98px 76px; transform: rotate(-22deg); transition: transform 0.25s ease; }
+
+    .leg-l { transform-origin: 58px 112px; animation: legStep 1.2s ease-in-out infinite; }
+    .leg-r { transform-origin: 82px 112px; animation: legStep 1.2s ease-in-out 0.6s infinite; }
+
+    .eye-blink { transform-origin: center; transform-box: fill-box; animation: blinkEye 4s infinite; }
+    .mouth-talk { transform-origin: 70px 68px; animation: mouthTalk 0.24s ease-in-out infinite; }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.45); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-[1520px] mx-auto px-3 sm:px-5 min-h-14 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <button type="button" id="btnToggleSidebar" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Menu">☰</button>
+        <div class="flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-saffron-500 to-amber-600 text-white font-bold flex items-center justify-center sanskrit-text text-lg shadow-sm">सं</span>
+          <div>
+            <h1 class="font-extrabold text-sm sm:text-base leading-tight sanskrit-text text-slate-900 dark:text-white">संस्कृत-लीला</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-none">১৫০ বিভাগ • ৭,৫০০+ স্বয়ংক্রিয় বাক্য-অভ্যাস</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1 text-xs font-bold">
+        <button type="button" data-tier="tier1" class="tier-btn px-3 py-1.5 rounded-lg transition">১. বাক্যাংশ</button>
+        <button type="button" data-tier="tier2" class="tier-btn px-3 py-1.5 rounded-lg transition">২. নানান বাক্য</button>
+        <button type="button" data-tier="tier3" class="tier-btn px-3 py-1.5 rounded-lg transition">৩. উচ্চমানের বাক্য</button>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 text-xs font-bold">
+        <span class="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">⚡ <span id="xpCount">0</span></span>
+        <span class="px-2.5 py-1 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300">🔥 <span id="streakCount">0</span></span>
+        <button type="button" id="btnRefillHearts" class="px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300" title="হার্ট পূর্ণ করুন">❤️ <span id="heartsCount">5</span></button>
+        <button type="button" id="btnAutoSeqToggle" class="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300" title="স্বয়ংক্রিয় অগ্রগতি">⏭️ অটো: চালু</button>
+        <button type="button" id="btnSoundToggle" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700" title="অডিও চালু/বন্ধ">🔊</button>
+        <button type="button" id="btnThemeToggle" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700" title="থিম">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex-1 max-w-[1520px] w-full mx-auto flex relative">
+    <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <aside id="sidebar" class="fixed lg:sticky top-14 left-0 z-40 h-[calc(100vh-3.5rem)] w-80 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="p-3.5 border-b border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 id="sidebarTierTitle" class="text-xs font-extrabold uppercase tracking-wider text-saffron-600 dark:text-amber-400">১. বাক্যাংশ (৫০ বিভাগ)</h2>
+          <span class="text-[11px] text-slate-400">৫০ অভ্যাস/বিভাগ</span>
+        </div>
+        <input id="categorySearch" type="search" placeholder="বিভাগ খুঁজুন..." class="w-full px-3 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-saffron-500" />
+      </div>
+      <div id="categoryList" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800">
+        <button type="button" id="btnResetAll" class="w-full py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50">অগ্রগতি রিসেট করুন</button>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 p-3 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="space-y-0.5">
+          <div id="activeTierBadge" class="text-xs font-extrabold text-saffron-600 dark:text-amber-400"></div>
+          <h2 id="activeCategoryTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white"></h2>
+          <p id="activeCategoryDesc" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnPrevCat" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">◀ আগের বিভাগ</button>
+          <button type="button" id="btnNextCat" class="px-3 py-2 rounded-xl bg-saffron-500 text-white text-xs font-bold">পরের বিভাগ ▶</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="flex-1 h-3.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="practiceProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 2%"></div>
+        </div>
+        <span id="practiceStepLabel" class="text-xs font-extrabold text-slate-600 dark:text-slate-300">অভ্যাস ১ / ৫০</span>
+      </div>
+
+      <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row items-center gap-5">
+          <div class="flex flex-col items-center shrink-0">
+            <div id="cartoonStage"></div>
+            <span id="cartoonMoodLabel" class="mt-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">হাত-পা নেড়ে স্বাগতম!</span>
+          </div>
+
+          <div class="flex-1 space-y-2 text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <span id="qTypeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300"></span>
+              <span id="qSutraBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 sanskrit-text"></span>
+              <button type="button" id="btnSpeakPrompt" class="px-3 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">🔊 উচ্চারণ শুনুন</button>
+            </div>
+            <h3 id="qPromptText" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white sanskrit-text"></h3>
+            <p id="qHintText" class="text-xs text-slate-600 dark:text-slate-300"></p>
+          </div>
+        </div>
+
+        <div id="qAnswerArea" class="space-y-3"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnPrevPractice" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">◀ আগের অভ্যাস</button>
+            <button type="button" id="btnSkipPractice" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">পরের অভ্যাস ▶</button>
+          </div>
+          <button type="button" id="btnCheckAnswer" class="duo-btn px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">উত্তর যাচাই করুন</button>
+        </div>
+      </div>
+
+      <div id="feedbackBanner" class="hidden p-4 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div id="feedbackTitle" class="font-extrabold text-sm"></div>
+          <div id="feedbackDetail" class="text-xs leading-relaxed"></div>
+        </div>
+        <button type="button" id="btnNextPractice" class="duo-btn px-6 py-2.5 rounded-xl text-sm font-extrabold text-white shrink-0">পরবর্তী অভ্যাস ➔</button>
+      </div>
+    </main>
+  </div>
+
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold shadow-xl"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'sanskrit_leela_github_v1';
+      const CATEGORIES_PER_TIER = 50;
+      const PRACTICES_PER_CATEGORY = 50;
+
+      const TIERS = {
+        tier1: {
+          key: 'tier1',
+          label: '১. বাক্যাংশ',
+          subtitle: 'পদবন্ধ, ছোট বাক্যাংশ ও দৈনন্দিন শব্দগুচ্ছ (৫০টি বিভাগ)',
+          badgeClass: 'text-emerald-700 dark:text-emerald-300'
+        },
+        tier2: {
+          key: 'tier2',
+          label: '২. নানান বাক্য',
+          subtitle: 'প্রশ্নবোধক, নির্দেশাত্মক, কালবাচক ও নানান বাক্য (৫০টি বিভাগ)',
+          badgeClass: 'text-saffron-700 dark:text-amber-300'
+        },
+        tier3: {
+          key: 'tier3',
+          label: '৩. উচ্চমানের বাক্য',
+          subtitle: 'যৌগিক, ভাবগম্ভীর, সুভাষিত ও সুসংগঠিত বাক্য (৫০টি বিভাগ)',
+          badgeClass: 'text-indigo-700 dark:text-indigo-300'
+        }
+      };
+
+      const TOPIC_SEEDS = [
+        'অভিবাদন ও কুশল', 'পরিচয় ও নাম', 'পরিবার ও স্বজন', 'বিদ্যালয় ও পাঠ', 'পুস্তক ও লেখনি',
+        'জল ও প্রকৃতি', 'সূর্য ও আকাশ', 'বৃক্ষ ও ফুল', 'পশু ও পাখি', 'খাদ্য ও ফল',
+        'সময় ও প্রহর', 'দিন ও বার', 'ঋতু ও বর্ষা', 'ভ্রমণ ও পথ', 'বাজার ও ক্রয়',
+        'গৃহ ও কক্ষ', 'বস্ত্র ও সাজ', 'স্বাস্থ্য ও দেহ', 'ক্রীড়া ও ব্যায়াম', 'সংগীত ও নৃত্য',
+        'প্রশ্ন ও উত্তর', 'অনুরোধ ও আদেশ', 'নিষেধ ও সতর্কতা', 'আনন্দ ও প্রশংসা', 'দুঃখ ও সহানুভূতি',
+        'সহায়তা ও কৃতজ্ঞতা', 'দিক ও দূরত্ব', 'সংখ্যা ও গণনা', 'রঙ ও রূপ', 'আকার ও পরিমাপ',
+        'কাজ ও কর্মী', 'কৃষি ও ক্ষেত', 'নদী ও সাগর', 'পর্বত ও বন', 'নগর ও গ্রাম',
+        'উৎসব ও আনন্দ', 'অতিথি ও আপ্যায়ন', 'সম্মতি ও অস্বীকৃতি', 'তুলনা ও শ্রেষ্ঠত্ব', 'কারণ ও ফল',
+        'শর্ত ও সম্ভাবনা', 'অতীতের ঘটনা', 'ভবিষ্যতের পরিকল্পনা', 'অভ্যাস ও নিয়ম', 'বক্তব্য ও আলোচনা',
+        'উপদেশ ও নীতি', 'সততা ও চরিত্র', 'মৈত্রী ও সমাজ', 'জ্ঞান ও অনুসন্ধান', 'সংক্ষিপ্ত সংলাপ'
+      ];
+
+      const SUTRAS = [
+        { code: '१.२.४५', name: 'अर्थवदधातुरप्रत्ययः प्रातिपदिकम्', bn: 'অর্থপূর্ণ নামপদের ভিত্তি' },
+        { code: '१.३.१', name: 'भूवादयो धातवः', bn: 'ক্রিয়াবাচক ধাতুর মূল' },
+        { code: '१.४.१४', name: 'सुप्तिङन्तं पदम्', bn: 'বাক্যে ব্যবহারযোগ্য পদ' },
+        { code: '२.३.१', name: 'अनभिहिते', bn: 'বাক্যে কারক-বিভক্তির সামঞ্জস্য' },
+        { code: '६.१.७७', name: 'इको यणचि', bn: 'স্বর-সন্ধিতে স্বাভাবিক প্রবাহ' },
+        { code: '६.१.८७', name: 'आद्गुणः', bn: 'বাক্যাংশের মসৃণ সংযোগ' }
+      ];
+
+      const PHRASE_BANK = [
+        { sa: 'मम पुस्तकम्', bn: 'আমার বই', tokens: ['मम', 'पुस्तकम्'] },
+        { sa: 'शुभं प्रभातम्', bn: 'শুভ সকাল', tokens: ['शुभं', 'प्रभातम्'] },
+        { sa: 'शीतलं जलम्', bn: 'ঠান্ডা জল', tokens: ['शीतलं', 'जलम्'] },
+        { sa: 'मधुरं फलम्', bn: 'মিষ্টি ফল', tokens: ['मधुरं', 'फलम्'] },
+        { sa: 'नूतनः पाठः', bn: 'নতুন পাঠ', tokens: ['नूतनः', 'पाठः'] },
+        { sa: 'सुन्दरं चित्रम्', bn: 'সুন্দর ছবি', tokens: ['सुन्दरं', 'चित्रम्'] },
+        { sa: 'दीर्घः मार्गः', bn: 'লম্বা রাস্তা', tokens: ['दीर्घः', 'मार्गः'] },
+        { sa: 'प्रसन्नः छात्रः', bn: 'আনন্দিত ছাত্র', tokens: ['प्रसन्नः', 'छात्रः'] }
+      ];
+
+      const SENTENCE_T2_BANK = [
+        { sa: 'बालकः विद्यालयं गच्छति।', bn: 'বালক বিদ্যালয়ে যায়।', tokens: ['बालकः', 'विद्यालयं', 'गच्छति।'] },
+        { sa: 'अहं जलं पिबामि।', bn: 'আমি জল পান করি।', tokens: ['अहं', 'जलं', 'पिबामि।'] },
+        { sa: 'सा कथां कथयति।', bn: 'সে গল্প বলে।', tokens: ['सा', 'कथां', 'कथयति।'] },
+        { sa: 'त्वं कुत्र गच्छसि?', bn: 'তুমি কোথায় যাচ্ছ?', tokens: ['त्वं', 'कुत्र', 'गच्छसि?'] },
+        { sa: 'वयं पाठं पठामः।', bn: 'আমরা পাঠ পড়ি।', tokens: ['वयं', 'पाठं', 'पठामः।'] },
+        { sa: 'गुरुः सत्यं वदति।', bn: 'গুরু সত্য বলেন।', tokens: ['गुरुः', 'सत्यं', 'वदति।'] }
+      ];
+
+      const SENTENCE_T3_BANK = [
+        { sa: 'यदा उद्यमः भवति तदा सफलता आगच्छति।', bn: 'যখন পরিশ্রম হয় তখন সাফল্য আসে।', tokens: ['यदा', 'उद्यमः', 'भवति', 'तदा', 'सफलता', 'आगच्छति।'] },
+        { sa: 'सत्येन पूतः मार्गः सर्वदा सुखं ददाति।', bn: 'সত্যে পবিত্র পথ সর্বদা সুখ দেয়।', tokens: ['सत्येन', 'पूतः', 'मार्गः', 'सर्वदा', 'सुखं', 'ददाति।'] },
+        { sa: 'विद्यया विनयं लब्ध्वा जनः समाजं सेवते।', bn: 'বিদ্যা দ্বারা বিনয় লাভ করে মানুষ সমাজের সেবা করে।', tokens: ['विद्यया', 'विनयं', 'लब्ध्वा', 'जनः', 'समाजं', 'सेवते।'] },
+        { sa: 'प्रातःकाले स्वच्छं वायुं सेवित्वा आरोग्यं वर्धते।', bn: 'সকালে পরিচ্ছন্ন বায়ু সেবন করে স্বাস্থ্য বাড়ে।', tokens: ['प्रातःकाले', 'स्वच्छं', 'वायुं', 'सेवित्वा', 'आरोग्यं', 'वर्धते।'] }
+      ];
+
+      const CHAR_TYPES = ['peacock', 'owl', 'panini'];
+
+      let state = {
+        tier: 'tier1',
+        activeCategoryId: 'tier1_c1',
+        practiceIndex: 0,
+        xp: 0,
+        streak: 0,
+        hearts: 5,
+        soundEnabled: true,
+        autoSequence: true,
+        theme: 'light',
+        selectedMcq: null,
+        selectedTiles: [],
+        checked: false,
+        isCorrect: false,
+        mood: 'idle'
+      };
+
+      let autoTimer = null;
+      let sharedAudioCtx = null;
+      let speakFallbackTimer = null;
+      let speakEpoch = 0;
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const el = $('toastBox');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function getCategories(tierKey = state.tier) {
+        const list = [];
+        for (let i = 0; i < CATEGORIES_PER_TIER; i++) {
+          const seed = TOPIC_SEEDS[i % TOPIC_SEEDS.length];
+          const prefix = tierKey === 'tier1' ? 'বাক্যাংশ' : tierKey === 'tier2' ? 'বাক্য' : 'উচ্চবাক্য';
+          list.push({
+            id: `${tierKey}_c${i + 1}`,
+            index: i,
+            tier: tierKey,
+            titleBn: `${i + 1}. ${seed} (${prefix})`,
+            descBn: `${TIERS[tierKey].label} — ${seed} বিষয়ে ৫০টি স্বয়ংক্রিয় বাক্যগঠন অভ্যাস।`,
+            character: CHAR_TYPES[i % CHAR_TYPES.length]
+          });
+        }
+        return list;
+      }
+
+      function buildPractice(tierKey, catIndex, pIndex) {
+        const bank = tierKey === 'tier1' ? PHRASE_BANK : tierKey === 'tier2' ? SENTENCE_T2_BANK : SENTENCE_T3_BANK;
+        const base = bank[(catIndex + pIndex) % bank.length];
+        const sutra = SUTRAS[(catIndex * 3 + pIndex) % SUTRAS.length];
+        const type = pIndex % 2 === 0 ? 'mcq' : 'tiles';
+
+        const distractors = bank
+          .filter((x) => x.sa !== base.sa)
+          .slice(0, 3)
+          .map((x) => x.sa);
+        const options = [...distractors, base.sa].sort((a, b) => a.localeCompare(b, 'hi'));
+
+        const tiles = [...base.tokens];
+        if (tiles.length > 1) {
+          const shift = (pIndex % (tiles.length - 1)) + 1;
+          tiles.push(tiles.shift());
+          if (shift % 2 === 0) tiles.reverse();
+        }
+
+        return {
+          type,
+          sutra: `${sutra.code} ${sutra.name}`,
+          prompt: `"${base.bn}" — সঠিক সংস্কৃত রূপ কোনটি?`,
+          hint: `সূত্র: ${sutra.bn} (বিভাগ ${catIndex + 1}, অভ্যাস ${pIndex + 1})`,
+          speak: base.sa,
+          options,
+          tiles,
+          answer: type === 'mcq' ? base.sa : base.tokens,
+          explain: `সঠিক রূপ: ${base.sa} (${base.bn})।`
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (raw && typeof raw === 'object') state = { ...state, ...raw };
+        } catch {}
+        if (!TIERS[state.tier]) state.tier = 'tier1';
+        const list = getCategories(state.tier);
+        if (!list.some((c) => c.id === state.activeCategoryId)) state.activeCategoryId = list[0].id;
+        state.practiceIndex = Math.max(0, Math.min(PRACTICES_PER_CATEGORY - 1, Number(state.practiceIndex) || 0));
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        updateHud();
+      }
+
+      function updateHud() {
+        if ($('xpCount')) $('xpCount').textContent = state.xp;
+        if ($('streakCount')) $('streakCount').textContent = state.streak;
+        if ($('heartsCount')) $('heartsCount').textContent = state.hearts;
+        if ($('btnSoundToggle')) $('btnSoundToggle').textContent = state.soundEnabled ? '🔊' : '🔇';
+        if ($('btnThemeToggle')) $('btnThemeToggle').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+        if ($('btnAutoSeqToggle')) $('btnAutoSeqToggle').textContent = state.autoSequence ? '⏭️ অটো: চালু' : '⏸️ অটো: বন্ধ';
+
+        document.querySelectorAll('.tier-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-tier') === state.tier;
+          btn.className = `tier-btn px-3 py-1.5 rounded-lg transition ${
+            active ? 'bg-saffron-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }`;
+        });
+      }
+
+      function playSweetSfx(kind) {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+          if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+
+          const ctx = sharedAudioCtx;
+          const now = ctx.currentTime + 0.01;
+
+          const tone = (freq, start, dur, type = 'sine', vol = 0.09) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + dur + 0.02);
+          };
+
+          if (kind === 'correct') {
+            tone(587.33, now, 0.14, 'triangle', 0.1);
+            tone(783.99, now + 0.1, 0.16, 'triangle', 0.1);
+            tone(1046.5, now + 0.2, 0.28, 'sine', 0.11);
+          } else if (kind === 'wrong') {
+            tone(392.0, now, 0.18, 'sine', 0.09);
+            tone(329.63, now + 0.16, 0.22, 'sine', 0.08);
+            tone(261.63, now + 0.34, 0.32, 'triangle', 0.07);
+          } else if (kind === 'complete') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, now + i * 0.09, 0.24, 'triangle', 0.09));
+          } else {
+            tone(660, now, 0.07, 'sine', 0.05);
+          }
+        } catch {}
+      }
+
+      function renderCartoonSvg(kind, mood) {
+        const bodyClass = mood === 'happy' ? 'char-happy' : mood === 'wrong' ? 'char-wrong' : mood === 'speaking' ? 'char-speaking' : 'char-idle';
+        const armL = mood === 'happy' ? 'arm-happy-l' : mood === 'wrong' ? 'arm-sad-l' : 'arm-left';
+        const armR = mood === 'happy' ? 'arm-happy-r' : mood === 'wrong' ? 'arm-sad-r' : 'arm-right';
+
+        const palette = kind === 'peacock'
+          ? { bg: '#e0f2fe', stroke: '#0284c7', body: '#0d9488', face: '#fde68a' }
+          : kind === 'owl'
+          ? { bg: '#fef3c7', stroke: '#d97706', body: '#92400e', face: '#fef9c3' }
+          : { bg: '#ffefd4', stroke: '#e06d1b', body: '#c7540f', face: '#fde68a' };
+
+        const mouthSvg = mood === 'speaking'
+          ? `<ellipse cx="70" cy="69" rx="7" ry="6" fill="#be123c" class="mouth-talk"/>`
+          : mood === 'happy'
+          ? `<path d="M58 66 Q70 79 82 66" fill="none" stroke="#be123c" stroke-width="3.5" stroke-linecap="round"/>`
+          : mood === 'wrong'
+          ? `<path d="M59 74 Q70 63 81 74" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>`
+          : `<path d="M61 69 Q70 75 79 69" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>`;
+
+        const browSvg = mood === 'happy'
+          ? `<path d="M51 50 Q58 44 65 49" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/><path d="M75 49 Q82 44 89 50" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>`
+          : mood === 'wrong'
+          ? `<path d="M51 53 Q58 48 65 46" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/><path d="M75 46 Q82 48 89 53" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>`
+          : '';
+
+        const blushOrTear = mood === 'happy'
+          ? `<circle cx="50" cy="65" r="5" fill="#fb7185" opacity="0.55"/><circle cx="90" cy="65" r="5" fill="#fb7185" opacity="0.55"/>`
+          : mood === 'wrong'
+          ? `<path d="M54 64 Q51 71 54 74 Q57 71 54 64 Z" fill="#38bdf8"/><path d="M86 64 Q83 71 86 74 Q89 71 86 64 Z" fill="#38bdf8"/>`
+          : '';
+
+        return `
+          <div class="${bodyClass}">
+            <svg width="132" height="132" viewBox="0 0 140 140" aria-hidden="true">
+              <circle cx="70" cy="70" r="62" fill="${palette.bg}" stroke="${palette.stroke}" stroke-width="3"/>
+              <g class="${armL}"><path d="M44 76 Q22 68 18 52" fill="none" stroke="${palette.body}" stroke-width="9" stroke-linecap="round"/></g>
+              <g class="${armR}"><path d="M96 76 Q118 68 122 52" fill="none" stroke="${palette.body}" stroke-width="9" stroke-linecap="round"/></g>
+              <g class="leg-l"><rect x="53" y="106" width="10" height="18" rx="5" fill="#b45309"/></g>
+              <g class="leg-r"><rect x="77" y="106" width="10" height="18" rx="5" fill="#b45309"/></g>
+              <ellipse cx="70" cy="92" rx="28" ry="24" fill="${palette.body}"/>
+              <circle cx="70" cy="60" r="26" fill="${palette.face}" stroke="${palette.stroke}" stroke-width="2.5"/>
+              ${browSvg}
+              <g class="eye-blink">
+                <circle cx="58" cy="58" r="5.2" fill="#0f172a"/>
+                <circle cx="82" cy="58" r="5.2" fill="#0f172a"/>
+                <circle cx="59.8" cy="56.2" r="1.8" fill="#ffffff"/>
+                <circle cx="83.8" cy="56.2" r="1.8" fill="#ffffff"/>
+              </g>
+              ${blushOrTear}
+              ${mouthSvg}
+            </svg>
+          </div>
+        `;
+      }
+
+      function renderCartoon() {
+        const list = getCategories();
+        if (!Array.isArray(list) || list.length === 0) return;
+        const cat = list.find((c) => c.id === state.activeCategoryId) || list[0];
+        const stage = $('cartoonStage');
+        const label = $('cartoonMoodLabel');
+        if (stage) stage.innerHTML = renderCartoonSvg(cat.character, state.mood);
+        if (label) {
+          label.textContent = state.mood === 'happy'
+            ? 'সাধু! আনন্দে হাততালি!'
+            : state.mood === 'wrong'
+            ? 'আহা! একটু মন খারাপ...'
+            : state.mood === 'speaking'
+            ? 'মুখে কথা বলছি...'
+            : 'হাত-পা নেড়ে স্বাগতম!';
+        }
+      }
+
+      function stopSpeakingAnim() {
+        clearTimeout(speakFallbackTimer);
+        speakFallbackTimer = null;
+        state.mood = state.checked ? (state.isCorrect ? 'happy' : 'wrong') : 'idle';
+        renderCartoon();
+      }
+
+      function speakSanskrit(text) {
+        const cleanText = String(text || '').trim();
+        if (!state.soundEnabled || !cleanText) return;
+        const epoch = ++speakEpoch;
+
+        try {
+          if (!('speechSynthesis' in window)) {
+            state.mood = 'speaking';
+            renderCartoon();
+            clearTimeout(speakFallbackTimer);
+            speakFallbackTimer = setTimeout(() => {
+              if (epoch === speakEpoch) stopSpeakingAnim();
+            }, Math.min(2600, Math.max(900, cleanText.length * 75)));
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(cleanText);
+          u.lang = 'hi-IN';
+          u.rate = 0.92;
+          u.onstart = () => {
+            if (epoch !== speakEpoch) return;
+            clearTimeout(speakFallbackTimer);
+            state.mood = 'speaking';
+            renderCartoon();
+          };
+          u.onend = () => {
+            if (epoch === speakEpoch) stopSpeakingAnim();
+          };
+          u.onerror = () => {
+            if (epoch === speakEpoch) stopSpeakingAnim();
+          };
+          window.speechSynthesis.speak(u);
+
+          clearTimeout(speakFallbackTimer);
+          speakFallbackTimer = setTimeout(() => {
+            if (epoch === speakEpoch) stopSpeakingAnim();
+          }, Math.min(4500, Math.max(1400, cleanText.length * 110)));
+        } catch {
+          if (epoch === speakEpoch) stopSpeakingAnim();
+        }
+      }
+
+      function renderCategoryList() {
+        const list = getCategories();
+        const q = ($('categorySearch')?.value || '').trim().toLowerCase();
+        const filtered = q ? list.filter((c) => c.titleBn.toLowerCase().includes(q)) : list;
+        const container = $('categoryList');
+        if (!container) return;
+
+        $('sidebarTierTitle').textContent = `${TIERS[state.tier].label} (৫০ বিভাগ)`;
+        container.innerHTML = filtered.map((c) => {
+          const active = c.id === state.activeCategoryId;
+          return `
+            <button type="button" data-cat="${c.id}" class="cat-item w-full text-left px-3 py-2.5 rounded-xl border text-xs transition ${
+              active ? 'bg-saffron-500 text-white border-saffron-500 font-bold shadow-sm' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-saffron-500'
+            }">
+              <div class="truncate">${escapeHtml(c.titleBn)}</div>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.cat-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            clearTimeout(autoTimer);
+            state.activeCategoryId = btn.getAttribute('data-cat');
+            state.practiceIndex = 0;
+            state.selectedMcq = null;
+            state.selectedTiles = [];
+            state.checked = false;
+            state.isCorrect = false;
+            state.mood = 'idle';
+            playSweetSfx('click');
+            saveState();
+            renderAll();
+            $('sidebar')?.classList.add('-translate-x-full');
+            $('sidebarOverlay')?.classList.add('hidden');
+          });
+        });
+      }
+
+      function renderPractice() {
+        const list = getCategories();
+        const cat = list.find((c) => c.id === state.activeCategoryId) || list[0];
+        const q = buildPractice(state.tier, cat.index, state.practiceIndex);
+
+        $('activeTierBadge').textContent = TIERS[state.tier].subtitle;
+        $('activeTierBadge').className = `text-xs font-extrabold ${TIERS[state.tier].badgeClass}`;
+        $('activeCategoryTitle').textContent = cat.titleBn;
+        $('activeCategoryDesc').textContent = cat.descBn;
+
+        const pct = Math.round(((state.practiceIndex + 1) / PRACTICES_PER_CATEGORY) * 100);
+        $('practiceProgressBar').style.width = `${pct}%`;
+        $('practiceStepLabel').textContent = `অভ্যাস ${state.practiceIndex + 1} / ${PRACTICES_PER_CATEGORY}`;
+
+        $('qTypeBadge').textContent = q.type === 'mcq' ? 'বাক্য নির্বাচন (MCQ)' : 'বাক্য সাজানো';
+        $('qSutraBadge').textContent = q.sutra;
+        $('qPromptText').textContent = q.prompt;
+        $('qHintText').textContent = q.hint;
+
+        const area = $('qAnswerArea');
+        area.innerHTML = '';
+
+        if (q.type === 'mcq') {
+          const grid = document.createElement('div');
+          grid.className = 'grid sm:grid-cols-2 gap-3';
+          q.options.forEach((opt) => {
+            const active = state.selectedMcq === opt;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.disabled = state.checked;
+            btn.className = `duo-btn p-4 rounded-xl border-2 text-left sanskrit-text font-semibold text-base ${
+              active ? 'border-saffron-500 bg-saffron-50 dark:bg-amber-950/40 text-saffron-700 dark:text-amber-300' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'
+            }`;
+            btn.textContent = opt;
+            btn.addEventListener('click', () => {
+              state.selectedMcq = opt;
+              playSweetSfx('click');
+              speakSanskrit(opt);
+              renderPractice();
+            });
+            grid.appendChild(btn);
+          });
+          area.appendChild(grid);
+        } else {
+          const tray = document.createElement('div');
+          tray.className = 'min-h-[58px] p-3 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-wrap gap-2';
+          state.selectedTiles.forEach((tok, idx) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.disabled = state.checked;
+            chip.className = 'px-3.5 py-2 rounded-xl bg-saffron-500 text-white font-bold sanskrit-text text-sm';
+            chip.textContent = tok;
+            chip.addEventListener('click', () => {
+              state.selectedTiles.splice(idx, 1);
+              playSweetSfx('click');
+              renderPractice();
+            });
+            tray.appendChild(chip);
+          });
+          area.appendChild(tray);
+
+          const bank = document.createElement('div');
+          bank.className = 'flex flex-wrap gap-2 pt-2';
+          q.tiles.forEach((tok) => {
+            const used = state.selectedTiles.filter((x) => x === tok).length;
+            const total = q.tiles.filter((x) => x === tok).length;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.disabled = state.checked || used >= total;
+            btn.className = 'duo-btn px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 sanskrit-text font-semibold text-sm disabled:opacity-35';
+            btn.textContent = tok;
+            btn.addEventListener('click', () => {
+              state.selectedTiles.push(tok);
+              playSweetSfx('click');
+              speakSanskrit(tok);
+              renderPractice();
+            });
+            bank.appendChild(btn);
+          });
+          area.appendChild(bank);
+        }
+
+        $('btnCheckAnswer').classList.toggle('hidden', state.checked);
+        $('feedbackBanner').classList.toggle('hidden', !state.checked);
+        renderCartoon();
+      }
+
+      function checkAnswer() {
+        const list = getCategories();
+        const cat = list.find((c) => c.id === state.activeCategoryId) || list[0];
+        const q = buildPractice(state.tier, cat.index, state.practiceIndex);
+
+        if (q.type === 'mcq' && !state.selectedMcq) return showToast('আগে একটি বিকল্প বেছে নিন।');
+        if (q.type === 'tiles' && state.selectedTiles.length === 0) return showToast('আগে শব্দগুলো সাজান।');
+
+        const ok = q.type === 'mcq'
+          ? state.selectedMcq === q.answer
+          : JSON.stringify(state.selectedTiles) === JSON.stringify(q.answer);
+
+        state.checked = true;
+        state.isCorrect = ok;
+        state.mood = ok ? 'happy' : 'wrong';
+
+        const banner = $('feedbackBanner');
+        const nextBtn = $('btnNextPractice');
+
+        if (ok) {
+          state.xp += 10;
+          state.streak += 1;
+          playSweetSfx('correct');
+          banner.className = 'p-4 rounded-2xl border bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3';
+          $('feedbackTitle').textContent = '🎉 সাধু! একদম সঠিক (+10 XP)';
+          nextBtn.className = 'duo-btn px-6 py-2.5 rounded-xl text-sm font-extrabold text-white shrink-0 bg-emerald-600 hover:bg-emerald-700';
+        } else {
+          state.hearts = Math.max(0, state.hearts - 1);
+          state.streak = 0;
+          playSweetSfx('wrong');
+          banner.className = 'p-4 rounded-2xl border bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3';
+          $('feedbackTitle').textContent = '💔 একটু ভুল হয়েছে (-1 ❤️)';
+          nextBtn.className = 'duo-btn px-6 py-2.5 rounded-xl text-sm font-extrabold text-white shrink-0 bg-rose-600 hover:bg-rose-700';
+        }
+
+        $('feedbackDetail').textContent = q.explain;
+        saveState();
+        renderPractice();
+
+        clearTimeout(autoTimer);
+        if (ok && state.autoSequence) {
+          autoTimer = setTimeout(() => nextPractice(), 1600);
+        }
+      }
+
+      function nextPractice() {
+        clearTimeout(autoTimer);
+        autoTimer = null;
+        clearTimeout(speakFallbackTimer);
+        speakFallbackTimer = null;
+        speakEpoch += 1;
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch {}
+        }
+
+        state.selectedMcq = null;
+        state.selectedTiles = [];
+        state.checked = false;
+        state.isCorrect = false;
+        state.mood = 'idle';
+
+        if (state.practiceIndex + 1 < PRACTICES_PER_CATEGORY) {
+          state.practiceIndex += 1;
+        } else {
+          const list = getCategories();
+          const curIdx = Math.max(0, list.findIndex((c) => c.id === state.activeCategoryId));
+          const nextCat = list[(curIdx + 1) % list.length];
+          state.activeCategoryId = nextCat.id;
+          state.practiceIndex = 0;
+          playSweetSfx('complete');
+          showToast(`🏆 স্বয়ংক্রিয় ক্রমে "${nextCat.titleBn}" বিভাগে প্রবেশ!`);
+        }
+        saveState();
+        renderAll();
+      }
+
+      function stepCategory(delta) {
+        clearTimeout(autoTimer);
+        const list = getCategories();
+        const curIdx = Math.max(0, list.findIndex((c) => c.id === state.activeCategoryId));
+        const nextCat = list[(curIdx + delta + list.length) % list.length];
+        state.activeCategoryId = nextCat.id;
+        state.practiceIndex = 0;
+        state.selectedMcq = null;
+        state.selectedTiles = [];
+        state.checked = false;
+        state.isCorrect = false;
+        state.mood = 'idle';
+        playSweetSfx('click');
+        saveState();
+        renderAll();
+      }
+
+      function renderAll() {
+        updateHud();
+        renderCategoryList();
+        renderPractice();
+      }
+
+      function init() {
+        loadState();
+        document.documentElement.classList.toggle('dark', state.theme === 'dark');
+
+        document.querySelectorAll('.tier-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            clearTimeout(autoTimer);
+            state.tier = btn.getAttribute('data-tier');
+            state.activeCategoryId = `${state.tier}_c1`;
+            state.practiceIndex = 0;
+            state.selectedMcq = null;
+            state.selectedTiles = [];
+            state.checked = false;
+            state.isCorrect = false;
+            state.mood = 'idle';
+            playSweetSfx('click');
+            saveState();
+            renderAll();
+          });
+        });
+
+        $('categorySearch')?.addEventListener('input', renderCategoryList);
+        $('btnToggleSidebar')?.addEventListener('click', () => { $('sidebar')?.classList.toggle('-translate-x-full'); $('sidebarOverlay')?.classList.toggle('hidden'); });
+        $('sidebarOverlay')?.addEventListener('click', () => { $('sidebar')?.classList.add('-translate-x-full'); $('sidebarOverlay')?.classList.add('hidden'); });
+        $('btnThemeToggle')?.addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; document.documentElement.classList.toggle('dark', state.theme === 'dark'); saveState(); });
+        $('btnSoundToggle')?.addEventListener('click', () => { state.soundEnabled = !state.soundEnabled; saveState(); });
+        $('btnAutoSeqToggle')?.addEventListener('click', () => { state.autoSequence = !state.autoSequence; saveState(); showToast(state.autoSequence ? 'স্বয়ংক্রিয় অগ্রগতি চালু' : 'স্বয়ংক্রিয় অগ্রগতি বন্ধ'); });
+        $('btnRefillHearts')?.addEventListener('click', () => { state.hearts = 5; playSweetSfx('complete'); saveState(); showToast('💖 ৫টি হার্ট পূর্ণ হয়েছে!'); });
+        $('btnSpeakPrompt')?.addEventListener('click', () => {
+          const list = getCategories();
+          const cat = list.find((c) => c.id === state.activeCategoryId) || list[0];
+          const q = buildPractice(state.tier, cat.index, state.practiceIndex);
+          speakSanskrit(q.speak);
+        });
+        $('btnCheckAnswer')?.addEventListener('click', checkAnswer);
+        $('btnNextPractice')?.addEventListener('click', nextPractice);
+        $('btnSkipPractice')?.addEventListener('click', nextPractice);
+        $('btnPrevPractice')?.addEventListener('click', () => {
+          clearTimeout(autoTimer);
+          state.practiceIndex = Math.max(0, state.practiceIndex - 1);
+          state.selectedMcq = null;
+          state.selectedTiles = [];
+          state.checked = false;
+          state.mood = 'idle';
+          saveState();
+          renderPractice();
+        });
+        $('btnPrevCat')?.addEventListener('click', () => stepCategory(-1));
+        $('btnNextCat')?.addEventListener('click', () => stepCategory(1));
+        $('btnResetAll')?.addEventListener('click', () => {
+          clearTimeout(autoTimer);
+          clearTimeout(speakFallbackTimer);
+          speakEpoch += 1;
+          try { window.speechSynthesis?.cancel(); } catch {}
+          localStorage.removeItem(STORAGE_KEY);
+          location.reload();
+        });
+
+        renderAll();
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
