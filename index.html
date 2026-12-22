@@ -276,6 +276,44 @@
         { sa: 'प्रातःकाले स्वच्छं वायुं सेवित्वा आरोग्यं वर्धते।', bn: 'সকালে পরিচ্ছন্ন বায়ু সেবন করে স্বাস্থ্য বাড়ে।', tokens: ['प्रातःकाले', 'स्वच्छं', 'वायुं', 'सेवित्वा', 'आरोग्यं', 'वर्धते।'] }
       ];
 
+      const ADJ_POOL = [
+        { sa: 'शुभं', bn: 'শুভ' }, { sa: 'शीतलं', bn: 'ঠান্ডা' }, { sa: 'मधुरं', bn: 'মিষ্টি' },
+        { sa: 'नूतनः', bn: 'নতুন' }, { sa: 'सुन्दरं', bn: 'সুন্দর' }, { sa: 'दीर्घः', bn: 'দীর্ঘ' },
+        { sa: 'प्रसन्नः', bn: 'আনন্দিত' }, { sa: 'स्वच्छं', bn: 'পরিচ্ছন্ন' }, { sa: 'उज्ज्वलः', bn: 'উজ্জ্বল' },
+        { sa: 'शान्तः', bn: 'শান্ত' }, { sa: 'पवित्रं', bn: 'পবিত্র' }, { sa: 'सरलः', bn: 'সহজ' }
+      ];
+
+      const NOUN_POOL = [
+        { sa: 'पुस्तकम्', bn: 'বই' }, { sa: 'जलम्', bn: 'জল' }, { sa: 'फलम्', bn: 'ফল' },
+        { sa: 'पाठः', bn: 'পাঠ' }, { sa: 'चित्रम्', bn: 'ছবি' }, { sa: 'मार्गः', bn: 'পথ' },
+        { sa: 'प्रभातम्', bn: 'প্রভাত' }, { sa: 'पुष्पम्', bn: 'ফুল' }, { sa: 'गृहम्', bn: 'ঘর' },
+        { sa: 'नगरम्', bn: 'নগর' }, { sa: 'उद्यानम्', bn: 'উদ্যান' }, { sa: 'दीपः', bn: 'দীপ' }
+      ];
+
+      const SUBJ_VERB_POOL = [
+        { subj: 'बालकः', subBn: 'বালক', obj: 'विद्यालयं', objBn: 'বিদ্যালয়ে', verb: 'गच्छति।', vBn: 'যায়' },
+        { subj: 'अहम्', subBn: 'আমি', obj: 'जलं', objBn: 'জল', verb: 'पिबामि।', vBn: 'পান করি' },
+        { subj: 'सा', subBn: 'সে (স্ত্রী)', obj: 'कथां', objBn: 'গল্প', verb: 'कथयति।', vBn: 'বলে' },
+        { subj: 'त्वम्', subBn: 'তুমি', obj: 'कुत्र', objBn: 'কোথায়', verb: 'गच्छसि?', vBn: 'যাচ্ছ' },
+        { subj: 'वयम्', subBn: 'আমরা', obj: 'पाठं', objBn: 'পাঠ', verb: 'पठामः।', vBn: 'পড়ি' },
+        { subj: 'गुरुः', subBn: 'গুরু', obj: 'सत्यं', objBn: 'সত্য', verb: 'वदति।', vBn: 'বলেন' },
+        { subj: 'छात्रः', subBn: 'ছাত্র', obj: 'पत्रं', objBn: 'চিঠি', verb: 'लिखति।', vBn: 'লেখে' },
+        { subj: 'कृषकः', subBn: 'কৃষক', obj: 'क्षेत्रं', objBn: 'ক্ষেত্র', verb: 'कर्षति।', vBn: 'চাষ করেন' },
+        { subj: 'लेखिका', subBn: 'লেখিকা', obj: 'पुस्तकं', objBn: 'বই', verb: 'रचयति।', vBn: 'রচনা করেন' },
+        { subj: 'वैद्यः', subBn: 'চিকিৎসক', obj: 'रोगिणं', objBn: 'রোগীকে', verb: 'पश्यति।', vBn: 'দেখেন' }
+      ];
+
+      const CLAUSE_T3_POOL = [
+        { pre: 'यदा उद्यमः भवति', preBn: 'যখন পরিশ্রম হয়', post: 'तदा सफलता आगच्छति।', postBn: 'তখন সাফল্য আসে।' },
+        { pre: 'सत्येन पूतः मार्गः', preBn: 'সত্যে পবিত্র পথ', post: 'सर्वदा सुखं ददाति।', postBn: 'সর্বদা সুখ দেয়।' },
+        { pre: 'विद्यया विनयं लब्ध्वा', preBn: 'বিদ্যা দ্বারা বিনয় লাভ করে', post: 'जनः समाजं सेवते।', postBn: 'মানুষ সমাজের সেবা করে।' },
+        { pre: 'प्रातःकाले स्वच्छं वायुं सेवित्वा', preBn: 'সকালে পরিচ্ছন্ন বায়ু সেবন করে', post: 'आरोग्यं वर्धते।', postBn: 'স্বাস্থ্য বাড়ে।' },
+        { pre: 'धैर्येण साधिता विद्या', preBn: 'ধৈর্যে অর্জিত বিদ্যা', post: 'कदापि न नश्यति।', postBn: 'কখনও নষ্ট হয় না।' },
+        { pre: 'सत्सङ्गतौ स्थितः जनः', preBn: 'সৎসঙ্গে থাকা মানুষ', post: 'सन्मार्गं न त्यजति।', postBn: 'সৎপথ ত্যাগ করে না।' },
+        { pre: 'काले कृतं कर्म', preBn: 'সময়ে করা কাজ', post: 'अवश्यं फलं ददाति।', postBn: 'অবশ্যই ফল দেয়।' },
+        { pre: 'अनवधानेन कृतः प्रमादः', preBn: 'অসাবধানতায় করা ভুল', post: 'पश्चात्तापं जनयति।', postBn: 'অনুতাপ জন্ম দেয়।' }
+      ];
+
       const CHAR_TYPES = ['peacock', 'owl', 'panini'];
 
       let state = {
@@ -333,34 +371,71 @@
       }
 
       function buildPractice(tierKey, catIndex, pIndex) {
-        const bank = tierKey === 'tier1' ? PHRASE_BANK : tierKey === 'tier2' ? SENTENCE_T2_BANK : SENTENCE_T3_BANK;
-        const base = bank[(catIndex + pIndex) % bank.length];
-        const sutra = SUTRAS[(catIndex * 3 + pIndex) % SUTRAS.length];
+        const sutra = SUTRAS[(catIndex * 7 + pIndex * 3) % SUTRAS.length];
         const type = pIndex % 2 === 0 ? 'mcq' : 'tiles';
+        const seed = catIndex * PRACTICES_PER_CATEGORY + pIndex;
 
-        const distractors = bank
-          .filter((x) => x.sa !== base.sa)
-          .slice(0, 3)
-          .map((x) => x.sa);
-        const options = [...distractors, base.sa].sort((a, b) => a.localeCompare(b, 'hi'));
+        let item;
+        if (tierKey === 'tier1') {
+          const adj = ADJ_POOL[(catIndex * 5 + pIndex) % ADJ_POOL.length];
+          const noun = NOUN_POOL[(catIndex * 11 + pIndex * 3) % NOUN_POOL.length];
+          const pos = (catIndex + pIndex) % 3;
+          const sa = pos === 0 ? `${adj.sa} ${noun.sa}` : pos === 1 ? `मम ${noun.sa}` : `${noun.sa} ${adj.sa}`;
+          const bn = pos === 0 ? `${adj.bn} ${noun.bn}` : pos === 1 ? `আমার ${noun.bn}` : `${noun.bn} (${adj.bn})`;
+          item = { sa, bn, tokens: sa.split(' ') };
+        } else if (tierKey === 'tier2') {
+          const row = SUBJ_VERB_POOL[(catIndex * 3 + pIndex) % SUBJ_VERB_POOL.length];
+          const adj = ADJ_POOL[(seed + 2) % ADJ_POOL.length];
+          const mode = pIndex % 3;
+          const sa = mode === 0
+            ? `${row.subj} ${row.obj} ${row.verb}`
+            : mode === 1
+            ? `${row.subj} ${adj.sa} ${row.obj} ${row.verb}`
+            : `${adj.sa} ${row.obj} ${row.verb}`;
+          const bn = mode === 0
+            ? `${row.subBn} ${row.objBn} ${row.vBn}।`
+            : mode === 1
+            ? `${row.subBn} ${adj.bn} ${row.objBn} ${row.vBn}।`
+            : `${adj.bn} ${row.objBn} ${row.vBn}।`;
+          item = { sa, bn, tokens: sa.split(' ') };
+        } else {
+          const cl = CLAUSE_T3_POOL[(catIndex * 5 + pIndex) % CLAUSE_T3_POOL.length];
+          const alt = CLAUSE_T3_POOL[(catIndex * 5 + pIndex + 3) % CLAUSE_T3_POOL.length];
+          const mode = pIndex % 2;
+          const sa = mode === 0 ? `${cl.pre} ${cl.post}` : `${cl.pre}, ${alt.post}`;
+          const bn = mode === 0 ? `${cl.preBn}, ${cl.postBn}` : `${cl.preBn}, ${alt.postBn}`;
+          item = { sa, bn, tokens: sa.split(' ') };
+        }
 
-        const tiles = [...base.tokens];
+        const optionSet = new Set([item.sa]);
+        for (let offset = 1; optionSet.size < 4 && offset < 25; offset++) {
+          const altIdx = (seed + offset * 7) % 12;
+          const cand = tierKey === 'tier1'
+            ? `${ADJ_POOL[altIdx].sa} ${NOUN_POOL[(altIdx + offset) % NOUN_POOL.length].sa}`
+            : tierKey === 'tier2'
+            ? `${SUBJ_VERB_POOL[altIdx % SUBJ_VERB_POOL.length].subj} ${NOUN_POOL[(altIdx + offset) % NOUN_POOL.length].sa} ${SUBJ_VERB_POOL[altIdx % SUBJ_VERB_POOL.length].verb}`
+            : `${CLAUSE_T3_POOL[altIdx % CLAUSE_T3_POOL.length].pre} ${CLAUSE_T3_POOL[(altIdx + offset) % CLAUSE_T3_POOL.length].post}`;
+          optionSet.add(cand);
+        }
+        const options = Array.from(optionSet).sort((a, b) => a.localeCompare(b, 'hi'));
+
+        const tiles = [...item.tokens];
         if (tiles.length > 1) {
-          const shift = (pIndex % (tiles.length - 1)) + 1;
-          tiles.push(tiles.shift());
+          const shift = (seed % (tiles.length - 1)) + 1;
+          for (let s = 0; s < shift; s++) tiles.push(tiles.shift());
           if (shift % 2 === 0) tiles.reverse();
         }
 
         return {
           type,
           sutra: `${sutra.code} ${sutra.name}`,
-          prompt: `"${base.bn}" — সঠিক সংস্কৃত রূপ কোনটি?`,
+          prompt: `"${item.bn}" — সঠিক সংস্কৃত রূপ কোনটি?`,
           hint: `সূত্র: ${sutra.bn} (বিভাগ ${catIndex + 1}, অভ্যাস ${pIndex + 1})`,
-          speak: base.sa,
+          speak: item.sa,
           options,
           tiles,
-          answer: type === 'mcq' ? base.sa : base.tokens,
-          explain: `সঠিক রূপ: ${base.sa} (${base.bn})।`
+          answer: type === 'mcq' ? item.sa : item.tokens,
+          explain: `সঠিক রূপ: ${item.sa} (${item.bn})।`
         };
       }
 
