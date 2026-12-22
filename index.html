@@ -86,36 +86,67 @@
 
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.45); border-radius: 999px; }
+
+    /* Premium editorial depth & subtle ambient surfaces */
+    .premium-bg {
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(224, 109, 27, 0.11), transparent 42%),
+        radial-gradient(circle at 92% 14%, rgba(79, 70, 229, 0.08), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.07), transparent 45%);
+    }
+    .dark .premium-bg {
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(245, 158, 11, 0.12), transparent 42%),
+        radial-gradient(circle at 92% 14%, rgba(99, 102, 241, 0.12), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.08), transparent 45%);
+    }
+    .glass-surface {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+    }
+    .dark .glass-surface {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+    }
+    .cartoon-halo {
+      background: radial-gradient(circle at 50% 45%, rgba(251, 191, 36, 0.22), rgba(224, 109, 27, 0.04) 65%, transparent 75%);
+      border-radius: 999px;
+      padding: 6px;
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+<body class="premium-bg bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-amber-200/70 selection:text-slate-900">
 
-  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+  <header class="sticky top-0 z-30 glass-surface border-b border-slate-200/80 dark:border-slate-800/80">
     <div class="max-w-[1520px] mx-auto px-3 sm:px-5 min-h-14 py-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <button type="button" id="btnToggleSidebar" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Menu">☰</button>
         <div class="flex items-center gap-2">
-          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-saffron-500 to-amber-600 text-white font-bold flex items-center justify-center sanskrit-text text-lg shadow-sm">सं</span>
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-saffron-500 via-amber-500 to-orange-600 text-white font-bold flex items-center justify-center sanskrit-text text-lg shadow-md shadow-orange-500/25 ring-1 ring-white/30">सं</span>
           <div>
-            <h1 class="font-extrabold text-sm sm:text-base leading-tight sanskrit-text text-slate-900 dark:text-white">संस्कृत-लीला</h1>
+            <h1 class="font-extrabold text-sm sm:text-base leading-tight sanskrit-text text-slate-900 dark:text-white tracking-tight">संस्कृत-लीला</h1>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-none">১৫০ বিভাগ • ৭,৫০০+ স্বয়ংক্রিয় বাক্য-অভ্যাস</p>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1 text-xs font-bold">
+      <div class="flex items-center bg-slate-100/90 dark:bg-slate-800/90 p-1 rounded-xl gap-1 text-xs font-bold ring-1 ring-slate-200/70 dark:ring-slate-700/70">
         <button type="button" data-tier="tier1" class="tier-btn px-3 py-1.5 rounded-lg transition">১. বাক্যাংশ</button>
         <button type="button" data-tier="tier2" class="tier-btn px-3 py-1.5 rounded-lg transition">২. নানান বাক্য</button>
         <button type="button" data-tier="tier3" class="tier-btn px-3 py-1.5 rounded-lg transition">৩. উচ্চমানের বাক্য</button>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 text-xs font-bold">
-        <span class="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">⚡ <span id="xpCount">0</span></span>
-        <span class="px-2.5 py-1 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300">🔥 <span id="streakCount">0</span></span>
-        <button type="button" id="btnRefillHearts" class="px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300" title="হার্ট পূর্ণ করুন">❤️ <span id="heartsCount">5</span></button>
-        <button type="button" id="btnAutoSeqToggle" class="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300" title="স্বয়ংক্রিয় অগ্রগতি">⏭️ অটো: চালু</button>
-        <button type="button" id="btnSoundToggle" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700" title="অডিও চালু/বন্ধ">🔊</button>
-        <button type="button" id="btnThemeToggle" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700" title="থিম">🌙</button>
+        <span class="px-2.5 py-1 rounded-full bg-amber-100/90 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 ring-1 ring-amber-300/50 dark:ring-amber-700/40">⚡ <span id="xpCount">0</span></span>
+        <span class="px-2.5 py-1 rounded-full bg-orange-100/90 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 ring-1 ring-orange-300/50 dark:ring-orange-700/40">🔥 <span id="streakCount">0</span></span>
+        <button type="button" id="btnRefillHearts" class="px-2.5 py-1 rounded-full bg-rose-100/90 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 ring-1 ring-rose-300/50 dark:ring-rose-700/40 hover:scale-[1.02] transition" title="হার্ট পূর্ণ করুন">❤️ <span id="heartsCount">5</span></button>
+        <button type="button" id="btnAutoSeqToggle" class="px-2.5 py-1 rounded-full bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-300/50 dark:ring-emerald-700/40 hover:scale-[1.02] transition" title="স্বয়ংক্রিয় অগ্রগতি">⏭️ অটো: চালু</button>
+        <button type="button" id="btnSoundToggle" class="p-2 rounded-lg border border-slate-200/80 dark:border-slate-700/80 bg-white/70 dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="অডিও চালু/বন্ধ">🔊</button>
+        <button type="button" id="btnThemeToggle" class="p-2 rounded-lg border border-slate-200/80 dark:border-slate-700/80 bg-white/70 dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="থিম">🌙</button>
       </div>
     </div>
   </header>
@@ -123,54 +154,54 @@
   <div class="flex-1 max-w-[1520px] w-full mx-auto flex relative">
     <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
 
-    <aside id="sidebar" class="fixed lg:sticky top-14 left-0 z-40 h-[calc(100vh-3.5rem)] w-80 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
-      <div class="p-3.5 border-b border-slate-200 dark:border-slate-800 space-y-2">
+    <aside id="sidebar" class="fixed lg:sticky top-14 left-0 z-40 h-[calc(100vh-3.5rem)] w-80 glass-surface border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="p-3.5 border-b border-slate-200/80 dark:border-slate-800/80 space-y-2">
         <div class="flex items-center justify-between">
           <h2 id="sidebarTierTitle" class="text-xs font-extrabold uppercase tracking-wider text-saffron-600 dark:text-amber-400">১. বাক্যাংশ (৫০ বিভাগ)</h2>
           <span class="text-[11px] text-slate-400">৫০ অভ্যাস/বিভাগ</span>
         </div>
-        <input id="categorySearch" type="search" placeholder="বিভাগ খুঁজুন..." class="w-full px-3 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-saffron-500" />
+        <input id="categorySearch" type="search" placeholder="বিভাগ খুঁজুন..." class="w-full px-3 py-1.5 rounded-xl text-xs bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 outline-none focus:border-saffron-500 focus:ring-2 focus:ring-saffron-500/20 transition" />
       </div>
       <div id="categoryList" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
-      <div class="p-3 border-t border-slate-200 dark:border-slate-800">
-        <button type="button" id="btnResetAll" class="w-full py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50">অগ্রগতি রিসেট করুন</button>
+      <div class="p-3 border-t border-slate-200/80 dark:border-slate-800/80">
+        <button type="button" id="btnResetAll" class="w-full py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 transition">অগ্রগতি রিসেট করুন</button>
       </div>
     </aside>
 
     <main class="flex-1 min-w-0 p-3 sm:p-6 space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 rounded-3xl glass-surface border border-slate-200/80 dark:border-slate-800/80">
         <div class="space-y-0.5">
-          <div id="activeTierBadge" class="text-xs font-extrabold text-saffron-600 dark:text-amber-400"></div>
+          <div id="activeTierBadge" class="text-xs font-extrabold tracking-wide"></div>
           <h2 id="activeCategoryTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white"></h2>
           <p id="activeCategoryDesc" class="text-xs text-slate-500 dark:text-slate-400"></p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="btnPrevCat" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">◀ আগের বিভাগ</button>
-          <button type="button" id="btnNextCat" class="px-3 py-2 rounded-xl bg-saffron-500 text-white text-xs font-bold">পরের বিভাগ ▶</button>
+          <button type="button" id="btnPrevCat" class="px-3.5 py-2 rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition">◀ আগের বিভাগ</button>
+          <button type="button" id="btnNextCat" class="duo-btn px-3.5 py-2 rounded-xl bg-gradient-to-r from-saffron-500 to-amber-600 text-white text-xs font-bold">পরের বিভাগ ▶</button>
         </div>
       </div>
 
       <div class="flex items-center gap-3">
-        <div class="flex-1 h-3.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-          <div id="practiceProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 2%"></div>
+        <div class="flex-1 h-3.5 rounded-full bg-slate-200/90 dark:bg-slate-800/90 overflow-hidden p-0.5 ring-1 ring-slate-300/50 dark:ring-slate-700/50">
+          <div id="practiceProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400 transition-all duration-300" style="width: 2%"></div>
         </div>
-        <span id="practiceStepLabel" class="text-xs font-extrabold text-slate-600 dark:text-slate-300">অভ্যাস ১ / ৫০</span>
+        <span id="practiceStepLabel" class="text-xs font-extrabold text-slate-600 dark:text-slate-300 tabular-nums">অভ্যাস ১ / ৫০</span>
       </div>
 
-      <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+      <div class="p-5 sm:p-7 rounded-3xl glass-surface border border-slate-200/80 dark:border-slate-800/80 space-y-5">
         <div class="flex flex-col sm:flex-row items-center gap-5">
-          <div class="flex flex-col items-center shrink-0">
+          <div class="flex flex-col items-center shrink-0 cartoon-halo">
             <div id="cartoonStage"></div>
-            <span id="cartoonMoodLabel" class="mt-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">হাত-পা নেড়ে স্বাগতম!</span>
+            <span id="cartoonMoodLabel" class="mt-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">হাত-পা নেড়ে স্বাগতম!</span>
           </div>
 
           <div class="flex-1 space-y-2 text-center sm:text-left">
             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <span id="qTypeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300"></span>
-              <span id="qSutraBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 sanskrit-text"></span>
-              <button type="button" id="btnSpeakPrompt" class="px-3 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">🔊 উচ্চারণ শুনুন</button>
+              <span id="qTypeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100/90 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-300/50 dark:ring-indigo-700/40"></span>
+              <span id="qSutraBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100/90 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 ring-1 ring-amber-300/50 dark:ring-amber-700/40 sanskrit-text"></span>
+              <button type="button" id="btnSpeakPrompt" class="px-3 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/90 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-300/50 dark:ring-emerald-700/40 hover:scale-[1.03] transition">🔊 উচ্চারণ শুনুন</button>
             </div>
-            <h3 id="qPromptText" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white sanskrit-text"></h3>
+            <h3 id="qPromptText" class="text-base sm:text-xl font-bold text-slate-900 dark:text-white sanskrit-text"></h3>
             <p id="qHintText" class="text-xs text-slate-600 dark:text-slate-300"></p>
           </div>
         </div>
@@ -179,10 +210,10 @@
 
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
           <div class="flex items-center gap-2">
-            <button type="button" id="btnPrevPractice" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">◀ আগের অভ্যাস</button>
-            <button type="button" id="btnSkipPractice" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">পরের অভ্যাস ▶</button>
+            <button type="button" id="btnPrevPractice" class="px-4 py-2.5 rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/70 dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition">◀ আগের অভ্যাস</button>
+            <button type="button" id="btnSkipPractice" class="px-4 py-2.5 rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/70 dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition">পরের অভ্যাস ▶</button>
           </div>
-          <button type="button" id="btnCheckAnswer" class="duo-btn px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">উত্তর যাচাই করুন</button>
+          <button type="button" id="btnCheckAnswer" class="duo-btn px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm">উত্তর যাচাই করুন</button>
         </div>
       </div>
 
@@ -196,7 +227,7 @@
     </main>
   </div>
 
-  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold shadow-xl"></div>
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-2xl bg-slate-900/95 dark:bg-slate-100/95 text-white dark:text-slate-900 text-xs font-bold shadow-2xl backdrop-blur border border-white/10"></div>
 
   <script>
     (() => {
@@ -313,6 +344,55 @@
         { pre: 'काले कृतं कर्म', preBn: 'সময়ে করা কাজ', post: 'अवश्यं फलं ददाति।', postBn: 'অবশ্যই ফল দেয়।' },
         { pre: 'अनवधानेन कृतः प्रमादः', preBn: 'অসাবধানতায় করা ভুল', post: 'पश्चात्तापं जनयति।', postBn: 'অনুতাপ জন্ম দেয়।' }
       ];
+      // Gender-matched Sanskrit phrase bank (no cross-gender mismatch)
+      const PHRASE_BANK_STRICT = [
+        { sa: 'शुभं प्रभातम्', bn: 'শুভ সকাল' },
+        { sa: 'शीतलं जलम्', bn: 'ঠান্ডা জল' },
+        { sa: 'मधुरं फलम्', bn: 'মিষ্টি ফল' },
+        { sa: 'नूतनः पाठः', bn: 'নতুন পাঠ' },
+        { sa: 'सुन्दरं चित्रम्', bn: 'সুন্দর ছবি' },
+        { sa: 'दीर्घः मार्गः', bn: 'লম্বা রাস্তা' },
+        { sa: 'प्रसन्नः छात्रः', bn: 'আনন্দিত ছাত্র' },
+        { sa: 'स्वच्छं गृहम्', bn: 'পরিচ্ছন্ন ঘর' },
+        { sa: 'उज्ज्वलः दीपः', bn: 'উজ্জ্বল প্রদীপ' },
+        { sa: 'पवित्रं पुष्पम्', bn: 'পবিত্র ফুল' },
+        { sa: 'शान्तं नगरम्', bn: 'শান্ত নগর' },
+        { sa: 'मम पुस्तकम्', bn: 'আমার বই' },
+        { sa: 'मम विद्यालयः', bn: 'আমার বিদ্যালয়' },
+        { sa: 'मम लता', bn: 'আমার লতা' },
+        { sa: 'सुन्दरी बालिका', bn: 'সুন্দর বালিকা' },
+        { sa: 'प्रसन्ना माता', bn: 'আনন্দিত মাতা' }
+      ];
+
+      // Gender-matched accusative object + verb pairs for tier 2
+      const SENTENCE_T2_STRICT = [
+        { subj: 'बालकः', subBn: 'বালক', obj: 'विद्यालयं', objBn: 'বিদ্যালয়ে', verb: 'गच्छति।', vBn: 'যায়' },
+        { subj: 'अहम्', subBn: 'আমি', obj: 'शीतलं जलं', objBn: 'ঠান্ডা জল', verb: 'पिबामि।', vBn: 'পান করি' },
+        { subj: 'सा', subBn: 'সে (স্ত্রী)', obj: 'मधुरं गीतं', objBn: 'মিষ্টি গান', verb: 'गायति।', vBn: 'গায়' },
+        { subj: 'त्वम्', subBn: 'তুমি', obj: 'कुत्र', objBn: 'কোথায়', verb: 'गच्छसि?', vBn: 'যাচ্ছ' },
+        { subj: 'वयम्', subBn: 'আমরা', obj: 'नूतनं पाठं', objBn: 'নতুন পাঠ', verb: 'पठामः।', vBn: 'পড়ি' },
+        { subj: 'गुरुः', subBn: 'গুরু', obj: 'सत्यं', objBn: 'সত্য', verb: 'वदति।', vBn: 'বলেন' },
+        { subj: 'छात्रः', subBn: 'ছাত্র', obj: 'पत्रं', objBn: 'চিঠি', verb: 'लिखति।', vBn: 'লেখে' },
+        { subj: 'कृषकः', subBn: 'কৃষক', obj: 'क्षेत्रं', objBn: 'ক্ষেত্র', verb: 'कर्षति।', vBn: 'চাষ করেন' },
+        { subj: 'लेखिका', subBn: 'লেখিকা', obj: 'पुस्तकं', objBn: 'বই', verb: 'रचयति।', vBn: 'রচনা করেন' },
+        { subj: 'वैद्यः', subBn: 'চিকিৎসক', obj: 'रोगिणं', objBn: 'রোগীকে', verb: 'पश्यति।', vBn: 'দেখেন' },
+        { subj: 'बालिका', subBn: 'বালিকা', obj: 'पुष्पं', objBn: 'ফুল', verb: 'जिघ्रति।', vBn: 'শোঁকে' },
+        { subj: 'सः', subBn: 'সে (পুরুষ)', obj: 'चित्रं', objBn: 'ছবি', verb: 'पश्यति।', vBn: 'দেখে' }
+      ];
+
+      // Paired correlative & logical clauses for tier 3 (no mismatched post-clauses)
+      const CLAUSE_T3_PAIRS = [
+        { sa: 'यदा उद्यमः भवति तदा सफलता आगच्छति।', bn: 'যখন পরিশ্রম হয়, তখন সাফল্য আসে।' },
+        { sa: 'सत्येन पूतः मार्गः सर्वदा सुखं ददाति।', bn: 'সত্যে পবিত্র পথ সর্বদা সুখ দেয়।' },
+        { sa: 'विद्यया विनयं लब्ध्वा जनः समाजं सेवते।', bn: 'বিদ্যা দ্বারা বিনয় লাভ করে মানুষ সমাজের সেবা করে।' },
+        { sa: 'प्रातःकाले स्वच्छं वायुं सेवित्वा आरोग्यं वर्धते।', bn: 'সকালে পরিচ্ছন্ন বায়ু সেবন করে স্বাস্থ্য বাড়ে।' },
+        { sa: 'धैर्येण साधिता विद्या कदापि न नश्यति।', bn: 'ধৈর্যে অর্জিত বিদ্যা কখনও নষ্ট হয় না।' },
+        { sa: 'सत्सङ्गतौ स्थितः जनः सन्मार्गं न त्यजति।', bn: 'সৎসঙ্গে থাকা মানুষ সৎপথ ত্যাগ করে না।' },
+        { sa: 'काले कृतं कर्म अवश्यं फलं ददाति।', bn: 'সময়ে করা কাজ অবশ্যই ফল দেয়।' },
+        { sa: 'अनवधानेन कृतः प्रमादः पश्चात्तापं जनयति।', bn: 'অসাবধানতায় করা ভুল অনুতাপ জন্ম দেয়।' },
+        { sa: 'यत्र सत्यं वर्तते तत्र जयः निश्चितः।', bn: 'যেখানে সত্য থাকে, সেখানে জয় নিশ্চিত।' },
+        { sa: 'अभ्यासेन कौशलं वर्धते, आलस्येन च क्षीयते।', bn: 'অভ্যাসে দক্ষতা বাড়ে এবং আলস্যে ক্ষয় হয়।' }
+      ];
 
       const CHAR_TYPES = ['peacock', 'owl', 'panini'];
 
@@ -377,44 +457,31 @@
 
         let item;
         if (tierKey === 'tier1') {
-          const adj = ADJ_POOL[(catIndex * 5 + pIndex) % ADJ_POOL.length];
-          const noun = NOUN_POOL[(catIndex * 11 + pIndex * 3) % NOUN_POOL.length];
-          const pos = (catIndex + pIndex) % 3;
-          const sa = pos === 0 ? `${adj.sa} ${noun.sa}` : pos === 1 ? `मम ${noun.sa}` : `${noun.sa} ${adj.sa}`;
-          const bn = pos === 0 ? `${adj.bn} ${noun.bn}` : pos === 1 ? `আমার ${noun.bn}` : `${noun.bn} (${adj.bn})`;
+          const base = PHRASE_BANK_STRICT[(catIndex * 7 + pIndex) % PHRASE_BANK_STRICT.length];
+          const extra = pIndex % 2 === 1 ? ' (अत्र)' : '';
+          const extraBn = pIndex % 2 === 1 ? ' (এখানে)' : '';
+          const sa = `${base.sa}${extra}`;
+          const bn = `${base.bn}${extraBn}`;
           item = { sa, bn, tokens: sa.split(' ') };
         } else if (tierKey === 'tier2') {
-          const row = SUBJ_VERB_POOL[(catIndex * 3 + pIndex) % SUBJ_VERB_POOL.length];
-          const adj = ADJ_POOL[(seed + 2) % ADJ_POOL.length];
-          const mode = pIndex % 3;
-          const sa = mode === 0
-            ? `${row.subj} ${row.obj} ${row.verb}`
-            : mode === 1
-            ? `${row.subj} ${adj.sa} ${row.obj} ${row.verb}`
-            : `${adj.sa} ${row.obj} ${row.verb}`;
-          const bn = mode === 0
-            ? `${row.subBn} ${row.objBn} ${row.vBn}।`
-            : mode === 1
-            ? `${row.subBn} ${adj.bn} ${row.objBn} ${row.vBn}।`
-            : `${adj.bn} ${row.objBn} ${row.vBn}।`;
+          const row = SENTENCE_T2_STRICT[(catIndex * 5 + pIndex) % SENTENCE_T2_STRICT.length];
+          const sa = `${row.subj} ${row.obj} ${row.verb}`;
+          const bn = `${row.subBn} ${row.objBn} ${row.vBn}`;
           item = { sa, bn, tokens: sa.split(' ') };
         } else {
-          const cl = CLAUSE_T3_POOL[(catIndex * 5 + pIndex) % CLAUSE_T3_POOL.length];
-          const alt = CLAUSE_T3_POOL[(catIndex * 5 + pIndex + 3) % CLAUSE_T3_POOL.length];
-          const mode = pIndex % 2;
-          const sa = mode === 0 ? `${cl.pre} ${cl.post}` : `${cl.pre}, ${alt.post}`;
-          const bn = mode === 0 ? `${cl.preBn}, ${cl.postBn}` : `${cl.preBn}, ${alt.postBn}`;
-          item = { sa, bn, tokens: sa.split(' ') };
+          const pair = CLAUSE_T3_PAIRS[(catIndex * 3 + pIndex) % CLAUSE_T3_PAIRS.length];
+          item = { sa: pair.sa, bn: pair.bn, tokens: pair.sa.split(' ') };
         }
 
         const optionSet = new Set([item.sa]);
-        for (let offset = 1; optionSet.size < 4 && offset < 25; offset++) {
-          const altIdx = (seed + offset * 7) % 12;
-          const cand = tierKey === 'tier1'
-            ? `${ADJ_POOL[altIdx].sa} ${NOUN_POOL[(altIdx + offset) % NOUN_POOL.length].sa}`
-            : tierKey === 'tier2'
-            ? `${SUBJ_VERB_POOL[altIdx % SUBJ_VERB_POOL.length].subj} ${NOUN_POOL[(altIdx + offset) % NOUN_POOL.length].sa} ${SUBJ_VERB_POOL[altIdx % SUBJ_VERB_POOL.length].verb}`
-            : `${CLAUSE_T3_POOL[altIdx % CLAUSE_T3_POOL.length].pre} ${CLAUSE_T3_POOL[(altIdx + offset) % CLAUSE_T3_POOL.length].post}`;
+        const pool = tierKey === 'tier1'
+          ? PHRASE_BANK_STRICT.map((x) => x.sa)
+          : tierKey === 'tier2'
+          ? SENTENCE_T2_STRICT.map((x) => `${x.subj} ${x.obj} ${x.verb}`)
+          : CLAUSE_T3_PAIRS.map((x) => x.sa);
+
+        for (let offset = 1; optionSet.size < 4 && offset <= pool.length * 2; offset++) {
+          const cand = pool[(seed + offset * 3) % pool.length];
           optionSet.add(cand);
         }
         const options = Array.from(optionSet).sort((a, b) => a.localeCompare(b, 'hi'));
